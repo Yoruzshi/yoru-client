@@ -59,15 +59,29 @@ public class ClickGui extends Screen {
 		if (tab != 3) g.fill(0, 0, width, height, 0x88000000);
 	}
 
-	private int x0() { return (width - W) / 2; }
-	private int y0() { return (height - H) / 2; }
+	/** UI scale so the panel always fits, even on big GUI scales / small windows. */
+	private float s = 1;
+	private float fit() { return Math.min(1f, Math.min((width - 12) / (float) W, (height - 12) / (float) H)); }
+	private int x0() { return (int) ((width / s - W) / 2); }
+	private int y0() { return (int) ((height / s - H) / 2); }
+	/** Mouse to panel space (the HUD editor works in real screen space). */
+	private double v(double c) { return tab == 3 ? c : c / s; }
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		open = Math.min(1f, open + delta * 0.15f);
 		areas.clear();
 		if (tab == 3) { hudEditor(g, mx, my); return; }
+		s = fit();
+		mx = (int) (mx / s);
+		my = (int) (my / s);
+		g.pose().pushMatrix();
+		g.pose().scale(s);
+		panel(g, mx, my);
+		g.pose().popMatrix();
+	}
 
+	private void panel(GuiGraphicsExtractor g, int mx, int my) {
 		Theme t = Theme.INSTANCE;
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 12);
 		Render.round(g, x0, y0, x0 + W, y0 + H, 8, t.panel());
@@ -279,7 +293,6 @@ public class ClickGui extends Screen {
 			areas.add(new Area(x, y, x2, y2, (b, xx, yy) -> { dragHud = h; dragOffX = xx - x; dragOffY = yy - y; }));
 		}
 		g.centeredText(font, "Drag HUD elements. Press ESC or click here to go back.", width / 2, height - 30, 0xFFFFFFFF);
-		int bw = 80;
 		areas.add(new Area(width / 2 - 140, height - 34, width / 2 + 140, height - 20, (b, xx, yy) -> tab = 0));
 	}
 
@@ -293,8 +306,8 @@ public class ClickGui extends Screen {
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
 		for (int i = areas.size() - 1; i >= 0; i--) {
 			Area a = areas.get(i);
-			if (Render.hover(e.x(), e.y(), a.x1, a.y1, a.x2, a.y2)) {
-				a.action.run(e.button(), e.x(), e.y());
+			if (Render.hover(v(e.x()), v(e.y()), a.x1, a.y1, a.x2, a.y2)) {
+				a.action.run(e.button(), v(e.x()), v(e.y()));
 				return true;
 			}
 		}
@@ -303,7 +316,7 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
-		if (dragNum != null || dragHue != null) { dragTo(e.x()); return true; }
+		if (dragNum != null || dragHue != null) { dragTo(v(e.x())); return true; }
 		if (dragHud != null) {
 			double fw = Math.max(1, width - dragHud.w * dragHud.scale.value), fh = Math.max(1, height - dragHud.h * dragHud.scale.value);
 			dragHud.x.set((e.x() - dragOffX) / fw);

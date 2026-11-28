@@ -46,16 +46,17 @@ public class YoruTitleScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		Theme t = Theme.INSTANCE;
 		long now = System.currentTimeMillis();
-		// night gradient with slow accent glow
-		for (int y = 0; y < height; y += 4) {
-			float f = y / (float) height;
-			g.fill(0, y, width, y + 4, Render.lerp(0xFF05060C, 0xFF14182A, f));
-		}
+		// night gradient, 1px rows so there is no banding
+		for (int y = 0; y < height; y++) g.fill(0, y, width, y + 1, Render.lerp(0xFF05060C, 0xFF14182A, y / (float) height));
+		// soft radial accent glow: stacked low-alpha ellipses built from rows
 		float glow = (float) (Math.sin(now / 2500.0) * 0.5 + 0.5);
-		for (int i = 0; i < 6; i++) {
-			int a = (int) (10 + glow * 10) - i;
-			int r = 40 + i * 30;
-			Render.round(g, width / 2 - r * 3, height / 3 - r / 2, width / 2 + r * 3, height / 3 + r / 2, r / 2, t.accent(Math.max(0, a), 0));
+		int cx = width / 2, cy = height / 3, a = (int) (3 + glow * 3);
+		for (int k = 1; k <= 8; k++) {
+			float rx = width * 0.07f * k, ry = height * 0.045f * k;
+			for (int y = (int) -ry; y <= ry; y++) {
+				int half = (int) (rx * Math.sqrt(1 - (y / ry) * (y / ry)));
+				g.fill(cx - half, cy + y, cx + half, cy + y + 1, t.accent(a, 0));
+			}
 		}
 		if (MainMenu.INSTANCE.stars.value) {
 			for (float[] s : stars) {

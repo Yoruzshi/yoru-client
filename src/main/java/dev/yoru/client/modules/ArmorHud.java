@@ -17,8 +17,11 @@ public class ArmorHud extends HudModule {
 	public void draw(GuiGraphicsExtractor g, boolean editor) {
 		w = 18 * SLOTS.length + 8;
 		h = durability.value ? 30 : 22;
-		Hud.pill(g, 0, 0, w, h);
 		if (mc.player == null) return;
+		boolean any = false;
+		for (EquipmentSlot sl : SLOTS) any |= !mc.player.getItemBySlot(sl).isEmpty();
+		if (!any && !editor) return; // no empty box when nothing is equipped
+		Hud.pill(g, 0, 0, w, h);
 		for (int i = 0; i < SLOTS.length; i++) {
 			ItemStack st = mc.player.getItemBySlot(SLOTS[i]);
 			if (st.isEmpty()) continue;
