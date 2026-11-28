@@ -19,12 +19,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: build
         run: chmod +x ./gradlew && ./gradlew build --stacktrace
+      - name: client smoke test (boots the game, takes screenshots)
+        id: gametest
+        continue-on-error: true
+        run: sudo apt-get install -y -qq xvfb >/dev/null && xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
+      - name: upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-output
+          path: |
+            **/screenshots/*.png
+            **/logs/latest.log
+            **/crash-reports/*.txt
+          if-no-files-found: warn
       - name: make mrpack
+        if: steps.gametest.outcome == 'success'
         run: |
           VERSION=$(grep '^version=' gradle.properties | cut -d= -f2)-b${{ github.run_number }}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           LOADER=$(grep '^loader_version=' gradle.properties | cut -d= -f2) VERSION=$VERSION python3 .github/scripts/make_mrpack.py
       - name: publish release
+        if: steps.gametest.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
