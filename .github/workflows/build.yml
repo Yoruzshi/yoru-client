@@ -36,6 +36,12 @@ jobs:
             **/logs/latest.log
             **/crash-reports/*.txt
           if-no-files-found: warn
+      - name: push screenshots to ci-screens branch (for review)
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && find . -path ./node_modules -prune -o \( -name '*.png' -path '*screenshots*' -o -name latest.log -o -path '*crash-reports*' -name '*.txt' \) -print -exec cp {} /tmp/shots/ \; || true
+          cd /tmp/shots && git init -q -b ci-screens && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "run ${{ github.run_number }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screens || true
       - name: make mrpack
         if: steps.gametest.outcome == 'success'
         run: |
