@@ -1,0 +1,27 @@
+package dev.yoru.client.module;
+
+import java.util.List;
+
+import dev.yoru.client.modules.*;
+
+public final class ModuleManager {
+	public static final List<Module> MODULES = List.of(
+			new Theme(), new MainMenu(),
+			new Zoom(), new Fullbright(),
+			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud()
+	);
+
+	private ModuleManager() {}
+
+	public static List<Module> in(Category c) {
+		return MODULES.stream().filter(m -> m.category == c).toList();
+	}
+
+	/** "Vanilla" button: every visual off, settings back to default. */
+	public static void vanilla() {
+		for (Module m : MODULES) {
+			m.settings.forEach(Setting::reset);
+			m.setEnabled(false);
+		}
+	}
+}

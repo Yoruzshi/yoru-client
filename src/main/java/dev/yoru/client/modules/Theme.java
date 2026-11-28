@@ -1,0 +1,41 @@
+package dev.yoru.client.modules;
+
+import dev.yoru.client.module.Category;
+import dev.yoru.client.module.Module;
+import dev.yoru.client.module.Setting;
+import dev.yoru.client.util.Render;
+
+/** Colors for the whole client (menu + HUD). Always active. */
+public class Theme extends Module {
+	public static Theme INSTANCE;
+
+	public final Setting.Color accent = add(new Setting.Color("Accent", 0.92f, false));
+	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Solid", "Gradient", "RGB", "Transparent"));
+	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.85, 0.2, 1, 0.05));
+
+	public Theme() {
+		super("Themes", "Look of the whole client: menu and HUD.", Category.CLIENT, true);
+		INSTANCE = this;
+	}
+
+	@Override
+	public void setEnabled(boolean on) { super.setEnabled(true); }
+
+	/** Accent color, animated when style is Gradient/RGB. offset shifts the animation per element. */
+	public int accent(int a, float offset) {
+		if (style.is("RGB")) return Render.alpha(java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 4000L) / 4000f + offset, 0.7f, 1f), a);
+		int base = accent.rgb(a, offset);
+		if (style.is("Gradient")) {
+			float t = (float) (Math.sin(System.currentTimeMillis() / 600.0 + offset * 6.28) * 0.5 + 0.5);
+			return Render.lerp(base, Render.alpha(java.awt.Color.HSBtoRGB(accent.hue + 0.12f, 0.6f, 1f), a), t);
+		}
+		return base;
+	}
+
+	public int panel() {
+		int a = style.is("Transparent") ? 70 : (int) (opacity.value * 255);
+		return Render.alpha(0x0E0E12, a);
+	}
+
+	public int card() { return Render.alpha(0x1A1A20, style.is("Transparent") ? 60 : (int) (opacity.value * 235)); }
+}

@@ -1,0 +1,25 @@
+package dev.yoru.client.modules;
+
+import dev.yoru.client.mixin.OptionInstanceAccessor;
+import dev.yoru.client.module.Category;
+import dev.yoru.client.module.Module;
+import dev.yoru.client.module.Setting;
+
+public class Fullbright extends Module {
+	private final Setting.Num level = add(new Setting.Num("Brightness", 16, 1, 16, 0.5));
+	private Double saved;
+
+	public Fullbright() { super("Fullbright", "See everything, even in caves at night.", Category.VISUALS, false); }
+
+	@Override
+	public void onTick() {
+		if (saved == null) saved = mc.options.gamma().get();
+		((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(level.value);
+	}
+
+	@Override
+	public void onDisable() {
+		if (saved != null) ((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(saved);
+		saved = null;
+	}
+}

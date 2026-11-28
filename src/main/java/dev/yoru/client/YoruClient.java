@@ -1,0 +1,59 @@
+package dev.yoru.client;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mojang.blaze3d.platform.InputConstants;
+
+import dev.yoru.client.gui.ClickGui;
+import dev.yoru.client.gui.YoruTitleScreen;
+import dev.yoru.client.module.HudModule;
+import dev.yoru.client.module.Module;
+import dev.yoru.client.module.ModuleManager;
+import dev.yoru.client.modules.MainMenu;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.resources.Identifier;
+
+public class YoruClient implements ClientModInitializer {
+	public static final String ID = "yoru";
+	public static final Logger LOG = LoggerFactory.getLogger("Yoru");
+	public static KeyMapping menuKey, zoomKey;
+
+	@Override
+	public void onInitializeClient() {
+		KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
+		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, cat));
+		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, cat));
+
+		Config.load();
+
+		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Config.save());
+
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g, delta) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.screen instanceof ClickGui) return; // the editor draws them itself
+			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) h.extract(g, false);
+		});
+		LOG.info("Yoru Client loaded");
+	}
+
+	private static void tick(Minecraft mc) {
+		if (mc.screen instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
+		while (menuKey.consumeClick()) if (mc.screen == null) mc.gui.setScreen(new ClickGui());
+		boolean singleplayer = mc.hasSingleplayerServer();
+		for (Module m : ModuleManager.MODULES) {
+			if (!m.isEnabled()) continue;
+			if (m.singleplayerOnly() && !singleplayer && mc.level != null) { m.setEnabled(false); continue; }
+			m.onTick();
+		}
+	}
+}

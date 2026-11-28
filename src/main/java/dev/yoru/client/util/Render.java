@@ -1,0 +1,52 @@
+package dev.yoru.client.util;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+public final class Render {
+	private Render() {}
+
+	/** Filled rounded rectangle built from horizontal strips (cheap, no shader). */
+	public static void round(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
+		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
+		g.fill(x1, y1 + r, x2, y2 - r, color);
+		for (int i = 0; i < r; i++) {
+			double dy = r - i - 0.5;
+			int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
+			g.fill(x1 + inset, y1 + i, x2 - inset, y1 + i + 1, color);
+			g.fill(x1 + inset, y2 - i - 1, x2 - inset, y2 - i, color);
+		}
+	}
+
+	/** 1px rounded outline. */
+	public static void outline(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
+		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
+		g.fill(x1 + r, y1, x2 - r, y1 + 1, color);
+		g.fill(x1 + r, y2 - 1, x2 - r, y2, color);
+		g.fill(x1, y1 + r, x1 + 1, y2 - r, color);
+		g.fill(x2 - 1, y1 + r, x2, y2 - r, color);
+		for (int i = 0; i < r; i++) {
+			double dy = r - i - 0.5;
+			int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
+			int next = i + 1 < r ? (int) Math.round(r - Math.sqrt(r * r - (r - i - 1.5) * (r - i - 1.5))) : 0;
+			int len = Math.max(1, inset - next);
+			g.fill(x1 + inset - len + 1, y1 + i, x1 + inset + 1, y1 + i + 1, color);
+			g.fill(x2 - inset - 1, y1 + i, x2 - inset + len - 1, y1 + i + 1, color);
+			g.fill(x1 + inset - len + 1, y2 - i - 1, x1 + inset + 1, y2 - i, color);
+			g.fill(x2 - inset - 1, y2 - i - 1, x2 - inset + len - 1, y2 - i, color);
+		}
+	}
+
+	public static int alpha(int color, int a) { return (Math.max(0, Math.min(255, a)) << 24) | (color & 0xFFFFFF); }
+
+	public static int lerp(int c1, int c2, float t) {
+		int a = (int) (((c1 >>> 24) & 255) * (1 - t) + ((c2 >>> 24) & 255) * t);
+		int r = (int) (((c1 >> 16) & 255) * (1 - t) + ((c2 >> 16) & 255) * t);
+		int gg = (int) (((c1 >> 8) & 255) * (1 - t) + ((c2 >> 8) & 255) * t);
+		int b = (int) ((c1 & 255) * (1 - t) + (c2 & 255) * t);
+		return a << 24 | r << 16 | gg << 8 | b;
+	}
+
+	public static boolean hover(double mx, double my, int x1, int y1, int x2, int y2) {
+		return mx >= x1 && mx < x2 && my >= y1 && my < y2;
+	}
+}

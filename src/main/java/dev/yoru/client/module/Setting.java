@@ -1,0 +1,74 @@
+package dev.yoru.client.module;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+
+public abstract class Setting {
+	public final String name;
+	public boolean hidden;
+
+	protected Setting(String name) { this.name = name; }
+
+	public abstract JsonElement save();
+	public abstract void load(JsonElement e);
+	public abstract void reset();
+
+	public static class Bool extends Setting {
+		public final boolean def;
+		public boolean value;
+		public Bool(String name, boolean def) { super(name); this.def = def; this.value = def; }
+		public JsonElement save() { return new JsonPrimitive(value); }
+		public void load(JsonElement e) { value = e.getAsBoolean(); }
+		public void reset() { value = def; }
+	}
+
+	public static class Num extends Setting {
+		public final double min, max, step, def;
+		public double value;
+		public Num(String name, double def, double min, double max, double step) {
+			super(name); this.def = def; this.value = def; this.min = min; this.max = max; this.step = step;
+		}
+		public void set(double v) { value = Math.max(min, Math.min(max, Math.round(v / step) * step)); }
+		public int i() { return (int) Math.round(value); }
+		public float f() { return (float) value; }
+		public JsonElement save() { return new JsonPrimitive(value); }
+		public void load(JsonElement e) { set(e.getAsDouble()); }
+		public void reset() { value = def; }
+	}
+
+	public static class Mode extends Setting {
+		public final String[] modes;
+		public final int def;
+		public int index;
+		public Mode(String name, int def, String... modes) { super(name); this.modes = modes; this.def = def; this.index = def; }
+		public String get() { return modes[index]; }
+		public boolean is(String m) { return get().equals(m); }
+		public void cycle(int dir) { index = Math.floorMod(index + dir, modes.length); }
+		public JsonElement save() { return new JsonPrimitive(get()); }
+		public void load(JsonElement e) {
+			String s = e.getAsString();
+			for (int i = 0; i < modes.length; i++) if (modes[i].equals(s)) index = i;
+		}
+		public void reset() { index = def; }
+	}
+
+	/** Color stored as hue (0-1) + "rainbow" flag; alpha handled by callers. */
+	public static class Color extends Setting {
+		public final float defHue;
+		public final boolean defRainbow;
+		public float hue;
+		public boolean rainbow;
+		public Color(String name, float hue, boolean rainbow) { super(name); defHue = hue; defRainbow = rainbow; this.hue = hue; this.rainbow = rainbow; }
+		public int rgb(int alpha, float offset) {
+			float h = rainbow ? (System.currentTimeMillis() % 4000L) / 4000f + offset : hue;
+			return (alpha << 24) | (java.awt.Color.HSBtoRGB(h, 0.75f, 1f) & 0xFFFFFF);
+		}
+		public JsonElement save() { return new JsonPrimitive(hue + (rainbow ? ":rgb" : "")); }
+		public void load(JsonElement e) {
+			String s = e.getAsString();
+			rainbow = s.endsWith(":rgb");
+			hue = Float.parseFloat(s.replace(":rgb", ""));
+		}
+		public void reset() { hue = defHue; rainbow = defRainbow; }
+	}
+}
