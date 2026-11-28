@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.yoru.client.Config;
 import dev.yoru.client.YoruClient;
@@ -330,8 +330,8 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		if (e.key() == GLFW.GLFW_KEY_ESCAPE && tab == 3) { tab = 0; return true; }
-		if (e.key() == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
+		if (e.key() == InputConstants.KEY_ESCAPE && tab == 3) { tab = 0; return true; }
+		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
 		if (YoruClient.menuKey.matches(e) && search.isEmpty()) { onClose(); return true; }
 		return super.keyPressed(e);
 	}

@@ -40,15 +40,15 @@ public class YoruClient implements ClientModInitializer {
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
-			if (mc.screen instanceof ClickGui) return; // the editor draws them itself
+			if (mc.gui.screen() instanceof ClickGui) return; // the editor draws them itself
 			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) h.extract(g, false);
 		});
 		LOG.info("Yoru Client loaded");
 	}
 
 	private static void tick(Minecraft mc) {
-		if (mc.screen instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
-		while (menuKey.consumeClick()) if (mc.screen == null) mc.gui.setScreen(new ClickGui());
+		if (mc.gui.screen() instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
+		while (menuKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());
 		boolean singleplayer = mc.hasSingleplayerServer();
 		for (Module m : ModuleManager.MODULES) {
 			if (!m.isEnabled()) continue;

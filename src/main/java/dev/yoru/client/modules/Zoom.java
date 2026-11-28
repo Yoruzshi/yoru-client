@@ -17,7 +17,7 @@ public class Zoom extends Module {
 
 	@Override
 	public void onTick() {
-		boolean down = YoruClient.zoomKey.isDown() && mc.screen == null;
+		boolean down = YoruClient.zoomKey.isDown() && mc.gui.screen() == null;
 		if (down && savedFov == null) {
 			savedFov = mc.options.fov().get();
 			savedSmooth = mc.options.smoothCamera;
