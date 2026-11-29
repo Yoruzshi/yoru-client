@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
@@ -66,7 +65,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 		Map<Long, Integer> mobs = new HashMap<>();
 		if (entities.value) for (Entity e : mc.level.entitiesForRendering()) {
 			if (e instanceof Player) continue;
-			mobs.merge(ChunkPos.pack(e.getBlockX() >> 4, e.getBlockZ() >> 4), 1, Integer::sum);
+			mobs.merge(key(e.getBlockX() >> 4, e.getBlockZ() >> 4), 1, Integer::sum);
 		}
 
 		for (int cx = pcx - r; cx <= pcx + r; cx++) for (int cz = pcz - r; cz <= pcz + r; cz++) {
@@ -80,7 +79,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 				else chests++;
 				if (boxes.value && h.size() < 3000) h.add(new Hit(new AABB(be.getBlockPos()).inflate(0.002), col));
 			}
-			int mobCount = mobs.getOrDefault(ChunkPos.pack(cx, cz), 0);
+			int mobCount = mobs.getOrDefault(key(cx, cz), 0);
 			if (stashes.value && chests >= stashMin.i()) m.add(new Mark(cx, cz, STASH, chests + " containers"));
 			else if (farms.value && farm >= farmMin.i()) m.add(new Mark(cx, cz, FARM, "farm"));
 			else if (entities.value && mobCount >= entityMin.i()) m.add(new Mark(cx, cz, MOBS, mobCount + " entities"));
@@ -93,6 +92,8 @@ public class BaseFinder extends Module implements World3D.Renderer {
 		}
 		lastMarks = m.size();
 	}
+
+	private static long key(int cx, int cz) { return ((long) cx << 32) | (cz & 0xFFFFFFFFL); }
 
 	private int colorOf(BlockEntity be) {
 		if (be instanceof SpawnerBlockEntity) return FARM;
