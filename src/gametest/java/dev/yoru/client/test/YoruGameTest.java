@@ -75,6 +75,22 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("09_skins_demon");
 			ctx.setScreen(() -> null);
+
+			// every wing style from behind
+			ctx.runOnClient(mc -> {
+				for (String n : new String[] {"Horns", "Halo", "Chunk Finder", "Fireflies", "Highlight", "Keystrokes", "Block Overlay"}) mod(n).setEnabled(false);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			});
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 180 10");
+			String[] styles = {"Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly"};
+			for (int i = 0; i < styles.length; i++) {
+				final int idx = i;
+				ctx.runOnClient(mc -> mod("Wings").settings.stream().filter(st -> st.name.equals("Style"))
+						.forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx));
+				ctx.waitTicks(10);
+				ctx.takeScreenshot("10_wings_" + styles[i].toLowerCase());
+			}
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		}
 	}
 }
