@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Base finding for your own world. Scans loaded chunks (also underground) and marks the whole chunk when it looks like:
@@ -41,9 +42,15 @@ public class BaseFinder extends Module implements World3D.Renderer {
 	private final Setting.Num entityMin = add(new Setting.Num("Entity min", 12, 4, 100, 1));
 	private final Setting.Bool boxes = add(new Setting.Bool("Box each container", false));
 	private final Setting.Num opacity = add(new Setting.Num("Opacity", 0.18, 0.1, 1, 0.05));
+	private final Setting.Color stashColor = add(new Setting.Color("Stash color", 0.93f, false));
+	private final Setting.Color susColor = add(new Setting.Color("Suspicious color", 0.6f, false));
+	private final Setting.Bool beams = add(new Setting.Bool("Storage beams", true));
+	private final Setting.Bool espTracers = add(new Setting.Bool("Storage tracers", false));
 
 	private static final int STASH = 0xFF2A3A, FARM = 0xFF3B6B, MOBS = 0x3B8CFF, SUS = 0x3B8CFF;
 	private record Hit(AABB box, int color) {}
+	private record Beam(double x, double y, double z, int color) {}
+	private volatile List<Beam> beamList = List.of();
 	private record Mark(int cx, int cz, int color, String why) {}
 	private volatile List<Hit> hits = List.of();
 	private volatile List<Mark> marks = List.of();
@@ -55,12 +62,13 @@ public class BaseFinder extends Module implements World3D.Renderer {
 	public boolean singleplayerOnly() { return true; }
 
 	@Override
-	public void onDisable() { hits = List.of(); marks = List.of(); lastMarks = 0; }
+	public void onDisable() { hits = List.of(); marks = List.of(); beamList = List.of(); lastMarks = 0; }
 
 	@Override
 	public void onTick() {
 		if (mc.level == null || mc.player == null || timer++ % 20 != 0) return; // rescan once a second
 		List<Hit> h = new ArrayList<>();
+		List<Beam> bl = new ArrayList<>();
 		List<Mark> m = new ArrayList<>();
 		int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4, r = radius.i();
 
@@ -80,6 +88,8 @@ public class BaseFinder extends Module implements World3D.Renderer {
 				else if (be instanceof SpawnerBlockEntity) farm += 4;
 				else chests++;
 				if (boxes.value && h.size() < 3000) h.add(new Hit(new AABB(be.getBlockPos()).inflate(0.002), col));
+				if ((beams.value || espTracers.value) && bl.size() < 400 && !(be instanceof HopperBlockEntity))
+					bl.add(new Beam(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY(), be.getBlockPos().getZ() + 0.5, col));
 			}
 			int mobCount = mobs.getOrDefault(key(cx, cz), 0);
 			if (stashes.value && chests >= stashMin.i()) m.add(new Mark(cx, cz, STASH, chests + " containers"));
@@ -89,6 +99,9 @@ public class BaseFinder extends Module implements World3D.Renderer {
 		}
 		hits = h;
 		marks = m;
+		Vec3 pp = mc.player.position();
+		bl.sort(java.util.Comparator.comparingDouble(bm -> pp.distanceToSqr(bm.x, bm.y, bm.z)));
+		beamList = bl;
 		long stashCount = m.stream().filter(k -> k.color == STASH).count();
 		if (stashCount > lastMarks) {
 			Mark last = m.stream().filter(k -> k.color == STASH).reduce((a, b) -> b).orElseThrow();
@@ -125,12 +138,39 @@ public class BaseFinder extends Module implements World3D.Renderer {
 		for (Mark mk : marks) {
 			double x0 = mk.cx * 16, z0 = mk.cz * 16;
 			AABB floor = new AABB(x0, y, z0, x0 + 16, y + 0.02, z0 + 16);
-			Draw3D.box(pose, buf, floor, (mk.color == STASH ? 0x55 : 0x45) << 24 | mk.color);
-			Draw3D.edges(pose, buf, floor, 0.035, 0xD0000000 | mk.color);
+			int mc2 = (mk.color == STASH ? stashColor : susColor).rgb(255, 0) & 0xFFFFFF;
+			int fa = Math.max(0x30, Math.min(0xC0, (int) (opacity.value * 255 * 2.2)));
+			// filled floor split into 16 one-block tiles with gaps, like a grid
+			for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {
+				AABB tile = new AABB(x0 + i * 4 + 0.08, y, z0 + j * 4 + 0.08, x0 + i * 4 + 3.92, y + 0.02, z0 + j * 4 + 3.92);
+				Draw3D.box(pose, buf, tile, fa << 24 | mc2);
+			}
+			Draw3D.edges(pose, buf, floor, 0.04, 0xD0000000 | mc2);
 			if (tracers.value && (mk.color == STASH || suspicious.value)) {
-				int tc = mk.color == STASH ? 0xE0FF2A3A : 0x903B8CFF;
+				int tc = (mk.color == STASH ? 0xE0 : 0x90) << 24 | mc2;
 				Draw3D.tube(pose, buf, new double[][] {{sx, sy, sz}, {x0 + 8, y + 0.5, z0 + 8}}, new double[] {0.006, 0.05}, 4, new int[] {tc, tc});
 			}
 		}
+		int shown = 0;
+		for (Beam bm : beamList) {
+			if (shown++ > 120) break;
+			int c = bm.color == STASH ? stashColor.rgb(255, 0) & 0xFFFFFF : bm.color;
+			if (beams.value) beam(pose, buf, bm.x, bm.y, bm.z, c);
+			if (espTracers.value) Draw3D.tube(pose, buf, new double[][] {{sx, sy, sz}, {bm.x, bm.y + 0.5, bm.z}}, new double[] {0.004, 0.03}, 4, new int[] {0xB0000000 | c, 0xB0000000 | c});
+		}
+	}
+
+	/** A glowing light pillar from the container straight up, so you see it rising out of the ground. */
+	private static void beam(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, int c) {
+		double top = y + 48, r = 0.09, rg = 0.22;
+		int solid = 0xE0000000 | c, fade = c & 0xFFFFFF, soft = 0x50000000 | c;
+		for (int side = 0; side < 4; side++) {
+			double a0 = Math.PI / 2 * side + Math.PI / 4, a1 = a0 + Math.PI / 2;
+			double x0 = x + Math.cos(a0) * r, z0 = z + Math.sin(a0) * r, x1 = x + Math.cos(a1) * r, z1 = z + Math.sin(a1) * r;
+			Draw3D.quad(pose, buf, x0, y, z0, solid, x1, y, z1, solid, x1, top, z1, fade, x0, top, z0, fade);
+			double gx0 = x + Math.cos(a0) * rg, gz0 = z + Math.sin(a0) * rg, gx1 = x + Math.cos(a1) * rg, gz1 = z + Math.sin(a1) * rg;
+			Draw3D.quad(pose, buf, gx0, y, gz0, soft, gx1, y, gz1, soft, gx1, top, gz1, fade, gx0, top, gz0, fade);
+		}
+		Draw3D.ring(pose, buf, x, y + 1.02, z, 0.25, 0.42, 20, solid, soft);
 	}
 }
