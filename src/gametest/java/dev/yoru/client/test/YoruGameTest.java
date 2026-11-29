@@ -25,8 +25,18 @@ public class YoruGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(YoruTitleScreen.class);
-		ctx.waitTicks(40);
-		ctx.takeScreenshot("01_title");
+		ctx.waitTicks(50);
+		ctx.takeScreenshot("00_intro");
+		ctx.runOnClient(mc -> YoruTitleScreen.skipIntro());
+		String[] bgs = {"night", "sakura", "aurora", "ocean"};
+		for (int i : new int[] {2, 3, 0, 1}) {
+			ctx.runOnClient(mc -> dev.yoru.client.modules.MainMenu.INSTANCE.background.index = i);
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("01_title_" + bgs[i]);
+		}
+		ctx.runOnClient(mc -> ((YoruTitleScreen) mc.gui.screen()).openPicker());
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("01_title_picker");
 
 		ctx.setScreen(ClickGui::new);
 		ctx.waitTicks(20);

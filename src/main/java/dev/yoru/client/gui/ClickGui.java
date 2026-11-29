@@ -91,6 +91,17 @@ public class ClickGui extends Screen {
 		return this;
 	}
 
+	private Screen parent;
+
+	/** Screen to go back to when closed (the title screen when opened from there). */
+	public ClickGui parent(Screen p) { parent = p; return this; }
+
+	@Override
+	public void onClose() {
+		if (parent != null) minecraft.gui.setScreen(parent);
+		else super.onClose();
+	}
+
 	@Override public boolean isPauseScreen() { return false; }
 
 	@Override

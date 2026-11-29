@@ -48,3 +48,9 @@ com.mojang.renderpearl.api.pipeline.RenderPipeline
 com.mojang.renderpearl.api.pipeline.RenderPipeline$Builder
 com.mojang.renderpearl.api.pipeline.DepthStencilState
 net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder
+net.minecraft.client.gui.components.PlayerSkinWidget
+net.minecraft.client.User
+net.minecraft.client.gui.screens.TitleScreen
+net.minecraft.client.renderer.texture.DynamicTexture
+net.minecraft.client.renderer.texture.TextureManager
+com.mojang.blaze3d.platform.NativeImage
