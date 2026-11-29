@@ -390,7 +390,12 @@ public class ClickGui extends Screen {
 		if (minecraft.player != null) {
 			float fakeX = (m1 + m2) / 2f + (autoRotate ? (float) Math.sin(System.currentTimeMillis() / 1400.0) * 70 : mx - (m1 + m2) / 2f);
 			float fakeY = autoRotate ? py1 + 50 : my;
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, m1 + 4, py1 + 4, m2 - 4, py2 - 6, 62, 0.0625f, fakeX, fakeY, minecraft.player);
+			// the entity preview works in real screen pixels, so undo our menu scale around it
+			g.pose().pushMatrix();
+			g.pose().scale(1 / s);
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((m1 + 4) * s), (int) ((py1 + 4) * s), (int) ((m2 - 4) * s), (int) ((py2 - 6) * s),
+					(int) (52 * s), 0.0625f, fakeX * s, fakeY * s, minecraft.player);
+			g.pose().popMatrix();
 		} else {
 			g.centeredText(font, "Join a world", (m1 + m2) / 2, (py1 + py2) / 2 - 8, 0xFF8A8A96);
 			g.centeredText(font, "to see your skin", (m1 + m2) / 2, (py1 + py2) / 2 + 2, 0xFF8A8A96);
