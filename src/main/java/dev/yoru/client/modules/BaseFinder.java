@@ -40,7 +40,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 	private final Setting.Bool entities = add(new Setting.Bool("Entity groups", true));
 	private final Setting.Num entityMin = add(new Setting.Num("Entity min", 12, 4, 100, 1));
 	private final Setting.Bool boxes = add(new Setting.Bool("Box each container", false));
-	private final Setting.Num opacity = add(new Setting.Num("Opacity", 0.3, 0.1, 1, 0.05));
+	private final Setting.Num opacity = add(new Setting.Num("Opacity", 0.18, 0.1, 1, 0.05));
 
 	private static final int STASH = 0xFF2A3A, FARM = 0xFF3B6B, MOBS = 0x3B8CFF, SUS = 0x3B8CFF;
 	private record Hit(AABB box, int color) {}
