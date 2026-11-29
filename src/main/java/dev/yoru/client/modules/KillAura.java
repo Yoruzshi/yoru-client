@@ -5,6 +5,7 @@ import java.util.Comparator;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,17 +16,14 @@ import net.minecraft.world.phys.Vec3;
 /** Attacks nearby targets. Singleplayer only (auto-off on servers). */
 public class KillAura extends Module {
 	private final Setting.Num range = add(new Setting.Num("Range", 3.5, 2, 6, 0.1));
-	private final Setting.Mode reload = add(new Setting.Mode("Reload", 0, "Charged 100%", "CPS"));
-	private final Setting.Num cps = add(new Setting.Num("CPS", 10, 1, 20, 1));
 	private final Setting.Mode priority = add(new Setting.Mode("Priority", 0, "Closest", "Lowest HP", "Angle"));
 	private final Setting.Bool monsters = add(new Setting.Bool("Monsters", true));
 	private final Setting.Bool animals = add(new Setting.Bool("Animals", false));
 	private final Setting.Bool players = add(new Setting.Bool("Players", false));
 	private final Setting.Bool rotate = add(new Setting.Bool("Look at target", true));
 	private final Setting.Bool walls = add(new Setting.Bool("Through walls", false));
-	private long lastHit;
 
-	public KillAura() { super("Kill Aura", "Hits mobs around you. Reload: wait full charge or by CPS.", Category.COMBAT, false); }
+	public KillAura() { super("Kill Aura", "Hits mobs around you with full-charge hits.", Category.COMBAT, false); }
 
 	@Override
 	public boolean singleplayerOnly() { return true; }
@@ -33,8 +31,7 @@ public class KillAura extends Module {
 	@Override
 	public void onTick() {
 		if (mc.player == null || mc.level == null || mc.gameMode == null || mc.gui.screen() != null || !mc.player.isAlive()) return;
-		boolean ready = reload.is("CPS") ? System.currentTimeMillis() - lastHit >= 1000 / cps.value : mc.player.getAttackStrengthScale(0.5f) >= 1f;
-		if (!ready) return;
+		if (mc.player.getAttackStrengthScale(0.5f) < 1f) return; // full-damage hits only
 		Vec3 eye = mc.player.getEyePosition();
 		double r2 = range.value * range.value;
 		LivingEntity target = null;
@@ -56,8 +53,8 @@ public class KillAura extends Module {
 			mc.player.setXRot((float) -(Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG));
 		}
 		mc.gameMode.attack(mc.player, target);
-		mc.player.swing(InteractionHand.MAIN_HAND);
-		lastHit = System.currentTimeMillis();
+		// shortcut: swing packet only (26.3 swing() needs a SwingAnimation), arm animation not shown locally
+		mc.player.connection.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
 	}
 
 	private boolean valid(LivingEntity e) {
