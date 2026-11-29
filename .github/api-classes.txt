@@ -12,3 +12,15 @@ net.minecraft.client.multiplayer.ClientLevel
 net.minecraft.client.renderer.GameRenderer
 net.minecraft.client.renderer.entity.player.AvatarRenderer
 net.minecraft.client.renderer.entity.LivingEntityRenderer
+net.minecraft.client.renderer.entity.state.AvatarRenderState
+net.minecraft.client.renderer.entity.state.HumanoidRenderState
+net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+net.minecraft.client.renderer.entity.state.EntityRenderState
+net.minecraft.client.model.player.PlayerModel
+net.minecraft.client.model.HumanoidModel
+net.minecraft.client.model.geom.ModelPart
+net.minecraft.client.gui.screens.inventory.InventoryScreen
+net.minecraft.client.renderer.entity.layers.RenderLayer
+net.minecraft.client.renderer.SubmitNodeCollector
+net.minecraft.client.renderer.entity.layers.WingsLayer
+net.minecraft.Util
