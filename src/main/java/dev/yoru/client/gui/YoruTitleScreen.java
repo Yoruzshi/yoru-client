@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -26,7 +25,7 @@ import net.minecraft.resources.Identifier;
 public class YoruTitleScreen extends Screen {
 	public static final Style TITLE_STYLE = style("title"), UI = style("ui"), BOLD = style("ui_bold");
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
-	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon"};
+	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist"};
 	private static final int BW = 190, BH = 22;
 
 	/** The intro plays once per game launch. */
@@ -63,6 +62,7 @@ public class YoruTitleScreen extends Screen {
 		if (start == 0) start = System.currentTimeMillis();
 		if (!introDone && introStart == 0) introStart = System.currentTimeMillis();
 		if (MainMenu.INSTANCE.intro.is("None")) introDone = true;
+		addSkin();
 	}
 
 	@Override public boolean shouldCloseOnEsc() { return false; }
@@ -80,6 +80,7 @@ public class YoruTitleScreen extends Screen {
 			case 1 -> sakura(g, now);
 			case 2 -> aurora(g, now);
 			case 3 -> ocean(g, now);
+			case 4 -> mist(g, now);
 			default -> night(g, now);
 		}
 		// soft vignette so the buttons always read
@@ -194,6 +195,21 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
+	/** Soft gray studio light with slow diagonal light streaks. */
+	private void mist(GuiGraphicsExtractor g, long now) {
+		gradient(g, 0xFF3A3E46, 0xFF1C1E23, 0, height);
+		double t = now / 1000.0;
+		for (int i = 0; i < 7; i++) {
+			float base = (float) (width * (0.55 + i * 0.07) + Math.sin(t * 0.2 + i) * 20 + px * 30);
+			int a = (int) (14 + 10 * Math.sin(t * 0.5 + i * 1.3));
+			for (int y = 0; y < height; y += 2) {
+				int x = (int) (base - y * 0.45f);
+				g.fill(x, y, x + 2 + i % 3, y + 2, Render.alpha(0xFFFFFF, a));
+			}
+		}
+		ellipse(g, width * 0.72f + px * 10, height * 0.45f, width * 0.3f, height * 0.4f, 0x0CFFFFFF);
+	}
+
 	/** Night with flowing aurora curtains over a frozen lake. */
 	private void aurora(GuiGraphicsExtractor g, long now) {
 		gradient(g, 0xFF020812, 0xFF0B1E2E, 0, height);
@@ -249,63 +265,129 @@ public class YoruTitleScreen extends Screen {
 	}
 
 	// ---------------------------------------------------------------- menu
+	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Quit Game"};
+	private static final Style BIG = style("ui_big");
+	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
+	private final float[] hover = new float[ITEMS.length];
+
+	private int menuX() { return Math.max(24, (int) (width * 0.09f)); }
+	private int itemY(int i) { return height / 2 - 18 + i * 22; }
+
+	private void addSkin() {
+		int h = (int) (height * 0.62f), w = h / 2;
+		skin = addRenderableWidget(new net.minecraft.client.gui.components.PlayerSkinWidget(w, h, minecraft.getEntityModels(),
+				minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false)));
+		skin.setPosition((int) (width * 0.72f) - w / 2, (int) (height * 0.2f));
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-		super.extractRenderState(g, mx, my, delta);
 		long now = System.currentTimeMillis();
-		if (!introDone) { intro(g, now); return; }
 		float in = Math.min(1f, (now - Math.max(start, introExit)) / 900f);
 		float ease = 1 - (1 - in) * (1 - in) * (1 - in);
-		int fade = (int) (255 * ease);
-		int cy = height / 2 - 70 + (int) ((1 - ease) * 24);
+		// glow under the character, then the widget itself (drawn by super)
+		if (skin != null) {
+			float cx = skin.getX() + skin.getWidth() / 2f, fy = skin.getY() + skin.getHeight() - 4;
+			for (int k = 6; k >= 1; k--) ellipse(g, cx, fy, 14 + k * 7, 3 + k * 1.6f, Render.alpha(0xFFFFFF, (int) (7 * ease)));
+		}
+		super.extractRenderState(g, mx, my, delta);
+		floaters(g, now, ease);
 
-		Component title = Component.literal("MINECRAFT").withStyle(TITLE_STYLE);
-		float sc = Math.min(4.5f, width / 180f);
-		g.pose().pushMatrix();
-		g.pose().translate(width / 2f + px * -6, cy + py * -4);
-		g.pose().scale(sc);
-		g.centeredText(font, title, 1, 1, Render.alpha(0x000000, Math.max(5, fade / 3)));
-		g.centeredText(font, title, 0, 0, Render.alpha(0xFFFFFF, Math.max(5, fade)));
-		g.pose().popMatrix();
+		// logo + name
+		int x = menuX() + (int) ((1 - ease) * -20), ly = itemY(0) - 46;
+		star(g, x + 14, ly + 11, 13, now, (int) (255 * ease));
+		g.text(font, Component.literal("Yoru Client").withStyle(BIG), x + 36, ly + 3, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))), false);
+		g.text(font, Component.literal("Minecraft 26.3 \u00b7 Welcome back, " + minecraft.getUser().getName()).withStyle(UI), x + 37, ly + 20, Render.alpha(0xC8C6D2, Math.max(5, (int) (220 * ease))), false);
 
-		g.centeredText(font, Component.literal("Welcome back, " + minecraft.getUser().getName()).withStyle(UI), width / 2, cy + (int) (10 * sc) + 6, Render.alpha(0xE6E4F0, Math.max(5, fade)));
-
-		int by = cy + (int) (10 * sc) + 26;
-		for (int i = 0; i < LABELS.length; i++) {
-			float d = Math.max(0, Math.min(1, (in * 900 - i * 80) / 500f)); // buttons slide in one after another
-			int x1 = width / 2 - BW / 2 + (int) ((1 - d) * 30), y1 = by + i * (BH + 6);
-			boolean hov = Render.hover(mx, my, x1, y1, x1 + BW, y1 + BH);
-			Render.round(g, x1, y1, x1 + BW, y1 + BH, 8, hov ? Render.alpha(0xFFFFFF, 46) : Render.alpha(0x0E0C14, (int) (150 * d)));
-			Render.outline(g, x1, y1, x1 + BW, y1 + BH, 8, hov ? Theme.INSTANCE.accent(230, i * 0.1f) : Render.alpha(0xFFFFFF, (int) (40 * d)));
-			g.centeredText(font, Component.literal(LABELS[i]).withStyle(BOLD), x1 + BW / 2, y1 + 7, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * d))));
+		for (int i = 0; i < ITEMS.length; i++) {
+			float d = Math.max(0, Math.min(1, (in * 900 - 120 - i * 70) / 450f));
+			int iy = itemY(i);
+			Component label = Component.literal(ITEMS[i]).withStyle(BOLD);
+			int lw = font.width(label);
+			boolean hov = Render.hover(mx, my, x - 6, iy - 4, x + lw + 14, iy + 13);
+			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.25f;
+			int ix = x + (int) ((1 - d) * -24) + (int) (hover[i] * 6);
+			if (hover[i] > 0.02f) g.fill(x - 4, iy - 1, x - 2, iy + 9, Theme.INSTANCE.accent((int) (255 * hover[i]), i * 0.08f));
+			int c = Render.lerp(0xFFD9D7E2, 0xFFFFFFFF, hover[i]);
+			g.text(font, label, ix, iy, Render.alpha(c, Math.max(5, (int) (255 * d))), false);
 		}
 
-		// bottom-left: background picker
-		String bgLabel = "◐  " + BG_NAMES[bg()];
-		int pw = font.width(Component.literal(bgLabel).withStyle(UI)) + 18;
 		int pby = height - 26;
+		String bgLabel = "\u25d0  " + BG_NAMES[bg()];
+		int pw = font.width(Component.literal(bgLabel).withStyle(UI)) + 18;
 		boolean ph = Render.hover(mx, my, 8, pby, 8 + pw, pby + 18);
-		Render.round(g, 8, pby, 8 + pw, pby + 18, 8, ph || picker ? Render.alpha(0xFFFFFF, 46) : Render.alpha(0x0E0C14, 160));
+		Render.round(g, 8, pby, 8 + pw, pby + 18, 8, ph || picker ? Render.alpha(0xFFFFFF, 46) : Render.alpha(0x0E0C14, 120));
 		Render.outline(g, 8, pby, 8 + pw, pby + 18, 8, Render.alpha(0xFFFFFF, 40));
 		g.text(font, Component.literal(bgLabel).withStyle(UI), 17, pby + 6, 0xFFFFFFFF, false);
 		if (picker) pickerRow(g, mx, my, pby);
 
-		// bottom-right: skins
-		String sk = "✧  Skins";
+		String sk = "\u2727  Skins";
 		int sw = font.width(Component.literal(sk).withStyle(UI)) + 18, sx = width - 8 - sw;
 		boolean sh = Render.hover(mx, my, sx, pby, sx + sw, pby + 18);
-		Render.round(g, sx, pby, sx + sw, pby + 18, 8, sh ? Theme.INSTANCE.accent(230, 0) : Render.alpha(0x0E0C14, 160));
+		Render.round(g, sx, pby, sx + sw, pby + 18, 8, sh ? Theme.INSTANCE.accent(230, 0) : Render.alpha(0x0E0C14, 120));
 		Render.outline(g, sx, pby, sx + sw, pby + 18, 8, Render.alpha(0xFFFFFF, 40));
 		g.text(font, Component.literal(sk).withStyle(UI), sx + 9, pby + 6, sh ? 0xFF16141C : 0xFFFFFFFF, false);
+		if (skin != null) g.centeredText(font, Component.literal("Drag to turn").withStyle(UI), skin.getX() + skin.getWidth() / 2, skin.getY() + skin.getHeight() + 6, 0x70FFFFFF);
 
-		g.centeredText(font, Component.literal("Yoru Client · Minecraft 26.3").withStyle(UI), width / 2, height - 14, 0x90FFFFFF);
+		if (!introDone) loadingFade(g, now);
+	}
+
+	private void ellipse(GuiGraphicsExtractor g, float cx, float cy, float rx, float ry, int color) {
+		for (int y = (int) -ry; y <= ry; y++) {
+			int half = (int) (rx * Math.sqrt(Math.max(0, 1 - (y / ry) * (y / ry))));
+			g.fill((int) cx - half, (int) cy + y, (int) cx + half, (int) cy + y + 1, color);
+		}
+	}
+
+	/** Little four-point stars drifting up around the character. */
+	private void floaters(GuiGraphicsExtractor g, long now, float ease) {
+		if (!MainMenu.INSTANCE.particles.value || skin == null) return;
+		float cx = skin.getX() + skin.getWidth() / 2f;
+		for (int i = 0; i < 9; i++) {
+			double t = now / 1000.0 + i * 1.37;
+			float life = (float) ((t * 0.12 + i * 0.11) % 1.0);
+			float x = cx + (float) Math.sin(i * 2.3 + t * 0.4) * skin.getWidth() * (0.9f + 0.2f * (i % 3));
+			float y = skin.getY() + skin.getHeight() * (1 - life);
+			int a = (int) (Math.sin(life * Math.PI) * 200 * ease);
+			star(g, x, y, 3 + i % 3, now + i * 400L, a);
+		}
+	}
+
+	/** Four-point star logo made of tapered bars, gently turning. */
+	private void star(GuiGraphicsExtractor g, float cx, float cy, float r, long now, int alpha) {
+		if (alpha <= 4) return;
+		g.pose().pushMatrix();
+		g.pose().translate(cx, cy);
+		g.pose().rotate((float) (now / 4000.0));
+		float k = r / 13f;
+		g.pose().scale(k);
+		int acc = Theme.INSTANCE.accent(alpha, 0), white = Render.alpha(0xFFFFFF, alpha);
+		for (int q = 0; q < 4; q++) {
+			g.pose().pushMatrix();
+			g.pose().rotate((float) (Math.PI / 2 * q));
+			for (int i = 0; i < 13; i++) g.fill(-(13 - i) / 4 - 1, -i - 2, (13 - i) / 4 + 1, -i - 1, i > 9 ? acc : white);
+			g.pose().popMatrix();
+		}
+		g.pose().popMatrix();
+	}
+
+	/** Our loading screen fading away by itself, revealing the menu. */
+	private void loadingFade(GuiGraphicsExtractor g, long now) {
+		String mode = MainMenu.INSTANCE.intro.get();
+		float t = (now - introStart) / 1000f, dur = mode.equals("Sakura bloom") ? 2.4f : 1.3f;
+		if (t > dur) { finishIntro(); return; }
+		float a = Math.max(0, Math.min(1, 1 - (t - dur * 0.35f) / (dur * 0.65f)));
+		g.fill(0, 0, width, height, Render.alpha(0x07060C, (int) (255 * a)));
+		if (mode.equals("Sakura bloom")) petals(g, now);
+		star(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, (int) (255 * a));
+		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), width / 2, height / 2 + 16, Render.alpha(0xFFFFFF, (int) (255 * a)));
 	}
 
 	private static final int THUMB_W = 64, THUMB_H = 38;
 
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
 		int y = pby - THUMB_H - 22;
-		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}};
+		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}};
 		for (int i = 0; i < BG_NAMES.length; i++) {
 			int x = 8 + i * (THUMB_W + 6);
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
@@ -315,45 +397,6 @@ public class YoruTitleScreen extends Screen {
 			if (i == 3) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.35f, 4, 0xFFEFF4FF);
 			Render.outline(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, sel ? Theme.INSTANCE.accent(255, 0) : hov ? 0x80FFFFFF : 0x30FFFFFF);
 			g.centeredText(font, Component.literal(BG_NAMES[i]).withStyle(UI), x + THUMB_W / 2, y + THUMB_H + 3, 0xFFFFFFFF);
-		}
-	}
-
-	/** "Press to enter": glowing star logo, pulsing hint, then a zoom-out reveal into the menu. */
-	private void intro(GuiGraphicsExtractor g, long now) {
-		String mode = MainMenu.INSTANCE.intro.get();
-		float t = (now - introStart) / 1000f;
-		if (!mode.equals("Press to enter") && t > (mode.equals("Fade") ? 1.2f : 2.6f)) { finishIntro(); return; }
-		int dim = mode.equals("Press to enter") ? 235 : (int) (235 * Math.max(0, 1 - Math.max(0, t - 1.2f) / 1.2f));
-		g.fill(0, 0, width, height, Render.alpha(0x050409, dim));
-		float cx = width / 2f, cy = height / 2f - 16;
-		float appear = Math.min(1, t / 1.1f);
-		float e = 1 - (1 - appear) * (1 - appear);
-		if (mode.equals("Sakura bloom")) petals(g, now);
-		// logo: a four-point star built from rotated bars, slowly turning
-		g.pose().pushMatrix();
-		g.pose().translate(cx, cy);
-		g.pose().scale(0.6f + 0.4f * e);
-		g.pose().rotate((float) (t * 0.4));
-		int acc = Theme.INSTANCE.accent((int) (255 * e), 0);
-		for (int k = 0; k < 4; k++) {
-			g.pose().pushMatrix();
-			g.pose().rotate((float) (Math.PI / 2 * k));
-			for (int i = 0; i < 22; i++) g.fill(-(22 - i) / 7 - 1, -i - 4, (22 - i) / 7 + 1, -i - 3, i < 4 ? Render.alpha(0xFFFFFF, (int) (255 * e)) : acc);
-			g.pose().popMatrix();
-		}
-		disc(g, 0, 0, 5, Render.alpha(0xFFFFFF, (int) (255 * e)));
-		g.pose().popMatrix();
-		// glow ring
-		for (int k = 1; k <= 6; k++) disc(g, cx, cy, 24 + k * 7, Theme.INSTANCE.accent((int) (6 * e), 0));
-		Component name = Component.literal("YORU").withStyle(TITLE_STYLE);
-		g.pose().pushMatrix();
-		g.pose().translate(cx, cy + 38);
-		g.pose().scale(2.4f);
-		g.centeredText(font, name, 0, 0, Render.alpha(0xFFFFFF, (int) (255 * e)));
-		g.pose().popMatrix();
-		if (mode.equals("Press to enter") && t > 1.0f) {
-			int a = (int) (110 + 110 * Math.sin(t * 3));
-			g.centeredText(font, Component.literal("Press any key to enter").withStyle(UI), (int) cx, (int) cy + 70, Render.alpha(0xFFFFFF, a));
 		}
 	}
 
@@ -369,12 +412,6 @@ public class YoruTitleScreen extends Screen {
 
 	// ---------------------------------------------------------------- input
 	@Override
-	public boolean keyPressed(KeyEvent e) {
-		if (!introDone) { finishIntro(); return true; }
-		return super.keyPressed(e);
-	}
-
-	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
 		if (!introDone) { finishIntro(); return true; }
 		int pby = height - 26;
@@ -389,22 +426,22 @@ public class YoruTitleScreen extends Screen {
 				}
 			}
 		}
-		String bgLabel = "◐  " + BG_NAMES[bg()];
+		String bgLabel = "\u25d0  " + BG_NAMES[bg()];
 		int pw = font.width(Component.literal(bgLabel).withStyle(UI)) + 18;
 		if (Render.hover(e.x(), e.y(), 8, pby, 8 + pw, pby + 18)) { picker = !picker; return true; }
-		int sw = font.width(Component.literal("✧  Skins").withStyle(UI)) + 18, sx = width - 8 - sw;
+		int sw = font.width(Component.literal("\u2727  Skins").withStyle(UI)) + 18, sx = width - 8 - sw;
 		if (Render.hover(e.x(), e.y(), sx, pby, sx + sw, pby + 18)) { minecraft.gui.setScreen(new ClickGui().tab(1).parent(this)); return true; }
 		picker = false;
 
-		float sc = Math.min(4.5f, width / 180f);
-		int by = height / 2 - 70 + (int) (10 * sc) + 26;
-		for (int i = 0; i < LABELS.length; i++) {
-			int x1 = width / 2 - BW / 2, y1 = by + i * (BH + 6);
-			if (!Render.hover(e.x(), e.y(), x1, y1, x1 + BW, y1 + BH)) continue;
+		int x = menuX();
+		for (int i = 0; i < ITEMS.length; i++) {
+			int iy = itemY(i), lw = font.width(Component.literal(ITEMS[i]).withStyle(BOLD));
+			if (!Render.hover(e.x(), e.y(), x - 6, iy - 4, x + lw + 14, iy + 13)) continue;
 			switch (i) {
 				case 0 -> minecraft.gui.setScreen(new SelectWorldScreen(this));
 				case 1 -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
 				case 2 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
+				case 3 -> minecraft.gui.setScreen(new ClickGui().parent(this));
 				default -> minecraft.stop();
 			}
 			return true;
