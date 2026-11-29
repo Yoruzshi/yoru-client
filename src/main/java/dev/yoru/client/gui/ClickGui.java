@@ -1,7 +1,10 @@
 package dev.yoru.client.gui;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -15,463 +18,652 @@ import dev.yoru.client.module.ModuleManager;
 import dev.yoru.client.module.Setting;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.util.Render;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
-/** The Yoru menu (Right Shift). Tabs on top, categories on the left, modules as cards. */
+/**
+ * The Yoru menu (Right Shift): a dark dashboard. Sidebar with Home, the module categories and client pages;
+ * module cards open in place to show their settings.
+ */
 public class ClickGui extends Screen {
-	private static final String[] TABS = {"Modules", "Skins", "PvP Skins", "HUD", "Configs", "Settings"};
-	private static final int W = 440, H = 270, SIDE = 92, TOP = 26;
+	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS }
 
-	private int tab = 0;
+	private static final int W = 520, H = 310, SIDE = 118;
+	private static final Style UI = font("ui"), BOLD = font("ui_bold"), BIG = font("ui_big");
+	// palette
+	private static final int BG = 0xF0131217, SIDEBAR = 0x40000000, CARD = 0xFF1B1A20, CARD_HI = 0xFF222128, LINE = 0x14FFFFFF,
+			TEXT = 0xFFECECF1, SUB = 0xFF8D8B98, DIM = 0xFF5C5A68;
+	private static final float[] DOTS = {0.92f, 0.78f, 0.67f, 0.58f, 0.36f, 0.12f, 0.0f};
+
+	private View view = View.HOME;
+	private boolean hudEditor;
 	private Category category = Category.VISUALS;
+	private Module expanded;
 	private String search = "";
 	private double scroll;
 	private float open;
 
-	// active drags
 	private Setting.Num dragNum;
-	private Setting.Color dragHue;
 	private int dragX1, dragX2;
 	private HudModule dragHud;
 	private double dragOffX, dragOffY;
 
-	/** clickable areas rebuilt every frame */
 	private final List<Area> areas = new ArrayList<>();
-
 	private record Area(int x1, int y1, int x2, int y2, Click action) {}
-
 	private interface Click { void run(int button, double mx, double my); }
+
+	// session + fps graph
+	private static final long SESSION_START = System.currentTimeMillis();
+	private static final float[] FPS = new float[48];
+	private static long lastSample;
+
+	private static Style font(String name) { return Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(YoruClient.ID, name))); }
 
 	public ClickGui() { super(Component.literal("Yoru")); }
 
-	/** Opens straight on a category and optionally a module's settings page. */
-	public ClickGui(Category category, Module page) {
+	/** Opens straight on a category, optionally with a module's settings expanded. */
+	public ClickGui(Category category, Module expand) {
 		this();
 		this.category = category;
-		this.page = page;
+		this.view = View.CATEGORY;
+		this.expanded = expand;
 	}
 
-	@Override
-	public boolean isPauseScreen() { return false; }
+	/** Legacy tab ids: 0 modules, 1 skins, 2 pvp skins, 3 hud editor, 4 configs, 5 settings. */
+	public ClickGui tab(int t) {
+		switch (t) {
+			case 1 -> view = View.SKINS;
+			case 2 -> view = View.PVP;
+			case 3 -> hudEditor = true;
+			case 4 -> view = View.CONFIGS;
+			case 5 -> view = View.SETTINGS;
+			default -> view = View.HOME;
+		}
+		return this;
+	}
+
+	@Override public boolean isPauseScreen() { return false; }
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-		if (tab == 3) return;
-		if (minecraft.level != null) super.extractBackground(g, mx, my, delta); // vanilla blur behind the glass
-		else g.fill(0, 0, width, height, 0x99000000);
-		g.fill(0, 0, width, height, 0x22000000);
+		if (hudEditor) return;
+		if (minecraft.level != null) super.extractBackground(g, mx, my, delta);
+		else g.fill(0, 0, width, height, 0xB0000000);
+		g.fill(0, 0, width, height, 0x30000000);
 	}
 
-	/** UI scale so the panel always fits, even on big GUI scales / small windows. */
 	private float s = 1;
-	private float fit() { return Math.min(1f, Math.min((width - 12) / (float) W, (height - 12) / (float) H)); }
+	private float fit() { return Math.min(1.25f, Math.min((width - 16) / (float) W, (height - 16) / (float) H)); }
 	private int x0() { return (int) ((width / s - W) / 2); }
 	private int y0() { return (int) ((height / s - H) / 2); }
-	/** Mouse to panel space (the HUD editor works in real screen space). */
-	private double v(double c) { return tab == 3 ? c : c / s; }
+	private double v(double c) { return hudEditor ? c : c / s; }
 
+	// ---------------------------------------------------------------- text helpers
+	private void t(GuiGraphicsExtractor g, String str, int x, int y, int c) { g.text(font, Component.literal(str).withStyle(UI), x, y, c, false); }
+	private void tb(GuiGraphicsExtractor g, String str, int x, int y, int c) { g.text(font, Component.literal(str).withStyle(BOLD), x, y, c, false); }
+	private void tbig(GuiGraphicsExtractor g, String str, int x, int y, int c) { g.text(font, Component.literal(str).withStyle(BIG), x, y, c, false); }
+	private int w(String str) { return font.width(Component.literal(str).withStyle(UI)); }
+	private int wb(String str) { return font.width(Component.literal(str).withStyle(BOLD)); }
+	private int wbig(String str) { return font.width(Component.literal(str).withStyle(BIG)); }
+	private void tr(GuiGraphicsExtractor g, String str, int xRight, int y, int c) { t(g, str, xRight - w(str), y, c); }
+
+	private String trim(String str, int max) {
+		if (w(str) <= max) return str;
+		while (str.length() > 1 && w(str + "…") > max) str = str.substring(0, str.length() - 1);
+		return str + "…";
+	}
+
+	private List<String> wrap(String text, int max, int lines) {
+		List<String> out = new ArrayList<>();
+		StringBuilder line = new StringBuilder();
+		for (String word : text.split(" ")) {
+			String test = line.isEmpty() ? word : line + " " + word;
+			if (w(test) > max && !line.isEmpty()) {
+				out.add(line.toString());
+				line = new StringBuilder(word);
+				if (out.size() == lines) break;
+			} else line = new StringBuilder(test);
+		}
+		if (out.size() < lines && !line.isEmpty()) out.add(line.toString());
+		else if (out.size() == lines) out.set(lines - 1, trim(out.get(lines - 1) + " " + line, max));
+		return out;
+	}
+
+	private static int accent(int a) { return Theme.INSTANCE.accent(a, 0); }
+
+	// ---------------------------------------------------------------- frame
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		open = Math.min(1f, open + delta * 0.15f);
 		areas.clear();
-		if (tab == 3) { hudEditor(g, mx, my); return; }
+		sampleFps();
+		if (hudEditor) { hudEditor(g, mx, my); return; }
 		s = fit();
 		mx = (int) (mx / s);
 		my = (int) (my / s);
 		g.pose().pushMatrix();
 		g.pose().scale(s);
-		panel(g, mx, my);
+		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
+		Render.round(g, x0, y0, x0 + W, y0 + H, 12, BG);
+		Render.outline(g, x0, y0, x0 + W, y0 + H, 12, 0x1CFFFFFF);
+		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
+		sidebar(g, mx, my, x0, y0);
+		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
+		switch (view) {
+			case HOME -> home(g, mx, my, x0, y0, mx1, mx2);
+			case CATEGORY -> category(g, mx, my, x0, y0, mx1, mx2);
+			case SKINS -> skins(g, mx, my, x0, y0, mx1, mx2);
+			case CONFIGS -> configs(g, mx, my, y0, mx1, mx2);
+			case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
+			case PVP -> header(g, mx, my, y0, mx1, mx2, "PvP Skins", "Per-texture swaps for weapons and blocks are on the way.", false);
+		}
 		g.pose().popMatrix();
 	}
 
-	private void panel(GuiGraphicsExtractor g, int mx, int my) {
-		Theme t = Theme.INSTANCE;
-		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 12);
-		Render.round(g, x0, y0, x0 + W, y0 + H, 10, t.panel());
-		Render.round(g, x0 + 1, y0 + 1, x0 + W - 1, y0 + TOP, 9, 0x0CFFFFFF); // glass sheen on the header
-		if (tab == 0) g.fill(x0 + 1, y0 + TOP, x0 + SIDE, y0 + H - 1, 0x10000000); // darker sidebar
-		Render.outline(g, x0, y0, x0 + W, y0 + H, 10, 0x2AFFFFFF);
-
-		// logo + tabs
-		g.text(font, Component.literal("YORU").withStyle(YoruTitleScreen.TITLE_STYLE), x0 + 10, y0 + 9, 0xFFFFFFFF);
-		int tx = x0 + 60;
-		for (int i = 0; i < TABS.length; i++) {
-			int tw = font.width(TABS[i]) + 14;
-			boolean sel = i == tab;
-			if (sel) Render.round(g, tx, y0 + 6, tx + tw, y0 + 20, 7, t.accent(230, i * 0.1f));
-			else if (Render.hover(mx, my, tx, y0 + 6, tx + tw, y0 + 20)) Render.round(g, tx, y0 + 6, tx + tw, y0 + 20, 7, 0x22FFFFFF);
-			g.text(font, TABS[i], tx + 7, y0 + 9, sel ? 0xFF101010 : 0xFFB8B8C0);
-			final int idx = i;
-			areas.add(new Area(tx, y0 + 6, tx + tw, y0 + 20, (b, x, y) -> { tab = idx; scroll = 0; page = null; }));
-			tx += tw + 4;
-		}
-		int cx = x0 + W - 18;
-		g.text(font, "x", cx + 3, y0 + 9, 0xFF888890);
-		areas.add(new Area(cx, y0 + 5, cx + 12, y0 + 19, (b, x, y) -> onClose()));
-		g.fill(x0 + 1, y0 + TOP, x0 + W - 1, y0 + TOP + 1, 0x18FFFFFF);
-
-		switch (tab) {
-			case 0 -> modulesTab(g, mx, my, x0, y0);
-			case 1 -> skinsTab(g, mx, my, x0, y0);
-			case 4 -> configsTab(g, mx, my, x0, y0);
-			case 5 -> settingsTab(g, mx, my, x0, y0);
-			default -> comingSoon(g, x0, y0);
-		}
-
-		// footer hints
-		if (tab == 0) g.text(font, page == null ? "Click: toggle    \u2699 / Right click: settings    Type to search" : "Esc: back", x0 + SIDE + 10, y0 + H - 12, 0xFF60606A);
+	private void sampleFps() {
+		long now = System.currentTimeMillis();
+		if (now - lastSample < 250) return;
+		lastSample = now;
+		System.arraycopy(FPS, 1, FPS, 0, FPS.length - 1);
+		FPS[FPS.length - 1] = minecraft.getFps();
 	}
 
+	// ---------------------------------------------------------------- sidebar
 	private void sidebar(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		Theme t = Theme.INSTANCE;
-		g.text(font, "CATEGORIES", x0 + 10, y0 + TOP + 8, 0xFF60606A);
-		int y = y0 + TOP + 20;
+		Render.round(g, x0 + 1, y0 + 1, x0 + SIDE, y0 + H - 1, 11, SIDEBAR);
+		// logo
+		int lx = x0 + 12, ly = y0 + 12;
+		Render.round(g, lx, ly, lx + 18, ly + 18, 5, accent(255));
+		tb(g, "Y", lx + 6, ly + 5, 0xFF16141C);
+		tb(g, "Yoru Client", lx + 24, ly + 1, TEXT);
+		t(g, "Version " + version(), lx + 24, ly + 11, DIM);
+
+		int y = y0 + 40;
+		y = nav(g, mx, my, x0, y, "⌂", "Home", view == View.HOME && search.isEmpty(), 0, () -> go(View.HOME));
+		t(g, "MODULES", x0 + 12, y + 4, DIM);
+		y += 13;
 		for (Category c : Category.values()) {
-			List<Module> ms = ModuleManager.in(c);
-			long on = ms.stream().filter(Module::isEnabled).count();
-			boolean sel = c == category && search.isEmpty();
-			if (sel) {
-				Render.round(g, x0 + 6, y, x0 + SIDE - 6, y + 18, 6, Render.alpha(t.accent(255, 0), 50));
-				Render.outline(g, x0 + 6, y, x0 + SIDE - 6, y + 18, 6, t.accent(200, 0));
-			} else if (Render.hover(mx, my, x0 + 6, y, x0 + SIDE - 6, y + 18)) {
-				Render.round(g, x0 + 6, y, x0 + SIDE - 6, y + 18, 6, 0x14FFFFFF);
-			}
-			g.text(font, c.icon, x0 + 11, y + 5, sel ? t.accent(255, 0) : 0xFF7A7A86);
-			g.text(font, c.title, x0 + 23, y + 5, sel ? 0xFFFFFFFF : 0xFFB0B0B8);
-			String n = String.valueOf(ms.size());
-			g.text(font, n, x0 + SIDE - 12 - font.width(n), y + 5, 0xFF70707A);
-			if (on > 0) g.fill(x0 + SIDE - 18 - font.width(n), y + 8, x0 + SIDE - 16 - font.width(n), y + 10, t.accent(255, 0));
-			areas.add(new Area(x0 + 6, y, x0 + SIDE - 6, y + 18, (b, xx, yy) -> { category = c; search = ""; scroll = 0; page = null; }));
-			y += 20;
+			long on = ModuleManager.in(c).stream().filter(Module::isEnabled).count();
+			y = nav(g, mx, my, x0, y, c.icon, c.title, view == View.CATEGORY && category == c && search.isEmpty(), (int) on, () -> { category = c; expanded = null; go(View.CATEGORY); });
 		}
-		// profile card
-		int py = y0 + H - 34;
-		Render.round(g, x0 + 6, py, x0 + SIDE - 6, py + 26, 6, t.card());
+		t(g, "CLIENT", x0 + 12, y + 4, DIM);
+		y += 13;
+		y = nav(g, mx, my, x0, y, "✧", "Skins", view == View.SKINS, 0, () -> go(View.SKINS));
+		y = nav(g, mx, my, x0, y, "⚔", "PvP Skins", view == View.PVP, 0, () -> go(View.PVP));
+		y = nav(g, mx, my, x0, y, "▣", "HUD Editor", false, 0, () -> hudEditor = true);
+		y = nav(g, mx, my, x0, y, "☰", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
+		nav(g, mx, my, x0, y, "⚙", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
+
+		// profile
+		int py = y0 + H - 32;
+		g.fill(x0 + 10, py - 4, x0 + SIDE - 10, py - 3, LINE);
+		avatar(g, x0 + 12, py + 2, 20);
 		String name = minecraft.getUser().getName();
-		g.text(font, name.length() > 11 ? name.substring(0, 11) : name, x0 + 12, py + 4, 0xFFFFFFFF);
+		tb(g, trim(name, SIDE - 46), x0 + 38, py + 3, TEXT);
+		t(g, "View profile", x0 + 38, py + 13, DIM);
+		areas.add(new Area(x0 + 8, py, x0 + SIDE - 8, py + 24, (b, xx, yy) -> go(View.SKINS)));
+	}
+
+	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
+		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 15;
+		boolean hov = Render.hover(mx, my, x1, y, x2, y + h);
+		if (sel) Render.round(g, x1, y, x2, y + h, 5, 0x1AFFFFFF);
+		else if (hov) Render.round(g, x1, y, x2, y + h, 5, 0x0DFFFFFF);
+		g.text(font, icon, x1 + 5, y + 4, sel ? accent(255) : SUB, false);
+		t(g, label, x1 + 18, y + 4, sel ? TEXT : 0xFFB9B7C4);
+		if (count > 0) tr(g, String.valueOf(count), x2 - 5, y + 4, DIM);
+		areas.add(new Area(x1, y, x2, y + h, (b, xx, yy) -> r.run()));
+		return y + h + 1;
+	}
+
+	private void go(View v) { view = v; scroll = 0; search = ""; }
+
+	private String version() {
+		return FabricLoader.getInstance().getModContainer(YoruClient.ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+	}
+
+	/** Round avatar with the player's initial (a skin face replaces it once wired). */
+	private void avatar(GuiGraphicsExtractor g, int x, int y, int size) {
+		Render.round(g, x, y, x + size, y + size, size / 2, accent(255));
+		Render.round(g, x + 1, y + 1, x + size - 1, y + size - 1, size / 2 - 1, 0xFF2A2833);
+		String n = minecraft.getUser().getName();
+		String ini = n.isEmpty() ? "?" : n.substring(0, 1).toUpperCase(Locale.ROOT);
+		tb(g, ini, x + (size - wb(ini)) / 2, y + (size - 7) / 2, TEXT);
+	}
+
+	// ---------------------------------------------------------------- shared header + search
+	private int header(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2, String title, String sub, boolean searchBox) {
+		tbig(g, title, x1, y0 + 12, TEXT);
+		t(g, sub, x1, y0 + 30, SUB);
+		if (searchBox) {
+			int sx = x2 - 132, sy = y0 + 12;
+			Render.round(g, sx, sy, x2, sy + 18, 6, CARD);
+			Render.outline(g, sx, sy, x2, sy + 18, 6, search.isEmpty() ? LINE : accent(150));
+			g.text(font, "⌕", sx + 7, sy + 5, SUB, false);
+			t(g, search.isEmpty() ? "Search for a module" : search + (System.currentTimeMillis() / 500 % 2 == 0 ? "|" : ""), sx + 18, sy + 5, search.isEmpty() ? DIM : TEXT);
+		}
+		return y0 + 46;
+	}
+
+	private void card(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
+		Render.round(g, x1, y1, x2, y2, 8, CARD);
+		Render.outline(g, x1, y1, x2, y2, 8, LINE);
+	}
+
+	// ---------------------------------------------------------------- home
+	private void home(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
+		if (!search.isEmpty()) { category(g, mx, my, x0, y0, x1, x2); return; }
+		int hour = LocalDateTime.now().getHour();
+		String greet = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 19 ? "Good afternoon" : "Good evening";
+		int y = header(g, mx, my, y0, x1, x2, greet + ", " + minecraft.getUser().getName(), "Everything at a glance", true);
+
+		// profile banner
+		int by2 = y + 50;
+		Render.round(g, x1, y, x2, by2, 9, Render.lerp(CARD, accent(255), 0.22f));
+		Render.outline(g, x1, y, x2, by2, 9, accent(90));
+		avatar(g, x1 + 10, y + 10, 30);
+		tb(g, minecraft.getUser().getName(), x1 + 48, y + 9, TEXT);
+		String where = minecraft.level == null ? "In the menus" : minecraft.isSingleplayer() ? "Playing singleplayer" : "Playing multiplayer";
+		t(g, where + " · " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)), x1 + 48, y + 20, SUB);
+		long mins = (System.currentTimeMillis() - SESSION_START) / 60000;
+		int cx = chip(g, x1 + 48, y + 32, "⏱ Session " + (mins < 60 ? mins + "m" : mins / 60 + "h " + mins % 60 + "m"));
 		long on = ModuleManager.MODULES.stream().filter(Module::isEnabled).count();
-		g.text(font, on + " modules on", x0 + 12, py + 15, t.accent(255, 0.3f));
+		chip(g, cx + 4, y + 32, "✦ " + on + " modules on");
+		// fps + sparkline
+		String fps = String.valueOf(minecraft.getFps());
+		tbig(g, fps, x2 - 34 - wbig(fps), y + 9, TEXT);
+		t(g, "FPS", x2 - 30, y + 14, SUB);
+		spark(g, x2 - 110, y + 30, x2 - 10, y + 44);
+
+		// modules ring + categories
+		int ry = by2 + 8, ry2 = ry + 104, split = x1 + (int) ((x2 - x1) * 0.6);
+		card(g, x1, ry, split - 4, ry2);
+		t(g, "MODULES", x1 + 10, ry + 8, DIM);
+		int total = ModuleManager.MODULES.size();
+		ring(g, x1 + 44, ry + 58, 30, total == 0 ? 0 : on / (float) total);
+		String n = String.valueOf(on);
+		tbig(g, n, x1 + 44 - wbig(n) / 2, ry + 49, TEXT);
+		String of = "of " + total + " active";
+		t(g, of, x1 + 44 - w(of) / 2, ry + 64, SUB);
+		Category[] cats = Category.values();
+		int gx = x1 + 90, colW = (split - 4 - gx - 8) / 2;
+		for (int i = 0; i < cats.length; i++) {
+			Category c = cats[i];
+			int cxx = gx + (i % 2) * colW, cyy = ry + 18 + (i / 2) * 21;
+			List<Module> ms = ModuleManager.in(c);
+			long con = ms.stream().filter(Module::isEnabled).count();
+			Render.round(g, cxx, cyy, cxx + 15, cyy + 15, 4, 0x12FFFFFF);
+			g.text(font, c.icon, cxx + 4, cyy + 4, SUB, false);
+			t(g, c.title, cxx + 19, cyy + 1, TEXT);
+			int bx = cxx + 19, bw = colW - 46;
+			g.fill(bx, cyy + 12, bx + bw, cyy + 13, 0x18FFFFFF);
+			if (!ms.isEmpty()) g.fill(bx, cyy + 12, bx + (int) (bw * con / (float) ms.size()), cyy + 13, accent(255));
+			tr(g, con + "/" + ms.size(), cxx + colW - 6, cyy + 8, DIM);
+			areas.add(new Area(cxx, cyy, cxx + colW - 4, cyy + 16, (b, xx, yy) -> { category = c; expanded = null; go(View.CATEGORY); }));
+		}
+
+		// active list
+		card(g, split + 4, ry, x2, ry2);
+		List<Module> active = ModuleManager.MODULES.stream().filter(Module::isEnabled).filter(m -> !(m instanceof Theme)).toList();
+		t(g, "ACTIVE", split + 14, ry + 8, DIM);
+		tr(g, String.valueOf(active.size()), x2 - 10, ry + 8, DIM);
+		int ay = ry + 22, rows = Math.min(active.size(), 5);
+		for (int i = 0; i < rows; i++) {
+			Module m = active.get(i);
+			g.text(font, m.category.icon, split + 14, ay + 3, accent(200), false);
+			t(g, trim(m.name, x2 - split - 60), split + 27, ay + 3, TEXT);
+			toggle(g, x2 - 30, ay + 1, true);
+			areas.add(new Area(x2 - 32, ay, x2 - 8, ay + 14, (b, xx, yy) -> m.toggle()));
+			ay += 16;
+		}
+		if (active.size() > rows) t(g, "+" + (active.size() - rows) + " more", split + 14, ay + 2, DIM);
+
+		// bottom cards
+		int cy = ry2 + 8, cy2 = y0 + H - 12, cw = (x2 - x1 - 16) / 3;
+		bottomCard(g, mx, my, x1, cy, x1 + cw, cy2, "CONFIG PROFILE", "Standard", "1 profile · saved automatically", "Manage", () -> go(View.CONFIGS));
+		long cos = ModuleManager.MODULES.stream().filter(m -> m instanceof Cosmetic && m.isEnabled()).count();
+		bottomCard(g, mx, my, x1 + cw + 8, cy, x1 + 2 * cw + 8, cy2, "COSMETICS", cos + " worn", "Wings, halos, hats and more", "Open", () -> go(View.SKINS));
+		long huds = ModuleManager.MODULES.stream().filter(m -> m instanceof HudModule && m.isEnabled()).count();
+		bottomCard(g, mx, my, x1 + 2 * cw + 16, cy, x2, cy2, "HUD", huds + " elements", "Drag them anywhere", "Customize", () -> hudEditor = true);
 	}
 
-	private static final int COLS = 3, CARD_H = 50;
-	private Module page; // module whose settings page is open
-
-	private void modulesTab(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		sidebar(g, mx, my, x0, y0);
-		if (page != null) { settingsPage(g, mx, my, x0, y0); return; }
-		Theme t = Theme.INSTANCE;
-		int lx = x0 + SIDE + 4, rx = x0 + W - 10, top = y0 + TOP + 6;
-
-		List<Module> list = search.isEmpty() ? ModuleManager.in(category)
-				: ModuleManager.MODULES.stream().filter(m -> (m.name + " " + m.description).toLowerCase().contains(search.toLowerCase())).toList();
-		String title = search.isEmpty() ? category.title : "Search";
-		g.text(font, title, lx + 4, top + 4, 0xFFFFFFFF);
-		long on = list.stream().filter(Module::isEnabled).count();
-		g.text(font, on + "/" + list.size() + " on", lx + 10 + font.width(title), top + 4, 0xFF80808C);
-
-		// search box
-		int sx = rx - 110;
-		Render.round(g, sx, top, rx, top + 15, 7, 0x1EFFFFFF);
-		Render.outline(g, sx, top, rx, top + 15, 7, search.isEmpty() ? 0x14FFFFFF : t.accent(160, 0));
-		g.text(font, search.isEmpty() ? "\u2315 Search" : search + (System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), sx + 7, top + 4, search.isEmpty() ? 0xFF70707C : 0xFFFFFFFF);
-
-		int listTop = top + 22, listBottom = y0 + H - 18;
-		if (category == Category.COMBAT && search.isEmpty()) {
-			Render.round(g, lx, listTop, rx, listTop + 14, 5, 0x30FF4A5A);
-			g.text(font, "\u26a0 Singleplayer only: these turn off by themselves on servers.", lx + 6, listTop + 3, 0xFFFF9AA4);
-			listTop += 18;
-		}
-		g.enableScissor(lx, listTop, rx + 2, listBottom);
-		int cw = (rx - lx - (COLS - 1) * 5) / COLS;
-		int y = listTop - (int) scroll;
-		if (list.isEmpty()) g.text(font, "More modules coming in the next updates.", lx + 4, y + 6, 0xFF70707A);
-		for (int i = 0; i < list.size(); i++) {
-			Module m = list.get(i);
-			int cx = lx + (i % COLS) * (cw + 5), cy = y + (i / COLS) * (CARD_H + 5);
-			card(g, mx, my, m, cx, cy, cx + cw, cy + CARD_H, listTop, listBottom);
-		}
-		g.disableScissor();
-		int rows = (list.size() + COLS - 1) / COLS;
-		int total = rows * (CARD_H + 5);
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (listBottom - listTop))));
+	private int chip(GuiGraphicsExtractor g, int x, int y, String label) {
+		int x2 = x + w(label) + 10;
+		Render.round(g, x, y, x2, y + 11, 5, 0x22000000);
+		Render.outline(g, x, y, x2, y + 11, 5, 0x18FFFFFF);
+		t(g, label, x + 5, y + 2, 0xFFCFCDE0);
+		return x2;
 	}
 
-	private void card(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int y2, int clipTop, int clipBottom) {
-		Theme t = Theme.INSTANCE;
-		boolean vis = y2 > clipTop && y1 < clipBottom;
-		boolean hov = vis && Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y2, clipBottom));
-		int bg = m.isEnabled() ? Render.alpha(t.accent(255, 0), hov ? 52 : 38) : (hov ? 0x26FFFFFF : t.card());
-		Render.round(g, x1, y1, x2, y2, 7, bg);
-		Render.outline(g, x1, y1, x2, y2, 7, m.isEnabled() ? t.accent(200, y1 / 400f) : 0x16FFFFFF);
-		var icon = Icons.of(m);
-		if (!icon.isEmpty()) {
+	private void spark(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
+		float max = 1;
+		for (float f : FPS) max = Math.max(max, f);
+		int n = FPS.length;
+		for (int i = 0; i < n; i++) {
+			int x = x1 + (x2 - x1) * i / n, h = (int) ((y2 - y1) * FPS[i] / max);
+			g.fill(x, y2 - h, x + Math.max(1, (x2 - x1) / n - 1), y2, accent(60 + 160 * i / n));
+		}
+	}
+
+	/** Segmented progress ring made of rotated ticks. */
+	private void ring(GuiGraphicsExtractor g, int cx, int cy, int r, float pct) {
+		int ticks = 48;
+		for (int i = 0; i < ticks; i++) {
+			float a = (float) (Math.PI * 2 * i / ticks - Math.PI / 2);
+			boolean lit = i < Math.round(pct * ticks);
 			g.pose().pushMatrix();
-			g.pose().translate(x1 + 5, y1 + 3);
-			g.pose().scale(0.75f);
-			g.item(icon, 0, 0);
+			g.pose().translate(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r);
+			g.pose().rotate(a);
+			g.fill(-4, -1, 3, 1, lit ? accent(255) : 0x22FFFFFF);
 			g.pose().popMatrix();
 		}
-		int nx = icon.isEmpty() ? x1 + 7 : x1 + 20;
-		g.text(font, trim(m.name, x2 - nx - 6), nx, y1 + 6, 0xFFFFFFFF);
-		List<String> lines = wrap(m.description, x2 - x1 - 14, 2);
-		for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), x1 + 7, y1 + 18 + i * 9, 0xFF8A8A96);
-		// bottom row: settings gear + toggle
-		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
-		int gx = x1 + 6, gy = y2 - 13;
-		if (hasSettings) {
-			boolean gh = Render.hover(mx, my, gx - 1, gy - 1, gx + 11, gy + 10);
-			g.text(font, "\u2699", gx + 1, gy + 1, gh ? t.accent(255, 0) : 0xFF8A8A96);
-		}
-		toggle(g, x2 - 24, y2 - 14, m.isEnabled());
-		if (!vis) return;
-		int cy1 = Math.max(y1, clipTop), cy2 = Math.min(y2, clipBottom);
-		areas.add(new Area(x1, cy1, x2, cy2, (b, xx, yy) -> {
-			if (b == 1 && hasSettings) openPage(m);
-			else m.toggle();
-		}));
-		if (hasSettings && gy >= clipTop && gy + 10 <= clipBottom) areas.add(new Area(gx - 2, gy - 2, gx + 12, gy + 11, (b, xx, yy) -> openPage(m)));
 	}
 
-	private void openPage(Module m) { page = m; scroll = 0; }
+	private void bottomCard(GuiGraphicsExtractor g, int mx, int my, int x1, int y1, int x2, int y2, String head, String title, String sub, String action, Runnable r) {
+		boolean hov = Render.hover(mx, my, x1, y1, x2, y2);
+		Render.round(g, x1, y1, x2, y2, 8, hov ? CARD_HI : CARD);
+		Render.outline(g, x1, y1, x2, y2, 8, LINE);
+		t(g, head, x1 + 10, y1 + 8, DIM);
+		tb(g, title, x1 + 10, y1 + 20, TEXT);
+		t(g, trim(sub, x2 - x1 - 20), x1 + 10, y1 + 31, SUB);
+		tr(g, action, x2 - 10, y2 - 12, hov ? accent(255) : SUB);
+		areas.add(new Area(x1, y1, x2, y2, (b, xx, yy) -> r.run()));
+	}
 
-	private void settingsPage(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		Theme t = Theme.INSTANCE;
-		Module m = page;
-		int lx = x0 + SIDE + 4, rx = x0 + W - 10, top = y0 + TOP + 6;
-		boolean bh = Render.hover(mx, my, lx, top, lx + 40, top + 15);
-		Render.round(g, lx, top, lx + 40, top + 15, 7, bh ? 0x30FFFFFF : 0x1AFFFFFF);
-		g.text(font, "\u2039 Back", lx + 6, top + 4, 0xFFFFFFFF);
-		areas.add(new Area(lx, top, lx + 40, top + 15, (b, xx, yy) -> { page = null; scroll = 0; }));
-		g.text(font, m.name, lx + 48, top + 4, 0xFFFFFFFF);
-		toggle(g, rx - 20, top + 2, m.isEnabled());
-		areas.add(new Area(rx - 22, top, rx, top + 15, (b, xx, yy) -> m.toggle()));
+	private void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
+		Render.round(g, x, y, x + 22, y + 12, 6, on ? accent(255) : 0xFF3A3843);
+		int k = on ? x + 11 : x + 1;
+		Render.round(g, k, y + 1, k + 10, y + 11, 5, 0xFFFFFFFF);
+	}
 
-		int bodyTop = top + 22, bodyBottom = y0 + H - 18;
-		Render.round(g, lx, bodyTop, rx, bodyBottom, 7, t.card());
-		var icon = Icons.of(m);
-		int tx0 = lx + 8;
-		if (!icon.isEmpty()) { g.item(icon, lx + 8, bodyTop + 6); tx0 = lx + 30; }
-		List<String> story = wrap(m.description, rx - tx0 - 10, 3);
-		for (int i = 0; i < story.size(); i++) g.text(font, story.get(i), tx0, bodyTop + 6 + i * 9, 0xFF9A9AA6);
-		int sep = bodyTop + 9 + Math.max(2, story.size()) * 9;
-		g.fill(lx + 8, sep, rx - 8, sep + 1, 0x14FFFFFF);
-		int clipTop = sep + 3, clipBottom = bodyBottom - 4;
-		g.enableScissor(lx, clipTop, rx, clipBottom);
-		drawSettings(g, mx, my, m, lx + 10, rx - 10, clipTop + 2 - (int) scroll, clipTop, clipBottom);
+	// ---------------------------------------------------------------- category: cards that open in place
+	private void category(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
+		List<Module> list = search.isEmpty() ? ModuleManager.in(category)
+				: ModuleManager.MODULES.stream().filter(m -> (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))).toList();
+		long on = list.stream().filter(Module::isEnabled).count();
+		String title = search.isEmpty() ? category.title : "Search";
+		String sub = (search.isEmpty() ? blurb(category) : "Results for “" + search + "”") + " · " + on + " of " + list.size() + " active";
+		int top = header(g, mx, my, y0, x1, x2, title, sub, true);
+		if (category == Category.COMBAT && search.isEmpty()) {
+			Render.round(g, x1, top, x2, top + 15, 5, 0x26FF4A5A);
+			t(g, "⚠ Singleplayer only: these turn off by themselves on servers.", x1 + 8, top + 4, 0xFFFF9AA4);
+			top += 20;
+		}
+		int bottom = y0 + H - 10;
+		g.enableScissor(x1 - 2, top, x2 + 2, bottom);
+		int colW = (x2 - x1 - 8) / 2;
+		int[] colY = {top - (int) scroll, top - (int) scroll};
+		if (list.isEmpty()) t(g, "Nothing here yet.", x1, top + 4, SUB);
+		for (Module m : list) {
+			int col = colY[0] <= colY[1] ? 0 : 1;
+			int cx = x1 + col * (colW + 8);
+			colY[col] = moduleCard(g, mx, my, m, cx, colY[col], cx + colW, top, bottom) + 6;
+		}
 		g.disableScissor();
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, settingsHeight(m) - (clipBottom - clipTop))));
+		int content = Math.max(colY[0], colY[1]) + (int) scroll - top;
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - top))));
 	}
 
-	private List<String> wrap(String text, int w, int maxLines) {
-		List<String> out = new ArrayList<>();
-		StringBuilder line = new StringBuilder();
-		for (String word : text.split(" ")) {
-			String test = line.isEmpty() ? word : line + " " + word;
-			if (font.width(test) > w && !line.isEmpty()) {
-				out.add(line.toString());
-				line = new StringBuilder(word);
-				if (out.size() == maxLines) break;
-			} else line = new StringBuilder(test);
-		}
-		if (out.size() < maxLines && !line.isEmpty()) out.add(line.toString());
-		else if (out.size() == maxLines) out.set(maxLines - 1, trim(out.get(maxLines - 1) + " " + line, w));
-		return out;
+	private static String blurb(Category c) {
+		return switch (c) {
+			case VISUALS -> "Visuals and effects";
+			case WORLD -> "The world around you";
+			case SKY -> "Sky, weather and atmosphere";
+			case COSMETICS -> "Things you wear";
+			case HUD -> "Info on your screen";
+			case COMBAT -> "Singleplayer combat tools";
+			case CLIENT -> "How the client looks and works";
+		};
 	}
+
+	/** Draws one module card (expanded if selected) and returns its bottom y. */
+	private int moduleCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int clipTop, int clipBottom) {
+		boolean exp = m == expanded;
+		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
+		int y2 = y1 + 36 + (exp ? settingsHeight(m) + 6 : 0);
+		boolean vis = y2 > clipTop && y1 < clipBottom;
+		if (!vis) return y2;
+		boolean hov = Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y1 + 36, clipBottom));
+		Render.round(g, x1, y1, x2, y2, 8, exp ? Render.lerp(CARD, accent(255), 0.08f) : hov ? CARD_HI : CARD);
+		Render.outline(g, x1, y1, x2, y2, 8, exp ? accent(140) : m.isEnabled() ? accent(60) : LINE);
+		var icon = Icons.of(m);
+		int tx = x1 + 10;
+		if (!icon.isEmpty()) {
+			g.pose().pushMatrix();
+			g.pose().translate(x1 + 8, y1 + 10);
+			g.pose().scale(0.95f);
+			g.item(icon, 0, 0);
+			g.pose().popMatrix();
+			tx = x1 + 30;
+		}
+		tb(g, trim(m.name, x2 - tx - 50), tx, y1 + 8, TEXT);
+		t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
+		if (hasSettings) g.text(font, exp ? "˄" : "˅", x2 - 44, y1 + 15, exp ? TEXT : DIM, false);
+		toggle(g, x2 - 32, y1 + 12, m.isEnabled());
+		int hy1 = Math.max(y1, clipTop), hy2 = Math.min(y1 + 36, clipBottom);
+		if (hy2 > hy1) {
+			areas.add(new Area(x1, hy1, x2 - 36, hy2, (b, xx, yy) -> {
+				if (b == 1 || hasSettings) { expanded = exp ? null : m; } else m.toggle();
+			}));
+			areas.add(new Area(x2 - 36, hy1, x2, hy2, (b, xx, yy) -> m.toggle()));
+		}
+		if (exp) {
+			g.fill(x1 + 10, y1 + 36, x2 - 10, y1 + 37, LINE);
+			List<String> story = wrap(m.description, x2 - x1 - 24, 3);
+			int sy = y1 + 42;
+			for (String line : story) { t(g, line, x1 + 12, sy, SUB); sy += 10; }
+			drawSettings(g, mx, my, m, x1 + 12, x2 - 12, sy + 4, clipTop, clipBottom);
+		}
+		return y2;
+	}
+
+	private int storyLines(Module m, int width) { return wrap(m.description, width, 3).size(); }
 
 	private int settingsHeight(Module m) {
 		int n = 0;
-		for (Setting s : m.settings) if (!s.hidden) n++;
-		return n * 16 + 26;
+		for (Setting st : m.settings) if (!st.hidden) n++;
+		return 3 * 10 + 8 + n * 20 + 24;
 	}
 
 	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int x2, int y, int clipTop, int clipBottom) {
-		Theme t = Theme.INSTANCE;
-		for (Setting s : m.settings) {
-			if (s.hidden) continue;
-			boolean visible = y + 14 > clipTop && y < clipBottom;
-			g.text(font, s.name, x1, y + 3, 0xFFC8C8D0);
-			int cx1 = x2 - Math.min(120, (x2 - x1) / 2), cx2 = x2;
-			if (s instanceof Setting.Bool b) {
-				toggle(g, x2 - 18, y + 1, b.value);
-				if (visible) areas.add(new Area(x2 - 18, y, x2, y + 12, (btn, xx, yy) -> b.value = !b.value));
-			} else if (s instanceof Setting.Num n) {
+		for (Setting st : m.settings) {
+			if (st.hidden) continue;
+			boolean visible = y + 16 > clipTop && y < clipBottom;
+			t(g, st.name, x1, y + 4, 0xFFD4D2DE);
+			if (st instanceof Setting.Bool b) {
+				toggle(g, x2 - 22, y + 2, b.value);
+				if (visible) areas.add(new Area(x2 - 24, y, x2, y + 16, (btn, xx, yy) -> b.value = !b.value));
+			} else if (st instanceof Setting.Num n) {
+				int sx1 = x2 - Math.min(150, (x2 - x1) / 2 + 20), sx2 = x2 - 36;
 				double pct = (n.value - n.min) / (n.max - n.min);
-				g.fill(cx1, y + 6, cx2 - 34, y + 8, 0x33FFFFFF);
-				g.fill(cx1, y + 6, cx1 + (int) ((cx2 - 34 - cx1) * pct), y + 8, t.accent(255, 0));
-				int kx = cx1 + (int) ((cx2 - 34 - cx1) * pct);
-				Render.round(g, kx - 3, y + 4, kx + 3, y + 10, 3, 0xFFFFFFFF);
-				String v = n.step >= 1 ? String.valueOf(n.i()) : String.format("%.2f", n.value);
-				g.text(font, v, cx2 - 30, y + 3, 0xFF9A9AA4);
-				final int a = cx1, bb = cx2 - 34;
-				if (visible) areas.add(new Area(cx1 - 3, y, cx2 - 34 + 3, y + 14, (btn, xx, yy) -> { dragNum = n; dragX1 = a; dragX2 = bb; dragTo(xx); }));
-			} else if (s instanceof Setting.Mode md) {
-				String v = "< " + md.get() + " >";
-				int vw = font.width(v) + 10;
-				Render.round(g, x2 - vw, y, x2, y + 13, 6, 0x22FFFFFF);
-				g.text(font, v, x2 - vw + 5, y + 3, 0xFFFFFFFF);
-				final int mid = x2 - vw / 2;
-				if (visible) areas.add(new Area(x2 - vw, y, x2, y + 13, (btn, xx, yy) -> md.cycle(btn == 1 || xx < mid ? -1 : 1)));
-			} else if (s instanceof Setting.Color c) {
-				int hx1 = cx1, hx2 = cx2 - 34;
-				for (int i = hx1; i < hx2; i++) g.fill(i, y + 4, i + 1, y + 10, java.awt.Color.HSBtoRGB((i - hx1) / (float) (hx2 - hx1), 0.75f, 1f) | 0xFF000000);
-				int kx = hx1 + (int) ((hx2 - hx1) * c.hue);
-				g.fill(kx - 1, y + 2, kx + 1, y + 12, 0xFFFFFFFF);
-				Render.round(g, cx2 - 30, y + 1, cx2, y + 12, 5, c.rainbow ? t.accent(255, 0) : 0x22FFFFFF);
-				g.text(font, "RGB", cx2 - 24, y + 3, c.rainbow ? 0xFF101010 : 0xFFFFFFFF);
-				if (visible) {
-					areas.add(new Area(hx1, y, hx2, y + 14, (btn, xx, yy) -> { dragHue = c; dragX1 = hx1; dragX2 = hx2; dragTo(xx); }));
-					areas.add(new Area(cx2 - 30, y, cx2, y + 13, (btn, xx, yy) -> c.rainbow = !c.rainbow));
+				int kx = sx1 + (int) ((sx2 - sx1) * pct);
+				Render.round(g, sx1, y + 6, sx2, y + 9, 1, 0xFF34323D);
+				Render.round(g, sx1, y + 6, kx, y + 9, 1, accent(255));
+				Render.round(g, kx - 4, y + 3, kx + 4, y + 11, 4, 0xFFFFFFFF);
+				Render.round(g, kx - 2, y + 5, kx + 2, y + 9, 2, accent(255));
+				tr(g, format(n), x2, y + 4, SUB);
+				final int a = sx1, bb = sx2;
+				if (visible) areas.add(new Area(sx1 - 4, y, sx2 + 4, y + 16, (btn, xx, yy) -> { dragNum = n; dragX1 = a; dragX2 = bb; dragTo(xx); }));
+			} else if (st instanceof Setting.Mode md) {
+				int pw = Math.max(90, w(md.get()) + 40), px = x2 - pw;
+				Render.round(g, px, y, x2, y + 15, 7, 0xFF26252D);
+				Render.outline(g, px, y, x2, y + 15, 7, LINE);
+				t(g, "‹", px + 7, y + 4, SUB);
+				t(g, "›", x2 - 11, y + 4, SUB);
+				tb(g, md.get(), px + (pw - wb(md.get())) / 2, y + 4, TEXT);
+				final int mid = px + pw / 2;
+				if (visible) areas.add(new Area(px, y, x2, y + 15, (btn, xx, yy) -> md.cycle(btn == 1 || xx < mid ? -1 : 1)));
+			} else if (st instanceof Setting.Color c) {
+				int dx = x2 - 6;
+				// rainbow dot
+				drawDot(g, dx, y + 7, 5, 0, true, c.rainbow);
+				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> c.rainbow = !c.rainbow));
+				for (int i = DOTS.length - 1; i >= 0; i--) {
+					dx -= 14;
+					float hue = DOTS[i];
+					boolean sel = !c.rainbow && Math.abs(c.hue - hue) < 0.01f;
+					drawDot(g, dx, y + 7, 5, hue, false, sel);
+					if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.hue = hue; c.rainbow = false; }));
+				}
+				// fine hue bar for anything in between
+				int hx2 = dx - 12, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 60);
+				if (hx2 - hx1 > 16) {
+					for (int i = hx1; i < hx2; i++) g.fill(i, y + 6, i + 1, y + 9, java.awt.Color.HSBtoRGB((i - hx1) / (float) (hx2 - hx1), 0.6f, 1f) | 0xFF000000);
+					int kx = hx1 + (int) ((hx2 - hx1) * c.hue);
+					g.fill(kx - 1, y + 3, kx + 1, y + 12, 0xFFFFFFFF);
+					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; }));
 				}
 			}
-			y += 16;
+			y += 20;
 		}
-		// Default: back to how the client ships it
-		y += 4;
-		int dw = font.width("\u21ba Default") + 14;
-		boolean dh = Render.hover(mx, my, x1, y, x1 + dw, y + 14);
-		Render.round(g, x1, y, x1 + dw, y + 14, 7, dh ? 0x38FFFFFF : 0x1EFFFFFF);
-		g.text(font, "\u21ba Default", x1 + 7, y + 3, 0xFFFFFFFF);
-		if (y + 14 > clipTop && y < clipBottom) areas.add(new Area(x1, y, x1 + dw, y + 14, (btn, xx, yy) -> m.resetSettings()));
+		y += 2;
+		String lbl = "↺ Default";
+		int dw = w(lbl) + 16;
+		boolean dh = Render.hover(mx, my, x1, y, x1 + dw, y + 15);
+		Render.round(g, x1, y, x1 + dw, y + 15, 7, dh ? 0x30FFFFFF : 0x18FFFFFF);
+		t(g, lbl, x1 + 8, y + 4, TEXT);
+		if (y + 15 > clipTop && y < clipBottom) areas.add(new Area(x1, y, x1 + dw, y + 15, (btn, xx, yy) -> m.resetSettings()));
+	}
+
+	private void drawDot(GuiGraphicsExtractor g, int cx, int cy, int r, float hue, boolean rainbow, boolean sel) {
+		if (sel) Render.round(g, cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2, r + 2, 0xFFFFFFFF);
+		if (sel) Render.round(g, cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, r + 1, BG);
+		if (rainbow) {
+			for (int i = 0; i < r * 2; i++) {
+				int c = java.awt.Color.HSBtoRGB(i / (float) (r * 2), 0.6f, 1f) | 0xFF000000;
+				int dy = (int) Math.round(Math.sqrt(Math.max(0, r * r - (i - r + 0.5) * (i - r + 0.5))));
+				g.fill(cx - r + i, cy - dy, cx - r + i + 1, cy + dy, c);
+			}
+		} else Render.round(g, cx - r, cy - r, cx + r, cy + r, r, java.awt.Color.HSBtoRGB(hue, 0.55f, 1f) | 0xFF000000);
+	}
+
+	private static String format(Setting.Num n) {
+		if (n.min == 0 && n.max == 1) return Math.round(n.value * 100) + "%";
+		return n.step >= 1 ? String.valueOf(n.i()) : String.format(Locale.ROOT, "%.2f", n.value);
 	}
 
 	private void dragTo(double mx) {
 		double pct = Math.max(0, Math.min(1, (mx - dragX1) / (double) (dragX2 - dragX1)));
 		if (dragNum != null) dragNum.set(dragNum.min + pct * (dragNum.max - dragNum.min));
-		if (dragHue != null) dragHue.hue = (float) pct;
 	}
 
-	private void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
-		Render.round(g, x, y, x + 18, y + 10, 5, on ? Theme.INSTANCE.accent(255, 0) : 0x40FFFFFF);
-		int k = on ? x + 9 : x + 1;
-		Render.round(g, k, y + 1, k + 8, y + 9, 4, 0xFFFFFFFF);
-	}
-
-	private void configsTab(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		int x = x0 + 16, y = y0 + TOP + 14;
-		g.text(font, "Configs", x, y, 0xFFFFFFFF);
-		g.text(font, "Your settings save automatically to config/yoru/config.json.", x, y + 14, 0xFF8A8A94);
-		button(g, mx, my, x, y + 34, "Save now", Config::save);
-		button(g, mx, my, x + 90, y + 34, "Reload", Config::load);
-	}
-
-	private void settingsTab(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		int x = x0 + 16, y = y0 + TOP + 14;
-		g.text(font, "Settings", x, y, 0xFFFFFFFF);
-		g.text(font, "Menu key: " + YoruClient.menuKey.getTranslatedKeyMessage().getString() + "   Zoom key: " + YoruClient.zoomKey.getTranslatedKeyMessage().getString()
-				+ "  (change them in Options > Controls)", x, y + 14, 0xFF8A8A94);
-		g.text(font, "Vanilla: turns every Yoru visual off and resets all settings.", x, y + 34, 0xFF8A8A94);
-		button(g, mx, my, x, y + 48, "Vanilla", () -> { ModuleManager.vanilla(); Config.save(); });
-		g.text(font, "Theme colors are in Modules > Client > Themes.", x, y + 76, 0xFF8A8A94);
-	}
-
-	// ---------------- Skins tab ----------------
+	// ---------------------------------------------------------------- skins
 	private Cosmetic selectedCos;
 	private boolean autoRotate = true;
+	private double cosScroll;
 
-	public ClickGui tab(int t) { tab = t; return this; }
+	private void skins(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
+		int top = header(g, mx, my, y0, x1, x2, "Skins", "Your look, cosmetics and 4D models", false);
+		int bottom = y0 + H - 12;
 
-	private void skinsTab(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		Theme t = Theme.INSTANCE;
-		int top = y0 + TOP + 8, bottom = y0 + H - 8;
+		// preview
+		int p1 = x1, p2 = x1 + 128;
+		card(g, p1, top, p2, bottom);
+		Render.round(g, p1 + 18, bottom - 40, p2 - 18, bottom - 32, 4, accent(40));
+		if (minecraft.player != null) {
+			float fakeX = (p1 + p2) / 2f + (autoRotate ? (float) Math.sin(System.currentTimeMillis() / 1400.0) * 70 : mx - (p1 + p2) / 2f);
+			float fakeY = autoRotate ? top + 50 : my;
+			g.pose().pushMatrix();
+			g.pose().scale(1 / s);
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((p1 + 4) * s), (int) ((top + 8) * s), (int) ((p2 - 4) * s), (int) ((bottom - 30) * s),
+					(int) (66 * s), 0.0625f, fakeX * s, fakeY * s, minecraft.player);
+			g.pose().popMatrix();
+		} else {
+			g.centeredText(font, Component.literal("Join a world").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2 - 10, SUB);
+			g.centeredText(font, Component.literal("to see your skin").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2, SUB);
+		}
+		int ay = bottom - 24;
+		Render.round(g, p1 + 8, ay, p2 - 8, ay + 16, 7, autoRotate ? accent(70) : 0x18FFFFFF);
+		g.centeredText(font, Component.literal(autoRotate ? "↻ Auto rotate" : "↻ Follow mouse").withStyle(UI), (p1 + p2) / 2, ay + 5, TEXT);
+		areas.add(new Area(p1 + 8, ay, p2 - 8, ay + 16, (b, xx, yy) -> autoRotate = !autoRotate));
 
-		// left: Skins 4D
-		int l1 = x0 + 8, l2 = x0 + 126;
-		g.text(font, "Skins 4D", l1 + 2, top, 0xFFFFFFFF);
-		int cy = top + 14;
-		boolean figura = FabricLoader.getInstance().isModLoaded("figura");
-		Render.round(g, l1, cy, l2, cy + 52, 7, t.card());
-		Render.outline(g, l1, cy, l2, cy + 52, 7, figura ? t.accent(180, 0) : 0x16FFFFFF);
-		g.text(font, "Figura", l1 + 7, cy + 6, 0xFFFFFFFF);
-		int sc = figura ? 0xFF6CFF7A : 0xFFFFB13B;
-		g.text(font, figura ? "\u25cf Installed" : "\u25cf Waiting for 26.3", l1 + 7, cy + 18, sc);
-		List<String> fl = wrap(figura ? "Open it from the pause menu to pick 4D avatars." : "4D models load here as soon as Figura updates.", l2 - l1 - 14, 2);
-		for (int i = 0; i < fl.size(); i++) g.text(font, fl.get(i), l1 + 7, cy + 30 + i * 9, 0xFF8A8A96);
-		cy += 58;
+		// cosmetics list
+		int c1 = p2 + 8, c2 = c1 + 112;
+		List<Cosmetic> cos = ModuleManager.MODULES.stream().filter(m -> m instanceof Cosmetic).map(m -> (Cosmetic) m).toList();
+		if (selectedCos == null && !cos.isEmpty()) selectedCos = cos.get(0);
+		card(g, c1, top, c2, bottom);
+		t(g, "COSMETICS", c1 + 10, top + 8, DIM);
+		int yy = top + 22;
+		for (Cosmetic c : cos) {
+			boolean sel = c == selectedCos;
+			if (sel) Render.round(g, c1 + 5, yy, c2 - 5, yy + 16, 5, 0x1AFFFFFF);
+			Render.round(g, c1 + 10, yy + 6, c1 + 14, yy + 10, 2, c.isEnabled() ? accent(255) : 0xFF44424D);
+			t(g, trim(c.name, c2 - c1 - 30), c1 + 19, yy + 4, sel ? TEXT : 0xFFB9B7C4);
+			areas.add(new Area(c1 + 5, yy, c2 - 5, yy + 16, (b, x, y) -> { if (selectedCos == c || b == 1) c.toggle(); selectedCos = c; scroll = 0; }));
+			yy += 17;
+		}
+		// 4D models note
 		java.nio.file.Path dir = FabricLoader.getInstance().getConfigDir().resolve("yoru/models");
 		int count = 0;
 		try { java.nio.file.Files.createDirectories(dir); try (var st = java.nio.file.Files.list(dir)) { count = (int) st.count(); } } catch (java.io.IOException ignored) {}
-		Render.round(g, l1, cy, l2, cy + 52, 7, t.card());
-		g.text(font, "Your models", l1 + 7, cy + 6, 0xFFFFFFFF);
-		g.text(font, count + " file" + (count == 1 ? "" : "s"), l1 + 7, cy + 18, t.accent(255, 0));
-		List<String> ml = List.of("Put models in:", "config/yoru/models");
-		for (int i = 0; i < ml.size(); i++) g.text(font, ml.get(i), l1 + 7, cy + 30 + i * 9, 0xFF8A8A96);
+		t(g, "4D models: " + count, c1 + 10, bottom - 22, SUB);
+		t(g, "config/yoru/models", c1 + 10, bottom - 12, DIM);
 
-		// middle: your skin preview
-		int m1 = x0 + 132, m2 = x0 + 252;
-		g.text(font, "Skin", m1 + 2, top, 0xFFFFFFFF);
-		int py1 = top + 14, py2 = bottom - 22;
-		Render.round(g, m1, py1, m2, py2, 8, 0x14FFFFFF);
-		Render.round(g, m1 + 20, py2 - 18, m2 - 20, py2 - 8, 5, Render.alpha(t.accent(255, 0), 40)); // pedestal glow
-		if (minecraft.player != null) {
-			float fakeX = (m1 + m2) / 2f + (autoRotate ? (float) Math.sin(System.currentTimeMillis() / 1400.0) * 70 : mx - (m1 + m2) / 2f);
-			float fakeY = autoRotate ? py1 + 50 : my;
-			// the entity preview works in real screen pixels, so undo our menu scale around it
-			g.pose().pushMatrix();
-			g.pose().scale(1 / s);
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((m1 + 4) * s), (int) ((py1 + 4) * s), (int) ((m2 - 4) * s), (int) ((py2 - 6) * s),
-					(int) (64 * s), 0.0625f, fakeX * s, fakeY * s, minecraft.player);
-			g.pose().popMatrix();
-		} else {
-			g.centeredText(font, "Join a world", (m1 + m2) / 2, (py1 + py2) / 2 - 8, 0xFF8A8A96);
-			g.centeredText(font, "to see your skin", (m1 + m2) / 2, (py1 + py2) / 2 + 2, 0xFF8A8A96);
-		}
-		int ax = m1, ay = bottom - 16;
-		Render.round(g, ax, ay, m2, ay + 15, 7, autoRotate ? Render.alpha(t.accent(255, 0), 60) : 0x1AFFFFFF);
-		g.centeredText(font, autoRotate ? "\u21bb Auto rotate" : "\u21bb Follow mouse", (m1 + m2) / 2, ay + 4, 0xFFFFFFFF);
-		areas.add(new Area(ax, ay, m2, ay + 15, (b, xx, yy) -> autoRotate = !autoRotate));
-
-		// right: cosmetics
-		int r1 = x0 + 258, r2 = x0 + W - 8;
-		List<Cosmetic> cos = ModuleManager.MODULES.stream().filter(m -> m instanceof Cosmetic).map(m -> (Cosmetic) m).toList();
-		if (selectedCos == null && !cos.isEmpty()) selectedCos = cos.get(0);
-		long on = cos.stream().filter(Module::isEnabled).count();
-		g.text(font, "Cosmetics", r1 + 2, top, 0xFFFFFFFF);
-		g.text(font, on + " on", r2 - font.width(on + " on"), top, 0xFF80808C);
-		int cw = (r2 - r1 - 4) / 2, gy = top + 14;
-		for (int i = 0; i < cos.size(); i++) {
-			Cosmetic c = cos.get(i);
-			int cx = r1 + (i % 2) * (cw + 4), yy = gy + (i / 2) * 19;
-			boolean sel = c == selectedCos;
-			Render.round(g, cx, yy, cx + cw, yy + 16, 6, c.isEnabled() ? Render.alpha(t.accent(255, 0), 45) : t.card());
-			if (sel) Render.outline(g, cx, yy, cx + cw, yy + 16, 6, 0xC0FFFFFF);
-			g.fill(cx + 6, yy + 6, cx + 10, yy + 10, c.isEnabled() ? t.accent(255, i * 0.1f) : 0x40FFFFFF);
-			g.text(font, trim(c.name, cw - 18), cx + 14, yy + 4, 0xFFFFFFFF);
-			areas.add(new Area(cx, yy, cx + cw, yy + 16, (b, xx, y2) -> { if (selectedCos == c || b == 1) c.toggle(); selectedCos = c; scroll = 0; }));
-		}
-		int sy = gy + ((cos.size() + 1) / 2) * 19 + 4;
+		// selected cosmetic settings
+		int s1 = c2 + 8;
+		card(g, s1, top, x2, bottom);
 		if (selectedCos == null) return;
-		Render.round(g, r1, sy, r2, bottom, 7, t.card());
-		g.text(font, selectedCos.name, r1 + 7, sy + 6, 0xFFFFFFFF);
-		g.text(font, "Show in game", r2 - 30 - font.width("Show in game"), sy + 6, 0xFF8A8A96);
-		toggle(g, r2 - 24, sy + 5, selectedCos.isEnabled());
-		Cosmetic sc2 = selectedCos;
-		areas.add(new Area(r2 - 26, sy + 3, r2 - 4, sy + 17, (b, xx, yy) -> sc2.toggle()));
-		int clipTop = sy + 20, clipBottom = bottom - 3;
-		g.enableScissor(r1, clipTop, r2, clipBottom);
-		drawSettings(g, mx, my, selectedCos, r1 + 7, r2 - 7, clipTop + 2 - (int) scroll, clipTop, clipBottom);
+		tb(g, selectedCos.name, s1 + 10, top + 8, TEXT);
+		toggle(g, x2 - 32, top + 7, selectedCos.isEnabled());
+		Cosmetic sc = selectedCos;
+		areas.add(new Area(x2 - 34, top + 4, x2 - 8, top + 20, (b, x, y) -> sc.toggle()));
+		int clipTop = top + 24, clipBottom = bottom - 4;
+		g.enableScissor(s1, clipTop, x2, clipBottom);
+		List<String> story = wrap(sc.description, x2 - s1 - 20, 3);
+		int sy = clipTop + 2 - (int) scroll;
+		for (String line : story) { t(g, line, s1 + 10, sy, SUB); sy += 10; }
+		drawSettings(g, mx, my, sc, s1 + 10, x2 - 10, sy + 4, clipTop, clipBottom);
 		g.disableScissor();
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, settingsHeight(selectedCos) - (clipBottom - clipTop))));
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, settingsHeight(sc) - (clipBottom - clipTop))));
 	}
 
-	private void comingSoon(GuiGraphicsExtractor g, int x0, int y0) {
-		g.centeredText(font, TABS[tab] + " — coming in the next update", x0 + W / 2, y0 + H / 2 - 4, 0xFF8A8A94);
+	// ---------------------------------------------------------------- configs / settings
+	private void configs(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
+		int y = header(g, mx, my, y0, x1, x2, "Configs", "Your settings save automatically", false);
+		card(g, x1, y, x2, y + 64);
+		tb(g, "Standard", x1 + 12, y + 10, TEXT);
+		t(g, "config/yoru/config.json", x1 + 12, y + 22, SUB);
+		int bx = button(g, mx, my, x1 + 12, y + 38, "Save now", Config::save);
+		button(g, mx, my, bx + 6, y + 38, "Reload", Config::load);
 	}
 
-	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, Runnable r) {
-		int w = font.width(label) + 20;
-		boolean hov = Render.hover(mx, my, x, y, x + w, y + 16);
-		Render.round(g, x, y, x + w, y + 16, 8, hov ? Theme.INSTANCE.accent(255, 0) : 0x26FFFFFF);
-		g.text(font, label, x + 10, y + 4, hov ? 0xFF101010 : 0xFFFFFFFF);
-		areas.add(new Area(x, y, x + w, y + 16, (b, xx, yy) -> r.run()));
+	private void settings(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
+		int y = header(g, mx, my, y0, x1, x2, "Settings", "Keys, reset and theme", false);
+		card(g, x1, y, x2, y + 40);
+		tb(g, "Keys", x1 + 12, y + 9, TEXT);
+		t(g, "Menu: " + YoruClient.menuKey.getTranslatedKeyMessage().getString() + "    Zoom: " + YoruClient.zoomKey.getTranslatedKeyMessage().getString()
+				+ "    (change them in Options › Controls)", x1 + 12, y + 22, SUB);
+		y += 48;
+		card(g, x1, y, x2, y + 50);
+		tb(g, "Vanilla", x1 + 12, y + 9, TEXT);
+		t(g, "Turns every Yoru visual off and resets their settings.", x1 + 12, y + 21, SUB);
+		button(g, mx, my, x2 - 80, y + 16, "Reset all", () -> { ModuleManager.vanilla(); Config.save(); });
+		y += 58;
+		card(g, x1, y, x2, y + 40);
+		tb(g, "Theme", x1 + 12, y + 9, TEXT);
+		t(g, "Accent color and panel style live in Client › Themes.", x1 + 12, y + 22, SUB);
+		button(g, mx, my, x2 - 80, y + 12, "Open", () -> { category = Category.CLIENT; expanded = Theme.INSTANCE; go(View.CATEGORY); });
 	}
 
+	private int button(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, Runnable r) {
+		int x2 = x + w(label) + 20;
+		boolean hov = Render.hover(mx, my, x, y, x2, y + 16);
+		Render.round(g, x, y, x2, y + 16, 7, hov ? accent(255) : 0xFF2A2933);
+		t(g, label, x + 10, y + 5, hov ? 0xFF16141C : TEXT);
+		areas.add(new Area(x, y, x2, y + 16, (b, xx, yy) -> r.run()));
+		return x2;
+	}
+
+	// ---------------------------------------------------------------- HUD editor (real screen space)
 	private void hudEditor(GuiGraphicsExtractor g, int mx, int my) {
 		g.fill(0, 0, width, height, 0x40000000);
 		for (Module m : ModuleManager.MODULES) {
@@ -482,16 +674,11 @@ public class ClickGui extends Screen {
 			Render.outline(g, x - 2, y - 2, x2 + 2, y2 + 2, 3, h == dragHud ? 0xFFFFFFFF : 0x80FFFFFF);
 			areas.add(new Area(x, y, x2, y2, (b, xx, yy) -> { dragHud = h; dragOffX = xx - x; dragOffY = yy - y; }));
 		}
-		g.centeredText(font, "Drag HUD elements. Press ESC or click here to go back.", width / 2, height - 30, 0xFFFFFFFF);
-		areas.add(new Area(width / 2 - 140, height - 34, width / 2 + 140, height - 20, (b, xx, yy) -> tab = 0));
+		g.centeredText(font, Component.literal("Drag HUD elements. Press ESC or click here to go back.").withStyle(UI), width / 2, height - 30, 0xFFFFFFFF);
+		areas.add(new Area(width / 2 - 140, height - 34, width / 2 + 140, height - 20, (b, xx, yy) -> hudEditor = false));
 	}
 
-	private String trim(String s, int w) {
-		if (font.width(s) <= w) return s;
-		while (s.length() > 1 && font.width(s + "...") > w) s = s.substring(0, s.length() - 1);
-		return s + "...";
-	}
-
+	// ---------------------------------------------------------------- input
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
 		for (int i = areas.size() - 1; i >= 0; i--) {
@@ -506,7 +693,7 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
-		if (dragNum != null || dragHue != null) { dragTo(v(e.x())); return true; }
+		if (dragNum != null) { dragTo(v(e.x())); return true; }
 		if (dragHud != null) {
 			double fw = Math.max(1, width - dragHud.w * dragHud.scale.value), fh = Math.max(1, height - dragHud.h * dragHud.scale.value);
 			dragHud.x.set((e.x() - dragOffX) / fw);
@@ -519,22 +706,20 @@ public class ClickGui extends Screen {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent e) {
 		dragNum = null;
-		dragHue = null;
 		dragHud = null;
 		return super.mouseReleased(e);
 	}
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double h, double v) {
-		scroll -= v * 20;
-		if (scroll < 0) scroll = 0;
+		scroll = Math.max(0, scroll - v * 22);
 		return true;
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		if (e.key() == InputConstants.KEY_ESCAPE && tab == 3) { tab = 0; return true; }
-		if (e.key() == InputConstants.KEY_ESCAPE && page != null) { page = null; scroll = 0; return true; }
+		if (e.key() == InputConstants.KEY_ESCAPE && hudEditor) { hudEditor = false; return true; }
+		if (e.key() == InputConstants.KEY_ESCAPE && expanded != null) { expanded = null; return true; }
 		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
 		if (YoruClient.menuKey.matches(e) && search.isEmpty()) { onClose(); return true; }
 		return super.keyPressed(e);
@@ -542,7 +727,7 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent e) {
-		if (tab == 0 && page == null && search.length() < 24) { search += e.codepointAsString(); scroll = 0; return true; }
+		if ((view == View.HOME || view == View.CATEGORY) && search.length() < 24) { search += e.codepointAsString(); scroll = 0; return true; }
 		return super.charTyped(e);
 	}
 
