@@ -11,7 +11,8 @@ public final class ModuleManager {
 			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(),
 			new Fireflies(),
 			new Halo(), new ChinaHat(),
-			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair()
+			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(),
+			new KillAura(), new Highlight(), new TotemCounter(), new BaseFinder()
 	);
 
 	private ModuleManager() {}

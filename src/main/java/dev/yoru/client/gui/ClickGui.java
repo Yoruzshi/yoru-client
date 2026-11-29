@@ -1,9 +1,7 @@
 package dev.yoru.client.gui;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -26,12 +24,11 @@ import net.minecraft.network.chat.Component;
 /** The Yoru menu (Right Shift). Tabs on top, categories on the left, modules as cards. */
 public class ClickGui extends Screen {
 	private static final String[] TABS = {"Modules", "3D Skins", "PvP Skins", "HUD", "Configs", "Settings"};
-	private static final int W = 440, H = 270, SIDE = 92, TOP = 26, ROW = 30;
+	private static final int W = 440, H = 270, SIDE = 92, TOP = 26;
 
 	private int tab = 0;
 	private Category category = Category.VISUALS;
 	private String search = "";
-	private final Set<Module> expanded = new HashSet<>();
 	private double scroll;
 	private float open;
 
@@ -51,12 +48,22 @@ public class ClickGui extends Screen {
 
 	public ClickGui() { super(Component.literal("Yoru")); }
 
+	/** Opens straight on a category and optionally a module's settings page. */
+	public ClickGui(Category category, Module page) {
+		this();
+		this.category = category;
+		this.page = page;
+	}
+
 	@Override
 	public boolean isPauseScreen() { return false; }
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-		if (tab != 3) g.fill(0, 0, width, height, 0x88000000);
+		if (tab == 3) return;
+		if (minecraft.level != null) super.extractBackground(g, mx, my, delta); // vanilla blur behind the glass
+		else g.fill(0, 0, width, height, 0x99000000);
+		g.fill(0, 0, width, height, 0x22000000);
 	}
 
 	/** UI scale so the panel always fits, even on big GUI scales / small windows. */
@@ -84,8 +91,10 @@ public class ClickGui extends Screen {
 	private void panel(GuiGraphicsExtractor g, int mx, int my) {
 		Theme t = Theme.INSTANCE;
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 12);
-		Render.round(g, x0, y0, x0 + W, y0 + H, 8, t.panel());
-		Render.outline(g, x0, y0, x0 + W, y0 + H, 8, 0x30FFFFFF);
+		Render.round(g, x0, y0, x0 + W, y0 + H, 10, t.panel());
+		Render.round(g, x0 + 1, y0 + 1, x0 + W - 1, y0 + TOP, 9, 0x0CFFFFFF); // glass sheen on the header
+		g.fill(x0 + 1, y0 + 1, x0 + SIDE, y0 + H - 1, 0x10000000); // darker sidebar
+		Render.outline(g, x0, y0, x0 + W, y0 + H, 10, 0x2AFFFFFF);
 
 		// logo + tabs
 		g.text(font, Component.literal("YORU").withStyle(YoruTitleScreen.TITLE_STYLE), x0 + 10, y0 + 9, 0xFFFFFFFF);
@@ -97,7 +106,7 @@ public class ClickGui extends Screen {
 			else if (Render.hover(mx, my, tx, y0 + 6, tx + tw, y0 + 20)) Render.round(g, tx, y0 + 6, tx + tw, y0 + 20, 7, 0x22FFFFFF);
 			g.text(font, TABS[i], tx + 7, y0 + 9, sel ? 0xFF101010 : 0xFFB8B8C0);
 			final int idx = i;
-			areas.add(new Area(tx, y0 + 6, tx + tw, y0 + 20, (b, x, y) -> { tab = idx; scroll = 0; }));
+			areas.add(new Area(tx, y0 + 6, tx + tw, y0 + 20, (b, x, y) -> { tab = idx; scroll = 0; page = null; }));
 			tx += tw + 4;
 		}
 		int cx = x0 + W - 18;
@@ -113,7 +122,7 @@ public class ClickGui extends Screen {
 		}
 
 		// footer hints
-		g.text(font, "LMB toggle   RMB settings   type to search", x0 + SIDE + 10, y0 + H - 12, 0xFF60606A);
+		g.text(font, page == null ? "Click: toggle    \u2699 / Right click: settings    Type to search" : "Esc: back", x0 + SIDE + 10, y0 + H - 12, 0xFF60606A);
 	}
 
 	private void sidebar(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
@@ -130,11 +139,12 @@ public class ClickGui extends Screen {
 			} else if (Render.hover(mx, my, x0 + 6, y, x0 + SIDE - 6, y + 18)) {
 				Render.round(g, x0 + 6, y, x0 + SIDE - 6, y + 18, 6, 0x14FFFFFF);
 			}
-			g.text(font, c.title, x0 + 12, y + 5, sel ? 0xFFFFFFFF : 0xFFB0B0B8);
+			g.text(font, c.icon, x0 + 11, y + 5, sel ? t.accent(255, 0) : 0xFF7A7A86);
+			g.text(font, c.title, x0 + 23, y + 5, sel ? 0xFFFFFFFF : 0xFFB0B0B8);
 			String n = String.valueOf(ms.size());
 			g.text(font, n, x0 + SIDE - 12 - font.width(n), y + 5, 0xFF70707A);
 			if (on > 0) g.fill(x0 + SIDE - 18 - font.width(n), y + 8, x0 + SIDE - 16 - font.width(n), y + 10, t.accent(255, 0));
-			areas.add(new Area(x0 + 6, y, x0 + SIDE - 6, y + 18, (b, xx, yy) -> { category = c; search = ""; scroll = 0; }));
+			areas.add(new Area(x0 + 6, y, x0 + SIDE - 6, y + 18, (b, xx, yy) -> { category = c; search = ""; scroll = 0; page = null; }));
 			y += 20;
 		}
 		// profile card
@@ -146,8 +156,12 @@ public class ClickGui extends Screen {
 		g.text(font, on + " modules on", x0 + 12, py + 15, t.accent(255, 0.3f));
 	}
 
+	private static final int COLS = 3, CARD_H = 50;
+	private Module page; // module whose settings page is open
+
 	private void modulesTab(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
 		sidebar(g, mx, my, x0, y0);
+		if (page != null) { settingsPage(g, mx, my, x0, y0); return; }
 		Theme t = Theme.INSTANCE;
 		int lx = x0 + SIDE + 4, rx = x0 + W - 10, top = y0 + TOP + 6;
 
@@ -156,40 +170,101 @@ public class ClickGui extends Screen {
 		String title = search.isEmpty() ? category.title : "Search";
 		g.text(font, title, lx + 4, top + 4, 0xFFFFFFFF);
 		long on = list.stream().filter(Module::isEnabled).count();
-		g.text(font, on + " on · " + list.size() + " modules", lx + 8 + font.width(title), top + 4, 0xFF70707A);
+		g.text(font, on + "/" + list.size() + " on", lx + 10 + font.width(title), top + 4, 0xFF80808C);
 
 		// search box
 		int sx = rx - 110;
-		Render.round(g, sx, top, rx, top + 15, 7, 0x22FFFFFF);
-		g.text(font, search.isEmpty() ? "Search modules" : search + (System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), sx + 7, top + 4, search.isEmpty() ? 0xFF60606A : 0xFFFFFFFF);
+		Render.round(g, sx, top, rx, top + 15, 7, 0x1EFFFFFF);
+		Render.outline(g, sx, top, rx, top + 15, 7, search.isEmpty() ? 0x14FFFFFF : t.accent(160, 0));
+		g.text(font, search.isEmpty() ? "\u2315 Search" : search + (System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), sx + 7, top + 4, search.isEmpty() ? 0xFF70707C : 0xFFFFFFFF);
 
 		int listTop = top + 22, listBottom = y0 + H - 18;
+		if (category == Category.COMBAT && search.isEmpty()) {
+			Render.round(g, lx, listTop, rx, listTop + 14, 5, 0x30FF4A5A);
+			g.text(font, "\u26a0 Singleplayer only: these turn off by themselves on servers.", lx + 6, listTop + 3, 0xFFFF9AA4);
+			listTop += 18;
+		}
 		g.enableScissor(lx, listTop, rx + 2, listBottom);
+		int cw = (rx - lx - (COLS - 1) * 5) / COLS;
 		int y = listTop - (int) scroll;
-		if (list.isEmpty()) g.text(font, category == Category.COMBAT ? "Coming in phase 3 (singleplayer only)." : "More modules coming in the next phases.", lx + 4, y + 6, 0xFF70707A);
-		for (Module m : list) {
-			int h = ROW + (expanded.contains(m) ? settingsHeight(m) : 0);
-			boolean hov = Render.hover(mx, my, lx, Math.max(y, listTop), rx, Math.min(y + ROW, listBottom));
-			Render.round(g, lx, y, rx, y + h - 3, 6, hov ? Render.alpha(0x26262E, 240) : t.card());
-			if (m.isEnabled()) {
-				Render.outline(g, lx, y, rx, y + h - 3, 6, t.accent(170, y / 400f));
-				g.fill(lx + 2, y + 7, lx + 4, y + ROW - 10, t.accent(255, y / 400f));
-			}
-			g.text(font, m.name, lx + 10, y + 5, 0xFFFFFFFF);
-			g.text(font, trim(m.description, rx - lx - 60), lx + 10, y + 16, 0xFF7A7A84);
-			toggle(g, rx - 28, y + 8, m.isEnabled());
-			if (y + ROW > listTop && y < listBottom) {
-				areas.add(new Area(lx, Math.max(y, listTop), rx, Math.min(y + ROW, listBottom), (b, xx, yy) -> {
-					if (b == 1) { if (!expanded.remove(m)) expanded.add(m); }
-					else m.toggle();
-				}));
-			}
-			if (expanded.contains(m)) drawSettings(g, mx, my, m, lx + 10, rx - 10, y + ROW - 2, listTop, listBottom);
-			y += h;
+		if (list.isEmpty()) g.text(font, "More modules coming in the next updates.", lx + 4, y + 6, 0xFF70707A);
+		for (int i = 0; i < list.size(); i++) {
+			Module m = list.get(i);
+			int cx = lx + (i % COLS) * (cw + 5), cy = y + (i / COLS) * (CARD_H + 5);
+			card(g, mx, my, m, cx, cy, cx + cw, cy + CARD_H, listTop, listBottom);
 		}
 		g.disableScissor();
-		int total = y + (int) scroll - listTop;
+		int rows = (list.size() + COLS - 1) / COLS;
+		int total = rows * (CARD_H + 5);
 		scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (listBottom - listTop))));
+	}
+
+	private void card(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int y2, int clipTop, int clipBottom) {
+		Theme t = Theme.INSTANCE;
+		boolean vis = y2 > clipTop && y1 < clipBottom;
+		boolean hov = vis && Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y2, clipBottom));
+		int bg = m.isEnabled() ? Render.alpha(t.accent(255, 0), hov ? 52 : 38) : (hov ? 0x26FFFFFF : t.card());
+		Render.round(g, x1, y1, x2, y2, 7, bg);
+		Render.outline(g, x1, y1, x2, y2, 7, m.isEnabled() ? t.accent(200, y1 / 400f) : 0x16FFFFFF);
+		g.text(font, trim(m.name, x2 - x1 - 12), x1 + 7, y1 + 6, 0xFFFFFFFF);
+		List<String> lines = wrap(m.description, x2 - x1 - 14, 2);
+		for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), x1 + 7, y1 + 18 + i * 9, 0xFF8A8A96);
+		// bottom row: settings gear + toggle
+		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
+		int gx = x1 + 6, gy = y2 - 13;
+		if (hasSettings) {
+			boolean gh = Render.hover(mx, my, gx - 1, gy - 1, gx + 11, gy + 10);
+			g.text(font, "\u2699", gx + 1, gy + 1, gh ? t.accent(255, 0) : 0xFF8A8A96);
+		}
+		toggle(g, x2 - 24, y2 - 14, m.isEnabled());
+		if (!vis) return;
+		int cy1 = Math.max(y1, clipTop), cy2 = Math.min(y2, clipBottom);
+		areas.add(new Area(x1, cy1, x2, cy2, (b, xx, yy) -> {
+			if (b == 1 && hasSettings) openPage(m);
+			else m.toggle();
+		}));
+		if (hasSettings && gy >= clipTop && gy + 10 <= clipBottom) areas.add(new Area(gx - 2, gy - 2, gx + 12, gy + 11, (b, xx, yy) -> openPage(m)));
+	}
+
+	private void openPage(Module m) { page = m; scroll = 0; }
+
+	private void settingsPage(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
+		Theme t = Theme.INSTANCE;
+		Module m = page;
+		int lx = x0 + SIDE + 4, rx = x0 + W - 10, top = y0 + TOP + 6;
+		boolean bh = Render.hover(mx, my, lx, top, lx + 40, top + 15);
+		Render.round(g, lx, top, lx + 40, top + 15, 7, bh ? 0x30FFFFFF : 0x1AFFFFFF);
+		g.text(font, "\u2039 Back", lx + 6, top + 4, 0xFFFFFFFF);
+		areas.add(new Area(lx, top, lx + 40, top + 15, (b, xx, yy) -> { page = null; scroll = 0; }));
+		g.text(font, m.name, lx + 48, top + 4, 0xFFFFFFFF);
+		toggle(g, rx - 20, top + 2, m.isEnabled());
+		areas.add(new Area(rx - 22, top, rx, top + 15, (b, xx, yy) -> m.toggle()));
+
+		int bodyTop = top + 22, bodyBottom = y0 + H - 18;
+		Render.round(g, lx, bodyTop, rx, bodyBottom, 7, t.card());
+		g.text(font, trim(m.description, rx - lx - 16), lx + 8, bodyTop + 7, 0xFF8A8A96);
+		g.fill(lx + 8, bodyTop + 19, rx - 8, bodyTop + 20, 0x14FFFFFF);
+		int clipTop = bodyTop + 22, clipBottom = bodyBottom - 4;
+		g.enableScissor(lx, clipTop, rx, clipBottom);
+		drawSettings(g, mx, my, m, lx + 10, rx - 10, clipTop + 2 - (int) scroll, clipTop, clipBottom);
+		g.disableScissor();
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, settingsHeight(m) - (clipBottom - clipTop))));
+	}
+
+	private List<String> wrap(String text, int w, int maxLines) {
+		List<String> out = new ArrayList<>();
+		StringBuilder line = new StringBuilder();
+		for (String word : text.split(" ")) {
+			String test = line.isEmpty() ? word : line + " " + word;
+			if (font.width(test) > w && !line.isEmpty()) {
+				out.add(line.toString());
+				line = new StringBuilder(word);
+				if (out.size() == maxLines) break;
+			} else line = new StringBuilder(test);
+		}
+		if (out.size() < maxLines && !line.isEmpty()) out.add(line.toString());
+		else if (out.size() == maxLines) out.set(maxLines - 1, trim(out.get(maxLines - 1) + " " + line, w));
+		return out;
 	}
 
 	private int settingsHeight(Module m) {
@@ -344,6 +419,7 @@ public class ClickGui extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent e) {
 		if (e.key() == InputConstants.KEY_ESCAPE && tab == 3) { tab = 0; return true; }
+		if (e.key() == InputConstants.KEY_ESCAPE && page != null) { page = null; scroll = 0; return true; }
 		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
 		if (YoruClient.menuKey.matches(e) && search.isEmpty()) { onClose(); return true; }
 		return super.keyPressed(e);
@@ -351,7 +427,7 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent e) {
-		if (tab == 0 && search.length() < 24) { search += e.codepointAsString(); scroll = 0; return true; }
+		if (tab == 0 && page == null && search.length() < 24) { search += e.codepointAsString(); scroll = 0; return true; }
 		return super.charTyped(e);
 	}
 

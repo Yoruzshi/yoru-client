@@ -2,13 +2,26 @@ package dev.yoru.client.test;
 
 import dev.yoru.client.gui.ClickGui;
 import dev.yoru.client.gui.YoruTitleScreen;
+import dev.yoru.client.module.Category;
+import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
+import dev.yoru.client.modules.JumpCircles;
+import dev.yoru.client.modules.KillEffects;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
 
-/** Smoke test run in CI: boots the real client, checks our screens open, saves screenshots. */
+/** Smoke test run in CI: boots the real client, opens our screens, turns modules on, saves screenshots. */
 public class YoruGameTest implements FabricClientGameTest {
+	private static Module mod(String name) {
+		return ModuleManager.MODULES.stream().filter(m -> m.name.equals(name)).findFirst().orElseThrow();
+	}
+
+	private static void on(ClientGameTestContext ctx, String... names) {
+		ctx.runOnClient(mc -> { for (String n : names) mod(n).setEnabled(true); });
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(YoruTitleScreen.class);
@@ -22,12 +35,37 @@ public class YoruGameTest implements FabricClientGameTest {
 
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
 			sp.getConnection().waitForChunksRender();
-			ctx.runOnClient(mc -> ModuleManager.MODULES.forEach(m -> { if (m.name.equals("Keystrokes")) m.setEnabled(true); }));
-			ctx.waitTicks(20);
-			ctx.takeScreenshot("03_ingame_hud");
+			sp.getServer().runCommand("/time set day");
+			sp.getServer().runCommand("/setblock 0 -60 3 minecraft:oak_log");
+			sp.getServer().runCommand("/setblock 2 -60 6 minecraft:chest");
+			sp.getServer().runCommand("/summon minecraft:zombie 3 -60 8 {NoAI:1b}");
+			sp.getServer().runCommand("/summon minecraft:pig -3 -60 7 {NoAI:1b}");
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
+			on(ctx, "Keystrokes", "Block Overlay", "Crosshair");
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("03_ingame_overlay");
+
+			on(ctx, "Halo", "China Hat", "Jump Circles", "Highlight", "Base Finder", "Totem Pops", "Fireflies");
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 180 20");
+			ctx.waitTicks(30);
+			ctx.runOnClient(mc -> {
+				JumpCircles.INSTANCE.spawn(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+				KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8);
+			});
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("04_third_person");
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+
 			ctx.setScreen(ClickGui::new);
 			ctx.waitTicks(20);
-			ctx.takeScreenshot("04_menu_ingame");
+			ctx.takeScreenshot("05_menu_ingame");
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Block Overlay")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("06_settings_page");
+			ctx.setScreen(() -> new ClickGui(Category.COMBAT, null));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("07_combat");
 			ctx.setScreen(() -> null);
 		}
 	}

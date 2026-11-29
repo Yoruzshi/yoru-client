@@ -8,7 +8,11 @@ public abstract class HudModule extends Module {
 	public int w = 20, h = 10;
 
 	protected HudModule(String name, String description, boolean defaultOn, double defX, double defY) {
-		super(name, description, Category.HUD, defaultOn);
+		this(name, description, Category.HUD, defaultOn, defX, defY);
+	}
+
+	protected HudModule(String name, String description, Category category, boolean defaultOn, double defX, double defY) {
+		super(name, description, category, defaultOn);
 		x = add(new Setting.Num("X", defX, 0, 1, 0.001));
 		y = add(new Setting.Num("Y", defY, 0, 1, 0.001));
 		x.hidden = true;

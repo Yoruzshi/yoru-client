@@ -10,8 +10,8 @@ public class Theme extends Module {
 	public static Theme INSTANCE;
 
 	public final Setting.Color accent = add(new Setting.Color("Accent", 0.92f, false));
-	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Solid", "Gradient", "RGB", "Transparent"));
-	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.85, 0.2, 1, 0.05));
+	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent"));
+	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
 
 	public Theme() {
 		super("Themes", "Look of the whole client: menu and HUD.", Category.CLIENT, true);
@@ -33,9 +33,9 @@ public class Theme extends Module {
 	}
 
 	public int panel() {
-		int a = style.is("Transparent") ? 70 : (int) (opacity.value * 255);
-		return Render.alpha(0x0E0E12, a);
+		int a = style.is("Transparent") ? 70 : style.is("Solid") ? 245 : (int) (opacity.value * 255);
+		return Render.alpha(0x0C0D14, a);
 	}
 
-	public int card() { return Render.alpha(0x1A1A20, style.is("Transparent") ? 60 : (int) (opacity.value * 235)); }
+	public int card() { return style.is("Solid") ? 0xF01A1A22 : Render.alpha(0xFFFFFF, style.is("Transparent") ? 10 : 16); }
 }

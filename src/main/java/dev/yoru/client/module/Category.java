@@ -1,9 +1,10 @@
 package dev.yoru.client.module;
 
 public enum Category {
-	VISUALS("Visuals"), WORLD("World"), SKY("Sky"), COSMETICS("Cosmetics"), HUD("HUD"), COMBAT("Combat"), CLIENT("Client");
+	VISUALS("Visuals", "✦"), WORLD("World", "☘"), SKY("Sky", "☁"), COSMETICS("Cosmetics", "✿"),
+	HUD("HUD", "▣"), COMBAT("Combat", "⚔"), CLIENT("Client", "⚙");
 
-	public final String title;
+	public final String title, icon;
 
-	Category(String title) { this.title = title; }
+	Category(String title, String icon) { this.title = title; this.icon = icon; }
 }
