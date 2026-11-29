@@ -108,8 +108,9 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { mod("Halo").setEnabled(false); mod("Horns").setEnabled(true); });
 			for (int i = 0; i < 4; i++) {
 				final int idx = i;
-				ctx.runOnClient(mc -> { setMode("Horns", "Style", new int[] {0, 1, 1, 2}[idx]);
-					mod("Horns").settings.stream().filter(st -> st.name.equals("Color")).forEach(st -> ((dev.yoru.client.module.Setting.Color) st).hue = new float[] {0f, 0.05f, 0.55f, 0.3f}[idx]); });
+				ctx.runOnClient(mc -> { setMode("Horns", "Style", new int[] {1, 1, 1, 0}[idx]);
+					setHue("Horns", "Color", new float[] {0f, 0.78f, 0.6f, 0f}[idx]);
+					setHue("Horns", "Flame color", new float[] {0.07f, 0.28f, 0.5f, 0.07f}[idx]); });
 				ctx.waitTicks(8);
 				ctx.takeScreenshot("11_horns_" + idx);
 			}
@@ -127,5 +128,9 @@ public class YoruGameTest implements FabricClientGameTest {
 
 	private static void setMode(String module, String setting, int idx) {
 		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx);
+	}
+
+	private static void setHue(String module, String setting, float hue) {
+		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> ((dev.yoru.client.module.Setting.Color) st).hue = hue);
 	}
 }
