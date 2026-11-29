@@ -31,7 +31,7 @@ public class YoruGameTest implements FabricClientGameTest {
 		String[] bgs = {"night", "sakura", "aurora", "ocean", "mist"};
 		for (int i : new int[] {2, 3, 0, 1, 4}) {
 			ctx.runOnClient(mc -> dev.yoru.client.modules.MainMenu.INSTANCE.background.index = i);
-			ctx.waitTicks(30);
+			ctx.waitTicks(i == 1 ? 100 : 30); // the painted Sakura scene needs a moment on first show
 			ctx.takeScreenshot("01_title_" + bgs[i]);
 		}
 		ctx.runOnClient(mc -> ((YoruTitleScreen) mc.gui.screen()).openPicker());

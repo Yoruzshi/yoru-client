@@ -4,6 +4,8 @@ import java.util.Random;
 
 import dev.yoru.client.Config;
 import dev.yoru.client.YoruClient;
+import dev.yoru.client.gui.bg.BgTextures;
+import dev.yoru.client.gui.bg.SakuraPainter;
 import dev.yoru.client.modules.MainMenu;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.util.Render;
@@ -45,17 +47,10 @@ public class YoruTitleScreen extends Screen {
 	public YoruTitleScreen() {
 		super(Component.literal("Minecraft"));
 		for (float[] s : stars) { s[0] = rnd.nextFloat(); s[1] = rnd.nextFloat() * 0.7f; s[2] = rnd.nextFloat() * 6.28f; }
-		for (float[] p : petals) resetPetal(p, true);
+		for (float[] p : petals) resetPetal(p, true, false);
 		for (float[] s : snow) { s[0] = rnd.nextFloat(); s[1] = rnd.nextFloat(); s[2] = 0.3f + rnd.nextFloat(); }
 	}
 
-	private void resetPetal(float[] p, boolean anywhere) {
-		p[0] = anywhere ? rnd.nextFloat() : -0.05f - rnd.nextFloat() * 0.1f; // x
-		p[1] = anywhere ? rnd.nextFloat() : rnd.nextFloat() * 0.8f - 0.1f;  // y
-		p[2] = 0.5f + rnd.nextFloat();                                      // speed / size
-		p[3] = rnd.nextFloat() * 6.28f;                                     // spin
-		p[4] = rnd.nextFloat();                                             // shade
-	}
 
 	@Override
 	protected void init() {
@@ -138,59 +133,72 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
-	/** Japanese evening: pink sky, big sun, misty mountains, a torii on the hill, cherry trees and drifting petals. */
+	/** Japanese evening, painted per pixel (see SakuraPainter): layers move with parallax, clouds drift, the tree sways. */
 	private void sakura(GuiGraphicsExtractor g, long now) {
-		gradient(g, 0xFF2A1B3D, 0xFFE9809A, 0, (int) (height * 0.62f));
-		gradient(g, 0xFFE9809A, 0xFFF7C1A8, (int) (height * 0.62f), height);
-		float sunX = width * 0.5f + px * 10, sunY = height * 0.5f + py * 6, sunR = height * 0.17f;
-		for (int k = 6; k >= 1; k--) disc(g, sunX, sunY, sunR + k * 6, Render.alpha(0xFFE0B0, 10));
-		disc(g, sunX, sunY, sunR, 0xFFFFE3C8);
-		for (int i = 0; i < 4; i++) g.fill(0, (int) (sunY - sunR * 0.1f + i * sunR * 0.2f), width, (int) (sunY - sunR * 0.1f + i * sunR * 0.2f + 2), 0x30E9809A);
-		ridge(g, 0.70f, 0.09f, 0.4f, px * 12, 0xFFB4648A);
-		ridge(g, 0.78f, 0.07f, 2.1f, px * 24, 0xFF7D3F6B);
-		// torii on the near hill
-		float tx = width * 0.73f + px * 40, ty = height * 0.74f, ts = height / 300f;
-		int dark = 0xFF3A1730, red = 0xFFB0283C;
-		g.fill((int) (tx - 30 * ts), (int) (ty - 52 * ts), (int) (tx + 30 * ts), (int) (ty - 47 * ts), red);
-		g.fill((int) (tx - 34 * ts), (int) (ty - 57 * ts), (int) (tx + 34 * ts), (int) (ty - 52 * ts), dark);
-		g.fill((int) (tx - 26 * ts), (int) (ty - 40 * ts), (int) (tx + 26 * ts), (int) (ty - 37 * ts), red);
-		g.fill((int) (tx - 21 * ts), (int) (ty - 52 * ts), (int) (tx - 16 * ts), (int) ty, red);
-		g.fill((int) (tx + 16 * ts), (int) (ty - 52 * ts), (int) (tx + 21 * ts), (int) ty, red);
-		ridge(g, 0.88f, 0.05f, 4.2f, px * 40, 0xFF3A1730);
-		// cherry trees in the foreground corners
-		tree(g, width * 0.08f + px * 60, height * 0.92f, height / 220f, now, 0.0f);
-		tree(g, width * 0.95f + px * 60, height * 0.95f, height / 260f, now, 2.0f);
+		var win = minecraft.getWindow();
+		float k = Math.min(1f, 1600f / Math.max(1, win.getWidth()));
+		int pw = Math.max(320, (int) (win.getWidth() * k)), ph = Math.max(180, (int) (win.getHeight() * k));
+		if (!BgTextures.ready("sakura", () -> {
+			SakuraPainter sp = new SakuraPainter(pw, ph).paint();
+			return java.util.Map.of("sky", sp.sky, "clouds", sp.clouds, "far", sp.far, "near", sp.near, "hill", sp.hill, "tree", sp.tree);
+		})) { gradient(g, 0xFF1A1433, 0xFFF6A985, 0, height); return; }
+		float m = width * 0.03f, W = width + 2 * m, H = height + 2 * m * height / width;
+		float t = (now - start) / 1000f;
+		layer(g, "sky", -m + px * 4, py * 2, W, H);
+		float drift = (t * width * 0.006f) % W;
+		layer(g, "clouds", -m - drift + px * 8, py * 3, W, H);
+		layer(g, "clouds", -m - drift + W + px * 8, py * 3, W, H);
+		layer(g, "far", -m + px * 12, py * 4, W, H);
+		layer(g, "near", -m + px * 20, py * 6, W, H);
+		layer(g, "hill", -m + px * 32, py * 8, W, H);
+		// tree sways around its trunk base
+		float bx = -m + px * 40 + W * 0.985f, by = py * 9 + H * 1.02f;
+		g.pose().pushMatrix();
+		g.pose().translate(bx, by);
+		g.pose().rotate((float) (Math.sin(t * 0.7) * 0.006 + Math.sin(t * 1.9) * 0.0015));
+		g.pose().translate(-bx, -by);
+		layer(g, "tree", -m + px * 40, py * 9, W, H);
+		g.pose().popMatrix();
 		if (MainMenu.INSTANCE.particles.value) petals(g, now);
 	}
 
-	private void tree(GuiGraphicsExtractor g, float x, float y, float s, long now, float seed) {
-		int trunk = 0xFF2A1022;
-		g.fill((int) (x - 4 * s), (int) (y - 60 * s), (int) (x + 4 * s), (int) y, trunk);
-		g.fill((int) x, (int) (y - 50 * s), (int) (x + 26 * s), (int) (y - 45 * s), trunk);
-		g.fill((int) (x - 22 * s), (int) (y - 62 * s), (int) x, (int) (y - 57 * s), trunk);
-		float sway = (float) Math.sin(now / 1800.0 + seed) * 2 * s;
-		int[] pinks = {0xFFE07A9F, 0xFFF2A0BC, 0xFFFFC4D6, 0xFFD45E8A};
-		Random r = new Random((long) (seed * 1000));
-		for (int i = 0; i < 26; i++) {
-			float bx = x + (r.nextFloat() - 0.5f) * 80 * s + sway, by = y - 62 * s + (r.nextFloat() - 0.6f) * 40 * s;
-			disc(g, bx, by, (8 + r.nextFloat() * 10) * s, pinks[i % 4]);
-		}
+	private void layer(GuiGraphicsExtractor g, String name, float x, float y, float w, float h) {
+		BgTextures.draw(g, "sakura", name, x, y - (h - height) / 2, w, h);
 	}
 
+	/** Small sprites shared by the screen: petals, the flower logo, the stage light and shadow. */
+	private static boolean sprites() {
+		return BgTextures.ready("sprites", () -> java.util.Map.of("petal0", SakuraPainter.petal(32, 0), "petal1", SakuraPainter.petal(32, 1),
+				"flower", SakuraPainter.flower(96), "spot", SakuraPainter.spotlight(256, 0xFFFFE4EE), "shadow", SakuraPainter.shadow(192)));
+	}
+
+	private void resetPetal(float[] p, boolean anywhere, boolean fromTree) {
+		if (fromTree) { // drop from the canopy (top right)
+			p[0] = 0.62f + rnd.nextFloat() * 0.38f;
+			p[1] = 0.22f + rnd.nextFloat() * 0.35f;
+		} else {
+			p[0] = anywhere ? rnd.nextFloat() : 1.05f;
+			p[1] = anywhere ? rnd.nextFloat() : rnd.nextFloat() * 0.6f;
+		}
+		p[2] = 0.5f + rnd.nextFloat();
+		p[3] = rnd.nextFloat() * 6.28f;
+		p[4] = rnd.nextFloat();
+	}
+
+	/** Petals ride the wind to the left, tumbling and swaying as they fall. */
 	private void petals(GuiGraphicsExtractor g, long now) {
 		for (float[] p : petals) {
-			p[0] += 0.0012f * p[2];
-			p[1] += 0.0007f * p[2] + (float) Math.sin(now / 900.0 + p[3]) * 0.0004f;
+			p[0] -= 0.0011f * p[2];
+			p[1] += 0.0008f * p[2] + (float) Math.sin(now / 900.0 + p[3]) * 0.0004f;
 			p[3] += 0.03f * p[2];
-			if (p[0] > 1.05f || p[1] > 1.05f) resetPetal(p, false);
+			if (p[0] < -0.05f || p[1] > 1.02f) resetPetal(p, false, rnd.nextFloat() < 0.75f);
 			float x = p[0] * width + px * 50 * p[2], y = p[1] * height;
-			int c = Render.lerp(0xFFFFB7CF, 0xFFE8709A, p[4]);
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);
 			g.pose().rotate(p[3]);
-			g.pose().scale(p[2], p[2] * (float) Math.abs(Math.cos(p[3] * 0.7)) + 0.2f);
-			g.fill(-3, -1, 3, 1, c);
-			g.fill(-2, -2, 2, 2, c);
+			g.pose().scale(p[2], p[2] * (float) Math.abs(Math.cos(p[3] * 0.7)) + 0.15f);
+			if (sprites()) BgTextures.draw(g, "sprites", p[4] > 0.5f ? "petal0" : "petal1", -3.5f, -3.5f, 7, 7);
+			else g.fill(-2, -2, 2, 2, 0xFFFFB7CF);
 			g.pose().popMatrix();
 		}
 	}
@@ -288,14 +296,20 @@ public class YoruTitleScreen extends Screen {
 		// glow under the character, then the widget itself (drawn by super)
 		if (skin != null) {
 			float cx = skin.getX() + skin.getWidth() / 2f, fy = skin.getY() + skin.getHeight() - 4;
-			for (int k = 6; k >= 1; k--) ellipse(g, cx, fy, 14 + k * 7, 3 + k * 1.6f, Render.alpha(0xFFFFFF, (int) (7 * ease)));
+			if (sprites()) { // soft stage light behind the character and a contact shadow at the feet
+				float pulse = 1 + 0.03f * (float) Math.sin(now / 1400.0), sr = skin.getHeight() * 0.95f * pulse;
+				float cy = skin.getY() + skin.getHeight() * 0.45f;
+				BgTextures.draw(g, "sprites", "spot", cx - sr, cy - sr, sr * 2, sr * 2);
+				BgTextures.draw(g, "sprites", "spot", cx - sr * 0.45f, fy - sr * 0.12f, sr * 0.9f, sr * 0.24f);
+				BgTextures.draw(g, "sprites", "shadow", cx - skin.getWidth() * 0.55f, fy - skin.getWidth() * 0.1f, skin.getWidth() * 1.1f, skin.getWidth() * 0.3f);
+			}
 		}
 		super.extractRenderState(g, mx, my, delta);
 		floaters(g, now, ease);
 
 		// logo + name
 		int x = menuX() + (int) ((1 - ease) * -20), ly = itemY(0) - 46;
-		star(g, x + 14, ly + 11, 13, now, (int) (255 * ease));
+		flower(g, x + 14, ly + 11, 14, now, ease);
 		g.text(font, Component.literal("Yoru Client").withStyle(BIG), x + 36, ly + 3, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))), false);
 		g.text(font, Component.literal("Minecraft 26.3 \u00b7 Welcome back, " + minecraft.getUser().getName()).withStyle(UI), x + 37, ly + 20, Render.alpha(0xC8C6D2, Math.max(5, (int) (220 * ease))), false);
 
@@ -353,6 +367,17 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
+	/** The 🌸 logo: a sakura flower turning slowly. */
+	private void flower(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
+		if (alpha < 0.05f || !sprites()) return;
+		g.pose().pushMatrix();
+		g.pose().translate(cx, cy);
+		g.pose().rotate((float) (now / 6000.0));
+		g.pose().scale(alpha);
+		BgTextures.draw(g, "sprites", "flower", -r, -r, r * 2, r * 2);
+		g.pose().popMatrix();
+	}
+
 	/** Four-point star logo made of tapered bars, gently turning. */
 	private void star(GuiGraphicsExtractor g, float cx, float cy, float r, long now, int alpha) {
 		if (alpha <= 4) return;
@@ -379,11 +404,11 @@ public class YoruTitleScreen extends Screen {
 		float a = Math.max(0, Math.min(1, 1 - (t - dur * 0.35f) / (dur * 0.65f)));
 		g.fill(0, 0, width, height, Render.alpha(0x07060C, (int) (255 * a)));
 		if (mode.equals("Sakura bloom")) petals(g, now);
-		star(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, (int) (255 * a));
+		flower(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, a);
 		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), width / 2, height / 2 + 16, Render.alpha(0xFFFFFF, (int) (255 * a)));
 	}
 
-	private static final int THUMB_W = 64, THUMB_H = 38;
+	private static final int THUMB_W = 50, THUMB_H = 28;
 
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
 		int y = pby - THUMB_H - 22;
