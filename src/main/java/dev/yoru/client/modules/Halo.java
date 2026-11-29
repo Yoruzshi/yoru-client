@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 public class Halo extends Module implements World3D.Renderer {
 	private final Setting.Color color = add(new Setting.Color("Color", 0.14f, false));
 	private final Setting.Num size = add(new Setting.Num("Size", 0.32, 0.15, 0.8, 0.01));
-	private final Setting.Num heightS = add(new Setting.Num("Height", 0.35, 0.1, 1, 0.05));
+	private final Setting.Num heightS = add(new Setting.Num("Height", 0.55, 0.1, 1, 0.05));
 	private final Setting.Bool glow = add(new Setting.Bool("Glow", true));
 	private final Setting.Bool bob = add(new Setting.Bool("Float", true));
 

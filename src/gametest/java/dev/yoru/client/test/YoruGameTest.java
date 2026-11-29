@@ -38,6 +38,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/time set day");
 			sp.getServer().runCommand("/setblock 0 -60 3 minecraft:oak_log");
 			sp.getServer().runCommand("/setblock 2 -60 6 minecraft:chest");
+			sp.getServer().runCommand("/fill 4 -60 9 6 -60 10 minecraft:barrel");
 			sp.getServer().runCommand("/summon minecraft:zombie 3 -60 8 {NoAI:1b}");
 			sp.getServer().runCommand("/summon minecraft:pig -3 -60 7 {NoAI:1b}");
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
@@ -47,7 +48,7 @@ public class YoruGameTest implements FabricClientGameTest {
 
 			on(ctx, "Halo", "China Hat", "Jump Circles", "Highlight", "Base Finder", "Totem Pops", "Fireflies");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 180 20");
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 15");
 			ctx.waitTicks(30);
 			ctx.runOnClient(mc -> {
 				JumpCircles.INSTANCE.spawn(mc.player.getX(), mc.player.getY(), mc.player.getZ());

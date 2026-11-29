@@ -38,7 +38,7 @@ public class KillEffects extends Module {
 		if (mc.level == null) return;
 		var R = Effects.R;
 		switch (effect.get()) {
-			case "Soul Reaper" -> spiral(ParticleTypes.SOUL, x, y, z, h + 1.5, 60);
+			case "Soul Reaper" -> spiral(ParticleTypes.SOUL_FIRE_FLAME, x, y, z, h + 1.5, 60);
 			case "Blood" -> { for (int i = 0; i < 50; i++) p(Effects.particle("Color", 0xB00010), x, y + R.nextDouble() * h, z, 0.35); }
 			case "Sakura" -> { for (int i = 0; i < 40; i++) p(ParticleTypes.CHERRY_LEAVES, x, y + R.nextDouble() * h * 1.5, z, 0.25); }
 			case "Glacial" -> { for (int i = 0; i < 50; i++) p(ParticleTypes.SNOWFLAKE, x, y + R.nextDouble() * h, z, 0.3); }
