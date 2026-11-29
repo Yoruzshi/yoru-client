@@ -3,7 +3,7 @@ import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
 # Modrinth slugs. Missing ones are skipped (logged), so the pack still builds.
-MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "modmenu", "figura", "3dskinlayers"]
+MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "modmenu", "figura"]
 UA = {"User-Agent": "Yoruzshi/yoru-client (github actions)"}
 
 def get(url):
