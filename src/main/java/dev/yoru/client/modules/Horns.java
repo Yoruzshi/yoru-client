@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 public class Horns extends Cosmetic {
 	private final Setting.Num size = add(new Setting.Num("Size", 1, 0.5, 1.8, 0.05));
 
-	public Horns() { super("Horns", "Curved demon horns.", 0f, 0.85f); }
+	public Horns() { super("Horns", "Curved demon horns that grow from your head, with a soft glow.", 0f, 0.85f); }
 
 	@Override public Part part() { return Part.HEAD; }
 

@@ -15,7 +15,7 @@ public class HitParticles extends Module {
 	private final Setting.Num amount = add(new Setting.Num("Amount", 12, 1, 40, 1));
 
 	public HitParticles() {
-		super("Hit Particles", "Particles on every hit.", Category.VISUALS, false);
+		super("Hit Particles", "Every hit you land bursts into particles: crits, magic, hearts, stars, flames, snow or your own color.", Category.VISUALS, false);
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (level.isClientSide() && player == mc.player) {
 				if (entity instanceof LivingEntity le) KillEffects.INSTANCE.target(le);

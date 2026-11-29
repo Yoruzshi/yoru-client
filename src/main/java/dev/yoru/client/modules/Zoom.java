@@ -13,7 +13,7 @@ public class Zoom extends Module {
 	private Integer savedFov;
 	private boolean savedSmooth;
 
-	public Zoom() { super("Zoom", "Hold C to zoom like OptiFine.", Category.VISUALS, true); }
+	public Zoom() { super("Zoom", "Hold C to zoom in smoothly, like a spyglass. Scroll while zooming to get closer.", Category.VISUALS, true); }
 
 	@Override
 	public void onTick() {

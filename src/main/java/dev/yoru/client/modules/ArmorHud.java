@@ -11,7 +11,7 @@ public class ArmorHud extends HudModule {
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 	private final Setting.Bool durability = add(new Setting.Bool("Durability", true));
 
-	public ArmorHud() { super("Armor HUD", "Armor and held item with durability.", true, 0.99, 0.95); }
+	public ArmorHud() { super("Armor HUD", "Your armor and held item with their durability, always in view.", true, 0.99, 0.95); }
 
 	@Override
 	public void draw(GuiGraphicsExtractor g, boolean editor) {

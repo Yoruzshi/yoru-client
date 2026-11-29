@@ -19,7 +19,7 @@ public class Highlight extends Module {
 	private final Setting.Bool typeColors = add(new Setting.Bool("Color by type", true));
 
 	public Highlight() {
-		super("Highlight", "Glow outline on players, mobs and items through walls.", Category.COMBAT, false);
+		super("Highlight", "Players, mobs and items glow with an outline you can see through walls. Singleplayer only.", Category.COMBAT, false);
 		INSTANCE = this;
 	}
 

@@ -14,7 +14,7 @@ public class Theme extends Module {
 	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
 
 	public Theme() {
-		super("Themes", "Look of the whole client: menu and HUD.", Category.CLIENT, true);
+		super("Themes", "The look of the whole client: accent color, glass style and panel opacity.", Category.CLIENT, true);
 		INSTANCE = this;
 	}
 

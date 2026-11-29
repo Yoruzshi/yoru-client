@@ -19,7 +19,7 @@ public class Wings extends Cosmetic {
 	private static final double[][] DEMON = {{0, 0}, {0.3, -0.4}, {0.75, -0.65}, {1.05, -0.55}, {0.9, -0.25}, {0.95, 0.05}, {0.75, -0.05}, {0.7, 0.25}, {0.5, 0.12}, {0.4, 0.42}, {0.25, 0.2}, {0.1, 0.3}};
 	private static final double[][] BUTTERFLY = {{0, 0}, {0.15, -0.5}, {0.45, -0.75}, {0.8, -0.7}, {0.85, -0.4}, {0.55, -0.05}, {0.75, 0.2}, {0.7, 0.5}, {0.45, 0.6}, {0.2, 0.4}};
 
-	public Wings() { super("Wings", "Animated angel, demon or butterfly wings.", 0.55f, 0.15f); }
+	public Wings() { super("Wings", "Wings that live on your back: they breathe, flap and follow your body. Angel, demon or butterfly.", 0.55f, 0.15f); }
 
 	@Override public Part part() { return Part.BODY; }
 
@@ -36,7 +36,7 @@ public class Wings extends Cosmetic {
 				pts[i] = place(side, x, y, flap);
 				glowPts[i] = place(side, x * 1.08, y * 1.08, flap);
 			}
-			Draw3D.fan(p, b, pts, col(0, 0.95f, t), col(0.8f, 0.75f, t));
+			Draw3D.fan(p, b, pts, col(0, 1, t), col(0.8f, 1, t));
 			if (glow.value) Draw3D.fan(p, b, glowPts, col(0, 0.3f, t), col(0.8f, 0f, t));
 		}
 	}

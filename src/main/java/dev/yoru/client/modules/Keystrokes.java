@@ -14,7 +14,7 @@ public class Keystrokes extends HudModule {
 	private final ArrayDeque<Long> left = new ArrayDeque<>(), right = new ArrayDeque<>();
 	private boolean wasLeft, wasRight;
 
-	public Keystrokes() { super("Keystrokes", "Shows the keys you press and your CPS.", false, 0.01, 0.4); }
+	public Keystrokes() { super("Keystrokes", "Shows the keys and clicks you press, with your CPS.", false, 0.01, 0.4); }
 
 	// shortcut: clicks are sampled once per tick, so >20 CPS undercounts; hook mouse input if that matters.
 	@Override

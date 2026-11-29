@@ -32,22 +32,24 @@ import net.minecraft.world.phys.AABB;
 public class BaseFinder extends Module implements World3D.Renderer {
 	private final Setting.Num radius = add(new Setting.Num("Chunk radius", 8, 2, 16, 1));
 	private final Setting.Bool stashes = add(new Setting.Bool("Stashes (chests)", true));
-	private final Setting.Num stashMin = add(new Setting.Num("Stash min chests", 6, 2, 40, 1));
+	private final Setting.Num stashMin = add(new Setting.Num("Stash min containers", 4, 2, 40, 1));
+	private final Setting.Bool suspicious = add(new Setting.Bool("Suspicious chunks (blue)", true));
+	private final Setting.Bool tracers = add(new Setting.Bool("Lines to stashes", true));
 	private final Setting.Bool farms = add(new Setting.Bool("Farms (hoppers/spawners)", true));
-	private final Setting.Num farmMin = add(new Setting.Num("Farm min hoppers", 4, 1, 40, 1));
+	private final Setting.Num farmMin = add(new Setting.Num("Farm min hoppers", 3, 1, 40, 1));
 	private final Setting.Bool entities = add(new Setting.Bool("Entity groups", true));
-	private final Setting.Num entityMin = add(new Setting.Num("Entity min", 15, 4, 100, 1));
-	private final Setting.Bool boxes = add(new Setting.Bool("Box each container", true));
+	private final Setting.Num entityMin = add(new Setting.Num("Entity min", 12, 4, 100, 1));
+	private final Setting.Bool boxes = add(new Setting.Bool("Box each container", false));
 	private final Setting.Num opacity = add(new Setting.Num("Opacity", 0.3, 0.1, 1, 0.05));
 
-	private static final int STASH = 0xFFB13B, FARM = 0xFF3B6B, MOBS = 0xB06CFF;
+	private static final int STASH = 0xFF2A3A, FARM = 0xFF3B6B, MOBS = 0x3B8CFF, SUS = 0x3B8CFF;
 	private record Hit(AABB box, int color) {}
 	private record Mark(int cx, int cz, int color, String why) {}
 	private volatile List<Hit> hits = List.of();
 	private volatile List<Mark> marks = List.of();
 	private int timer, lastMarks;
 
-	public BaseFinder() { super("Base Finder", "Marks chunks with chest stashes, farms or big groups of entities, even underground.", Category.COMBAT, false); }
+	public BaseFinder() { super("Chunk Finder", "Scans the chunks around you, even underground. Chunk floors with stashes, farms or crowds light up, and lines point you to them.", Category.COMBAT, true); }
 
 	@Override
 	public boolean singleplayerOnly() { return true; }
@@ -81,16 +83,18 @@ public class BaseFinder extends Module implements World3D.Renderer {
 			}
 			int mobCount = mobs.getOrDefault(key(cx, cz), 0);
 			if (stashes.value && chests >= stashMin.i()) m.add(new Mark(cx, cz, STASH, chests + " containers"));
-			else if (farms.value && farm >= farmMin.i()) m.add(new Mark(cx, cz, FARM, "farm"));
-			else if (entities.value && mobCount >= entityMin.i()) m.add(new Mark(cx, cz, MOBS, mobCount + " entities"));
+			else if (farms.value && farm >= farmMin.i()) m.add(new Mark(cx, cz, SUS, "farm"));
+			else if (entities.value && mobCount >= entityMin.i()) m.add(new Mark(cx, cz, SUS, mobCount + " entities"));
+			else if (suspicious.value && (chests >= 2 || farm >= 1)) m.add(new Mark(cx, cz, SUS, "suspicious"));
 		}
 		hits = h;
 		marks = m;
-		if (m.size() > lastMarks) {
-			Mark last = m.get(m.size() - 1);
-			mc.player.sendSystemMessage(Component.literal("§d[Yoru] §fBase Finder: chunk " + last.cx + ", " + last.cz + " (§d" + last.why + "§f) at x " + (last.cx * 16 + 8) + " z " + (last.cz * 16 + 8)));
+		long stashCount = m.stream().filter(k -> k.color == STASH).count();
+		if (stashCount > lastMarks) {
+			Mark last = m.stream().filter(k -> k.color == STASH).reduce((a, b) -> b).orElseThrow();
+			mc.player.sendSystemMessage(Component.literal("§d[Yoru] §fChunk Finder: chunk " + last.cx + ", " + last.cz + " (§d" + last.why + "§f) at x " + (last.cx * 16 + 8) + " z " + (last.cz * 16 + 8)));
 		}
-		lastMarks = m.size();
+		lastMarks = (int) stashCount;
 	}
 
 	private static long key(int cx, int cz) { return ((long) cx << 32) | (cz & 0xFFFFFFFFL); }
@@ -113,14 +117,20 @@ public class BaseFinder extends Module implements World3D.Renderer {
 			Draw3D.box(pose, buf, hit.box, (a << 24) | hit.color);
 			Draw3D.edges(pose, buf, hit.box, 0.01, 0xE0000000 | hit.color);
 		}
-		// whole chunk column: floor square at your height + corner pillars from bedrock up
-		double y = mc.player.getY() + 0.05, bottom = mc.level.getMinY(), top = mc.player.getY() + 24;
+		// chunk floor only (at your height), plus lines from your crosshair to stashes
+		double y = mc.player.getY() + 0.03;
+		var cam = World3D.camera();
+		var look = mc.player.getViewVector(pt);
+		double sx = cam.x + look.x * 0.6, sy = cam.y + look.y * 0.6, sz = cam.z + look.z * 0.6;
 		for (Mark mk : marks) {
 			double x0 = mk.cx * 16, z0 = mk.cz * 16;
-			AABB floor = new AABB(x0, y, z0, x0 + 16, y + 0.01, z0 + 16);
-			Draw3D.box(pose, buf, floor, (Math.max(14, a / 5) << 24) | mk.color);
-			Draw3D.edges(pose, buf, floor, 0.05, 0xE0000000 | mk.color);
-			Draw3D.edges(pose, buf, new AABB(x0, bottom, z0, x0 + 16, top, z0 + 16), 0.06, 0x90000000 | mk.color);
+			AABB floor = new AABB(x0, y, z0, x0 + 16, y + 0.02, z0 + 16);
+			Draw3D.box(pose, buf, floor, (mk.color == STASH ? 0x55 : 0x45) << 24 | mk.color);
+			Draw3D.edges(pose, buf, floor, 0.035, 0xD0000000 | mk.color);
+			if (tracers.value && (mk.color == STASH || suspicious.value)) {
+				int tc = mk.color == STASH ? 0xE0FF2A3A : 0x903B8CFF;
+				Draw3D.tube(pose, buf, new double[][] {{sx, sy, sz}, {x0 + 8, y + 0.5, z0 + 8}}, new double[] {0.006, 0.05}, 4, new int[] {tc, tc});
+			}
 		}
 	}
 }

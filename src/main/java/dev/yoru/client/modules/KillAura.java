@@ -23,7 +23,7 @@ public class KillAura extends Module {
 	private final Setting.Bool rotate = add(new Setting.Bool("Look at target", true));
 	private final Setting.Bool walls = add(new Setting.Bool("Through walls", false));
 
-	public KillAura() { super("Kill Aura", "Hits mobs around you with full-charge hits.", Category.COMBAT, false); }
+	public KillAura() { super("Kill Aura", "Hits the closest target for you, only with full-charge hits. Singleplayer only.", Category.COMBAT, false); }
 
 	@Override
 	public boolean singleplayerOnly() { return true; }

@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 public class CatEars extends Cosmetic {
 	private final Setting.Bool wiggle = add(new Setting.Bool("Wiggle", true));
 
-	public CatEars() { super("Cat Ears", "Cute ears that wiggle.", 0.92f, 0.5f); }
+	public CatEars() { super("Cat Ears", "Cute cat ears with pink insides that wiggle now and then.", 0.92f, 0.5f); }
 
 	@Override public Part part() { return Part.HEAD; }
 

@@ -9,7 +9,7 @@ public class Fullbright extends Module {
 	private final Setting.Num level = add(new Setting.Num("Brightness", 16, 1, 16, 0.5));
 	private Double saved;
 
-	public Fullbright() { super("Fullbright", "See everything, even in caves at night.", Category.VISUALS, false); }
+	public Fullbright() { super("Fullbright", "Light up caves and nights so you can see everything clearly.", Category.VISUALS, false); }
 
 	@Override
 	public void onTick() {

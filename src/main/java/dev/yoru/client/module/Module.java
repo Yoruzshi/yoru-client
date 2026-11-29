@@ -37,6 +37,9 @@ public abstract class Module {
 	/** Only allowed in singleplayer (combat / base finding tools). */
 	public boolean singleplayerOnly() { return false; }
 
+	/** Puts every setting back to how the client ships it. */
+	public void resetSettings() { settings.forEach(Setting::reset); }
+
 	public void onEnable() {}
 	public void onDisable() {}
 	public void onTick() {}

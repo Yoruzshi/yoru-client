@@ -10,7 +10,7 @@ public class Fireflies extends Module {
 	private final Setting.Num density = add(new Setting.Num("Density", 3, 1, 10, 1));
 	private final Setting.Num range = add(new Setting.Num("Range", 10, 4, 24, 1));
 
-	public Fireflies() { super("Fireflies", "Glowing fireflies floating around you.", Category.WORLD, false); }
+	public Fireflies() { super("Fireflies", "Tiny glowing fireflies drift around you, like a calm summer night in any biome.", Category.WORLD, false); }
 
 	@Override
 	public void onTick() {

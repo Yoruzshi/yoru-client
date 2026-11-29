@@ -10,7 +10,7 @@ public class MainMenu extends Module {
 	public final Setting.Bool stars = add(new Setting.Bool("Stars", true));
 
 	public MainMenu() {
-		super("Main Menu", "Custom title screen with intro animation.", Category.CLIENT, true);
+		super("Main Menu", "Yoru's title screen, with its animated background and intro.", Category.CLIENT, true);
 		INSTANCE = this;
 	}
 }

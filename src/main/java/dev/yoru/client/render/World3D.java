@@ -29,6 +29,7 @@ public final class World3D {
 		if (mc.level == null || mc.player == null) return;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 cam = ctx.levelState().cameraRenderState.pos;
+		camera = cam;
 		PoseStack ps = ctx.poseStack();
 		for (Module m : ModuleManager.MODULES) {
 			if (!(m instanceof Renderer r) || !m.isEnabled()) continue;
@@ -38,6 +39,11 @@ public final class World3D {
 			ps.popPose();
 		}
 	}
+
+	private static Vec3 camera = Vec3.ZERO;
+
+	/** Camera position of the frame being drawn. */
+	public static Vec3 camera() { return camera; }
 
 	/** Fade helper: 0..1 alpha factor into an ARGB color. */
 	public static int fade(int argb, float f) {

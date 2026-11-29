@@ -24,6 +24,7 @@ public final class ModuleManager {
 	/** "Vanilla" button: every visual off, settings back to default. */
 	public static void vanilla() {
 		for (Module m : MODULES) {
+			if (m instanceof Theme || m instanceof MainMenu) continue; // the client look stays
 			m.settings.forEach(Setting::reset);
 			m.setEnabled(false);
 		}

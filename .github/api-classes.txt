@@ -24,3 +24,15 @@ net.minecraft.client.renderer.entity.layers.RenderLayer
 net.minecraft.client.renderer.SubmitNodeCollector
 net.minecraft.client.renderer.entity.layers.WingsLayer
 net.minecraft.Util
+net.minecraft.client.Camera
+net.minecraft.client.gui.Gui
+com.mojang.blaze3d.platform.Window
+net.minecraft.client.renderer.entity.ItemEntityRenderer
+net.minecraft.client.renderer.entity.state.ItemEntityRenderState
+net.minecraft.client.MouseHandler
+net.minecraft.client.player.LocalPlayer
+net.minecraft.world.entity.npc.villager.Villager
+net.minecraft.client.gui.screens.inventory.MerchantScreen
+net.minecraft.client.multiplayer.MultiPlayerGameMode
+net.minecraft.world.inventory.MerchantMenu
+net.minecraft.client.renderer.state.level.CameraRenderState

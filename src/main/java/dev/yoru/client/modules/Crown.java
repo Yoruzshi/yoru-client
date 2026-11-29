@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 public class Crown extends Cosmetic {
 	private final Setting.Num spikes = add(new Setting.Num("Spikes", 8, 4, 14, 1));
 
-	public Crown() { super("Crown", "Royal crown with spikes.", 0.13f, 0.8f); }
+	public Crown() { super("Crown", "A royal crown with glowing spikes, sitting right on your head.", 0.13f, 0.8f); }
 
 	@Override public Part part() { return Part.HEAD; }
 

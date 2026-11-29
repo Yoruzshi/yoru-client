@@ -27,7 +27,7 @@ public class JumpCircles extends Module implements World3D.Renderer {
 	private boolean wasOnGround = true;
 
 	public JumpCircles() {
-		super("Jump Circles", "Rings when you jump or land. Shockwave style too.", Category.VISUALS, false);
+		super("Jump Circles", "Every jump leaves a ring of light that grows under your feet and fades away. Land hard and it becomes a shockwave.", Category.VISUALS, false);
 		INSTANCE = this;
 	}
 

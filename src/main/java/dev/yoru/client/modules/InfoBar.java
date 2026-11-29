@@ -16,7 +16,7 @@ public class InfoBar extends HudModule {
 	private final Setting.Bool server = add(new Setting.Bool("Server", true));
 	private final Setting.Bool clock = add(new Setting.Bool("Clock", true));
 
-	public InfoBar() { super("Info Bar", "Nick, FPS, server and time in one bar.", true, 0.5, 0.0); }
+	public InfoBar() { super("Info Bar", "Your nick, FPS, server and clock in one clean bar.", true, 0.5, 0.0); }
 
 	@Override
 	public void draw(GuiGraphicsExtractor g, boolean editor) {

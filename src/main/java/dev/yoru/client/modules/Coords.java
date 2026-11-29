@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public class Coords extends HudModule {
 	private final Setting.Bool direction = add(new Setting.Bool("Direction", true));
 
-	public Coords() { super("Coordinates", "Your X Y Z position.", true, 0.5, 0.06); }
+	public Coords() { super("Coordinates", "Your X Y Z position and the direction you face.", true, 0.5, 0.06); }
 
 	@Override
 	public void draw(GuiGraphicsExtractor g, boolean editor) {

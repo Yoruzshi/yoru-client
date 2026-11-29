@@ -19,7 +19,7 @@ public class TotemCounter extends HudModule {
 	private final Map<String, Integer> pops = new LinkedHashMap<>();
 
 	public TotemCounter() {
-		super("Totem Pops", "Counts popped totems for you and others.", Category.COMBAT, false, 0.01, 0.45);
+		super("Totem Pops", "Counts every totem that pops, yours and everyone else's, like a scoreboard.", Category.COMBAT, false, 0.01, 0.45);
 		INSTANCE = this;
 	}
 
@@ -39,19 +39,20 @@ public class TotemCounter extends HudModule {
 
 	@Override
 	public void draw(GuiGraphicsExtractor g, boolean editor) {
-		Map<String, Integer> show = pops.isEmpty() && editor ? Map.of("Player", 2) : pops;
-		if (show.isEmpty()) { w = 60; h = 16; return; }
-		w = 70;
-		for (var en : show.entrySet()) w = Math.max(w, Hud.width(en.getKey() + "  " + en.getValue()) + 22);
-		h = 16 + show.size() * 11;
-		Hud.pill(g, 0, 0, w, h);
-		Hud.text(g, "Totem Pops", 8, 4, Theme.INSTANCE.accent(255, 0));
-		int y = 16;
+		Map<String, Integer> show = pops.isEmpty() && editor ? Map.of("Player", 2, "Steve", 12) : pops;
+		if (show.isEmpty()) { w = 60; h = 14; return; }
+		w = 60;
+		for (var en : show.entrySet()) w = Math.max(w, Hud.width(en.getKey() + " \u25b7 " + en.getValue()) + 12);
+		h = 4 + show.size() * 10;
+		g.fill(0, 0, w, h, 0x90000000); // chat-like box
+		g.fill(0, 0, 1, h, Theme.INSTANCE.accent(255, 0));
+		int y = 2;
 		for (var en : show.entrySet()) {
-			Hud.text(g, en.getKey(), 8, y, 0xFFFFFFFF);
-			String v = String.valueOf(en.getValue());
-			Hud.text(g, v, w - 8 - Hud.width(v), y, 0xFFFFD84A);
-			y += 11;
+			String name = en.getKey(), arrow = " \u25b7 ", n = String.valueOf(en.getValue());
+			Hud.text(g, name, 5, y, 0xFFE8E8E8);
+			Hud.text(g, arrow, 5 + Hud.width(name), y, 0xFF9A9AA6);
+			Hud.text(g, n, 5 + Hud.width(name + arrow), y, en.getValue() >= 10 ? 0xFFFF5A6A : 0xFFFFD84A);
+			y += 10;
 		}
 	}
 }

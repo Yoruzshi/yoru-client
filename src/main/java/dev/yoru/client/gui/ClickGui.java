@@ -210,7 +210,16 @@ public class ClickGui extends Screen {
 		int bg = m.isEnabled() ? Render.alpha(t.accent(255, 0), hov ? 52 : 38) : (hov ? 0x26FFFFFF : t.card());
 		Render.round(g, x1, y1, x2, y2, 7, bg);
 		Render.outline(g, x1, y1, x2, y2, 7, m.isEnabled() ? t.accent(200, y1 / 400f) : 0x16FFFFFF);
-		g.text(font, trim(m.name, x2 - x1 - 12), x1 + 7, y1 + 6, 0xFFFFFFFF);
+		var icon = Icons.of(m);
+		if (!icon.isEmpty()) {
+			g.pose().pushMatrix();
+			g.pose().translate(x1 + 5, y1 + 3);
+			g.pose().scale(0.75f);
+			g.item(icon, 0, 0);
+			g.pose().popMatrix();
+		}
+		int nx = icon.isEmpty() ? x1 + 7 : x1 + 20;
+		g.text(font, trim(m.name, x2 - nx - 6), nx, y1 + 6, 0xFFFFFFFF);
 		List<String> lines = wrap(m.description, x2 - x1 - 14, 2);
 		for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), x1 + 7, y1 + 18 + i * 9, 0xFF8A8A96);
 		// bottom row: settings gear + toggle
@@ -246,9 +255,14 @@ public class ClickGui extends Screen {
 
 		int bodyTop = top + 22, bodyBottom = y0 + H - 18;
 		Render.round(g, lx, bodyTop, rx, bodyBottom, 7, t.card());
-		g.text(font, trim(m.description, rx - lx - 16), lx + 8, bodyTop + 7, 0xFF8A8A96);
-		g.fill(lx + 8, bodyTop + 19, rx - 8, bodyTop + 20, 0x14FFFFFF);
-		int clipTop = bodyTop + 22, clipBottom = bodyBottom - 4;
+		var icon = Icons.of(m);
+		int tx0 = lx + 8;
+		if (!icon.isEmpty()) { g.item(icon, lx + 8, bodyTop + 6); tx0 = lx + 30; }
+		List<String> story = wrap(m.description, rx - tx0 - 10, 3);
+		for (int i = 0; i < story.size(); i++) g.text(font, story.get(i), tx0, bodyTop + 6 + i * 9, 0xFF9A9AA6);
+		int sep = bodyTop + 9 + Math.max(2, story.size()) * 9;
+		g.fill(lx + 8, sep, rx - 8, sep + 1, 0x14FFFFFF);
+		int clipTop = sep + 3, clipBottom = bodyBottom - 4;
 		g.enableScissor(lx, clipTop, rx, clipBottom);
 		drawSettings(g, mx, my, m, lx + 10, rx - 10, clipTop + 2 - (int) scroll, clipTop, clipBottom);
 		g.disableScissor();
@@ -274,7 +288,7 @@ public class ClickGui extends Screen {
 	private int settingsHeight(Module m) {
 		int n = 0;
 		for (Setting s : m.settings) if (!s.hidden) n++;
-		return n * 16 + 6;
+		return n * 16 + 26;
 	}
 
 	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int x2, int y, int clipTop, int clipBottom) {
@@ -302,7 +316,8 @@ public class ClickGui extends Screen {
 				int vw = font.width(v) + 10;
 				Render.round(g, x2 - vw, y, x2, y + 13, 6, 0x22FFFFFF);
 				g.text(font, v, x2 - vw + 5, y + 3, 0xFFFFFFFF);
-				if (visible) areas.add(new Area(x2 - vw, y, x2, y + 13, (btn, xx, yy) -> md.cycle(btn == 1 ? -1 : 1)));
+				final int mid = x2 - vw / 2;
+				if (visible) areas.add(new Area(x2 - vw, y, x2, y + 13, (btn, xx, yy) -> md.cycle(btn == 1 || xx < mid ? -1 : 1)));
 			} else if (s instanceof Setting.Color c) {
 				int hx1 = cx1, hx2 = cx2 - 34;
 				for (int i = hx1; i < hx2; i++) g.fill(i, y + 4, i + 1, y + 10, java.awt.Color.HSBtoRGB((i - hx1) / (float) (hx2 - hx1), 0.75f, 1f) | 0xFF000000);
@@ -317,6 +332,13 @@ public class ClickGui extends Screen {
 			}
 			y += 16;
 		}
+		// Default: back to how the client ships it
+		y += 4;
+		int dw = font.width("\u21ba Default") + 14;
+		boolean dh = Render.hover(mx, my, x1, y, x1 + dw, y + 14);
+		Render.round(g, x1, y, x1 + dw, y + 14, 7, dh ? 0x38FFFFFF : 0x1EFFFFFF);
+		g.text(font, "\u21ba Default", x1 + 7, y + 3, 0xFFFFFFFF);
+		if (y + 14 > clipTop && y < clipBottom) areas.add(new Area(x1, y, x1 + dw, y + 14, (btn, xx, yy) -> m.resetSettings()));
 	}
 
 	private void dragTo(double mx) {

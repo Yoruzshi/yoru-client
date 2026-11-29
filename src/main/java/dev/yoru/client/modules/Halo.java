@@ -13,7 +13,7 @@ public class Halo extends Cosmetic {
 	private final Setting.Num height = add(new Setting.Num("Height", 0.22, 0.05, 0.6, 0.01));
 	private final Setting.Bool bob = add(new Setting.Bool("Float", true));
 
-	public Halo() { super("Halo", "Angel ring floating above your head.", 0.13f, 0.6f); }
+	public Halo() { super("Halo", "A ring of light floats above your head and bobs gently as you move.", 0.13f, 0.6f); }
 
 	@Override public Part part() { return Part.HEAD; }
 

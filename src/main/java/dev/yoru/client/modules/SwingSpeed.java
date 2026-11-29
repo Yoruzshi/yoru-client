@@ -10,7 +10,7 @@ public class SwingSpeed extends Module {
 	public final Setting.Num speed = add(new Setting.Num("Speed", 0.7, 0.2, 3, 0.05));
 
 	public SwingSpeed() {
-		super("Swing Speed", "Slower or faster hand swing animation. Below 1 = slower.", Category.VISUALS, false);
+		super("Swing Speed", "Change how fast your hand swings. Slow it down for smooth cinematic hits or speed it up for snappy ones.", Category.VISUALS, false);
 		INSTANCE = this;
 	}
 

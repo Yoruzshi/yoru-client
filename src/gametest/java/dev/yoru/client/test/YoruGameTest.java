@@ -46,7 +46,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
 
-			on(ctx, "Wings", "Halo", "Cat Ears", "Jump Circles", "Highlight", "Base Finder", "Totem Pops", "Fireflies");
+			on(ctx, "Wings", "Halo", "Cat Ears", "Jump Circles", "Highlight", "Chunk Finder", "Totem Pops", "Fireflies");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 15");
 			ctx.waitTicks(30);

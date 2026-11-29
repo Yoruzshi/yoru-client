@@ -13,7 +13,7 @@ public class ChinaHat extends Cosmetic {
 	private final Setting.Num height = add(new Setting.Num("Height", 0.28, 0.1, 0.6, 0.02));
 
 	public ChinaHat() {
-		super("China Hat", "Cone hat with color gradient.", 0.6f, 0.75f);
+		super("China Hat", "A see-through cone hat with a color gradient flowing around it.", 0.6f, 0.75f);
 		color.rainbow = true;
 	}
 

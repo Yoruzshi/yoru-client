@@ -20,7 +20,7 @@ public class KillEffects extends Module {
 	private long hitAt;
 
 	public KillEffects() {
-		super("Kill Effects", "Soul Reaper, Blood, Sakura, Glacial and more when you kill.", Category.VISUALS, false);
+		super("Kill Effects", "When something you hit falls, it goes out in style: Soul Reaper, Blood, Sakura, Glacial, Spectre and more.", Category.VISUALS, false);
 		INSTANCE = this;
 	}
 

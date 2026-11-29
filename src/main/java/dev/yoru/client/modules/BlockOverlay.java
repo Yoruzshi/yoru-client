@@ -20,12 +20,17 @@ public class BlockOverlay extends Module {
 	private final Setting.Mode anim = add(new Setting.Mode("Animation", 1, "None", "Pulse", "Breathe", "Grow"));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 4, 0.1));
 	private final Setting.Bool hideVanilla = add(new Setting.Bool("Hide vanilla outline", true));
+	private final Setting.Bool smooth = add(new Setting.Bool("Smooth move", true));
+	private final Setting.Num smoothSpeed = add(new Setting.Num("Smooth speed", 14, 2, 40, 1));
+
+	private AABB shown;
+	private long lastFrame;
 
 	private BlockPos last;
 	private long since;
 
 	public BlockOverlay() {
-		super("Block Overlay", "Colored fill and outline on the block you look at.", Category.VISUALS, false);
+		super("Block Overlay", "The block you aim at lights up with your color: soft fill, clean outline and a smooth glide when you look around.", Category.VISUALS, false);
 		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, state) -> {
 			if (!isEnabled() || mc.level == null) return true;
 			BlockPos pos = state.pos();
@@ -44,6 +49,17 @@ public class BlockOverlay extends Module {
 			double inflate = 0.002;
 			box = new AABB(c.x - (box.getXsize() / 2 + inflate) * grow, c.y - (box.getYsize() / 2 + inflate) * grow, c.z - (box.getZsize() / 2 + inflate) * grow,
 					c.x + (box.getXsize() / 2 + inflate) * grow, c.y + (box.getYsize() / 2 + inflate) * grow, c.z + (box.getZsize() / 2 + inflate) * grow);
+
+			// glide from the last block to the new one
+			long now = System.nanoTime();
+			float dt = lastFrame == 0 ? 1 : Math.min(0.1f, (now - lastFrame) / 1e9f);
+			lastFrame = now;
+			if (smooth.value && shown != null && shown.getCenter().distanceToSqr(box.getCenter()) < 64) {
+				double k = 1 - Math.exp(-smoothSpeed.value * dt);
+				shown = new AABB(shown.minX + (box.minX - shown.minX) * k, shown.minY + (box.minY - shown.minY) * k, shown.minZ + (box.minZ - shown.minZ) * k,
+						shown.maxX + (box.maxX - shown.maxX) * k, shown.maxY + (box.maxY - shown.maxY) * k, shown.maxZ + (box.maxZ - shown.maxZ) * k);
+				box = shown;
+			} else shown = box;
 
 			Vec3 cam = ctx.levelState().cameraRenderState.pos;
 			int fillC = color.rgb((int) (fill.value * 255 * pulse), 0);
