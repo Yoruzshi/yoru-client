@@ -18,7 +18,7 @@ public class LivingEntityMixin {
 		if (id == 35 && TotemCounter.INSTANCE != null) TotemCounter.INSTANCE.onPop((LivingEntity) (Object) this);
 	}
 
-	@Inject(method = "getCurrentSwingDuration", at = @At("RETURN"), cancellable = true)
+	@Inject(method = "getCurrentSwingDuration", at = @At("RETURN"), cancellable = true, require = 0)
 	private void yoru$swing(CallbackInfoReturnable<Integer> cir) {
 		if ((Object) this == Minecraft.getInstance().player && SwingSpeed.INSTANCE != null && SwingSpeed.INSTANCE.isEnabled())
 			cir.setReturnValue(SwingSpeed.INSTANCE.apply(cir.getReturnValue()));

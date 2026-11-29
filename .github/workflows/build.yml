@@ -19,6 +19,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: build
         run: chmod +x ./gradlew && ./gradlew build --stacktrace
+      - name: dump 26.3 API signatures (for development)
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/shots/api
+          JAR=$(find .gradle/loom-cache -name 'minecraft-merged-*26.3.jar' | head -1)
+          unzip -Z1 "$JAR" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' > /tmp/shots/api/classes.txt
+          while read c; do javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true; done < .github/api-classes.txt
+          for c in $(grep -iE 'SwingAnimation|DustParticleOptions' /tmp/shots/api/classes.txt | grep -v '\$' | head -5); do javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true; done
       - name: client smoke test (boots the game, takes screenshots)
         id: gametest
         continue-on-error: true
@@ -39,7 +47,7 @@ jobs:
       - name: push screenshots to ci-screens branch (for review)
         if: always()
         run: |
-          mkdir -p /tmp/shots && find . -path ./node_modules -prune -o \( -name '*.png' -path '*screenshots*' -o -name latest.log -o -path '*crash-reports*' -name '*.txt' \) -print -exec cp {} /tmp/shots/ \; || true
+          mkdir -p /tmp/shots && find . -path ./node_modules -prune -o \( -name '*.png' -path '*screenshots*' -o -name latest.log -o -path '*crash-reports*' -name '*.txt' \) -not -path '/tmp/*' -print -exec cp {} /tmp/shots/ \; || true
           cd /tmp/shots && git init -q -b ci-screens && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "run ${{ github.run_number }}" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screens || true
       - name: make mrpack

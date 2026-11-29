@@ -1,0 +1,14 @@
+net.minecraft.world.entity.LivingEntity
+net.minecraft.world.entity.Entity
+net.minecraft.client.Minecraft
+net.minecraft.client.player.LocalPlayer
+net.minecraft.world.entity.player.Player
+net.minecraft.client.renderer.ItemInHandRenderer
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.renderer.LevelRenderer
+net.minecraft.client.renderer.rendertype.RenderTypes
+net.minecraft.client.multiplayer.ClientLevel
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.renderer.entity.player.AvatarRenderer
+net.minecraft.client.renderer.entity.LivingEntityRenderer
