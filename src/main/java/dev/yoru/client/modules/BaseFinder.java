@@ -118,7 +118,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 		for (Mark mk : marks) {
 			double x0 = mk.cx * 16, z0 = mk.cz * 16;
 			AABB floor = new AABB(x0, y, z0, x0 + 16, y + 0.01, z0 + 16);
-			Draw3D.box(pose, buf, floor, (Math.max(30, a / 3) << 24) | mk.color);
+			Draw3D.box(pose, buf, floor, (Math.max(14, a / 5) << 24) | mk.color);
 			Draw3D.edges(pose, buf, floor, 0.05, 0xE0000000 | mk.color);
 			Draw3D.edges(pose, buf, new AABB(x0, bottom, z0, x0 + 16, top, z0 + 16), 0.06, 0x90000000 | mk.color);
 		}
