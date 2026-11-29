@@ -20,7 +20,7 @@ final class Icons {
 			Map.entry("Keystrokes", Items.OAK_BUTTON), Map.entry("Armor HUD", Items.DIAMOND_CHESTPLATE), Map.entry("Crosshair", Items.TARGET),
 			Map.entry("Kill Aura", Items.NETHERITE_SWORD), Map.entry("Highlight", Items.GLOWSTONE_DUST), Map.entry("Totem Pops", Items.TOTEM_OF_UNDYING),
 			Map.entry("Chunk Finder", Items.CHEST), Map.entry("Zoom", Items.SPYGLASS), Map.entry("Fullbright", Items.GLOWSTONE),
-			Map.entry("Themes", Items.MAGENTA_DYE), Map.entry("Main Menu", Items.PAINTING));
+			Map.entry("Themes", Items.AMETHYST_SHARD), Map.entry("Main Menu", Items.PAINTING));
 
 	static ItemStack of(Module m) {
 		Item i = ICONS.get(m.name);
