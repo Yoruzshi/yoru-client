@@ -12,7 +12,10 @@ import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
 import dev.yoru.client.modules.Crosshair;
 import dev.yoru.client.modules.MainMenu;
+import dev.yoru.client.render.CosmeticLayer;
 import dev.yoru.client.render.World3D;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -50,6 +53,9 @@ public class YoruClient implements ClientModInitializer {
 			else vanilla.extractRenderState(g, delta);
 		});
 		World3D.init();
+		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+			if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new CosmeticLayer(avatar));
+		});
 		LOG.info("Yoru Client loaded");
 	}
 

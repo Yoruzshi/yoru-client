@@ -46,7 +46,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
 
-			on(ctx, "Halo", "China Hat", "Jump Circles", "Highlight", "Base Finder", "Totem Pops", "Fireflies");
+			on(ctx, "Wings", "Halo", "Cat Ears", "Jump Circles", "Highlight", "Base Finder", "Totem Pops", "Fireflies");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 15");
 			ctx.waitTicks(30);
@@ -67,6 +67,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.COMBAT, null));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("07_combat");
+			ctx.setScreen(() -> new ClickGui().tab(1));
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("08_skins");
+			ctx.runOnClient(mc -> { mod("Cat Ears").setEnabled(false); mod("Horns").setEnabled(true); mod("Wings").settings.stream()
+					.filter(st -> st.name.equals("Style")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1)); });
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("09_skins_demon");
 			ctx.setScreen(() -> null);
 		}
 	}

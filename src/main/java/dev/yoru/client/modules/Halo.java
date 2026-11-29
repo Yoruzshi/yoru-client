@@ -3,34 +3,30 @@ package dev.yoru.client.modules;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import dev.yoru.client.module.Category;
-import dev.yoru.client.module.Module;
+import dev.yoru.client.module.Cosmetic;
 import dev.yoru.client.module.Setting;
 import dev.yoru.client.render.Draw3D;
-import dev.yoru.client.render.World3D;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
-/** Floating glowing ring above your head (visible in third person / F5). */
-public class Halo extends Module implements World3D.Renderer {
-	private final Setting.Color color = add(new Setting.Color("Color", 0.14f, false));
-	private final Setting.Num size = add(new Setting.Num("Size", 0.32, 0.15, 0.8, 0.01));
-	private final Setting.Num heightS = add(new Setting.Num("Height", 0.55, 0.1, 1, 0.05));
-	private final Setting.Bool glow = add(new Setting.Bool("Glow", true));
+public class Halo extends Cosmetic {
+	private final Setting.Num size = add(new Setting.Num("Size", 0.3, 0.15, 0.6, 0.01));
+	private final Setting.Num height = add(new Setting.Num("Height", 0.22, 0.05, 0.6, 0.01));
 	private final Setting.Bool bob = add(new Setting.Bool("Float", true));
 
-	public Halo() { super("Halo", "Angel ring above your head.", Category.COSMETICS, false); }
+	public Halo() { super("Halo", "Angel ring floating above your head.", 0.13f, 0.6f); }
+
+	@Override public Part part() { return Part.HEAD; }
 
 	@Override
-	public void render3D(PoseStack.Pose pose, VertexConsumer buf, float pt) {
-		if (mc.player == null || mc.options.getCameraType().isFirstPerson()) return;
-		Vec3 p = mc.player.getPosition(pt);
-		double y = p.y + mc.player.getBbHeight() + heightS.value + (bob.value ? Math.sin(System.currentTimeMillis() / 400.0) * 0.04 : 0);
+	public void geometry(PoseStack.Pose p, VertexConsumer b, AvatarRenderState s) {
+		float t = time(s);
+		double y = -0.5 - height.value + (bob.value ? Math.sin(t * 2.2) * 0.025 : 0);
 		double r = size.value;
-		int c = color.rgb(235, 0), clear = c & 0xFFFFFF;
-		Draw3D.ring(pose, buf, p.x, y, p.z, r - 0.045, r, 40, c, c);
+		int c = col(0, 1, t), clear = c & 0xFFFFFF;
+		Draw3D.ring(p, b, 0, y, 0, r - 0.04, r, 40, c, c);
 		if (glow.value) {
-			Draw3D.ring(pose, buf, p.x, y, p.z, r, r + 0.09, 40, World3D.fade(c, 0.5f), clear);
-			Draw3D.ring(pose, buf, p.x, y, p.z, r - 0.13, r - 0.045, 40, clear, World3D.fade(c, 0.5f));
+			Draw3D.ring(p, b, 0, y, 0, r, r + 0.08, 40, col(0, 0.45f, t), clear);
+			Draw3D.ring(p, b, 0, y, 0, r - 0.12, r - 0.04, 40, clear, col(0, 0.45f, t));
 		}
 	}
 }

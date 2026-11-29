@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.yoru.client.Config;
 import dev.yoru.client.YoruClient;
 import dev.yoru.client.module.Category;
+import dev.yoru.client.module.Cosmetic;
 import dev.yoru.client.module.HudModule;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
@@ -16,6 +17,8 @@ import dev.yoru.client.modules.Theme;
 import dev.yoru.client.util.Render;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -23,7 +26,7 @@ import net.minecraft.network.chat.Component;
 
 /** The Yoru menu (Right Shift). Tabs on top, categories on the left, modules as cards. */
 public class ClickGui extends Screen {
-	private static final String[] TABS = {"Modules", "3D Skins", "PvP Skins", "HUD", "Configs", "Settings"};
+	private static final String[] TABS = {"Modules", "Skins", "PvP Skins", "HUD", "Configs", "Settings"};
 	private static final int W = 440, H = 270, SIDE = 92, TOP = 26;
 
 	private int tab = 0;
@@ -93,7 +96,7 @@ public class ClickGui extends Screen {
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 12);
 		Render.round(g, x0, y0, x0 + W, y0 + H, 10, t.panel());
 		Render.round(g, x0 + 1, y0 + 1, x0 + W - 1, y0 + TOP, 9, 0x0CFFFFFF); // glass sheen on the header
-		g.fill(x0 + 1, y0 + 1, x0 + SIDE, y0 + H - 1, 0x10000000); // darker sidebar
+		if (tab == 0) g.fill(x0 + 1, y0 + TOP, x0 + SIDE, y0 + H - 1, 0x10000000); // darker sidebar
 		Render.outline(g, x0, y0, x0 + W, y0 + H, 10, 0x2AFFFFFF);
 
 		// logo + tabs
@@ -116,13 +119,14 @@ public class ClickGui extends Screen {
 
 		switch (tab) {
 			case 0 -> modulesTab(g, mx, my, x0, y0);
+			case 1 -> skinsTab(g, mx, my, x0, y0);
 			case 4 -> configsTab(g, mx, my, x0, y0);
 			case 5 -> settingsTab(g, mx, my, x0, y0);
 			default -> comingSoon(g, x0, y0);
 		}
 
 		// footer hints
-		g.text(font, page == null ? "Click: toggle    \u2699 / Right click: settings    Type to search" : "Esc: back", x0 + SIDE + 10, y0 + H - 12, 0xFF60606A);
+		if (tab == 0) g.text(font, page == null ? "Click: toggle    \u2699 / Right click: settings    Type to search" : "Esc: back", x0 + SIDE + 10, y0 + H - 12, 0xFF60606A);
 	}
 
 	private void sidebar(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
@@ -279,7 +283,7 @@ public class ClickGui extends Screen {
 			if (s.hidden) continue;
 			boolean visible = y + 14 > clipTop && y < clipBottom;
 			g.text(font, s.name, x1, y + 3, 0xFFC8C8D0);
-			int cx1 = x2 - 120, cx2 = x2;
+			int cx1 = x2 - Math.min(120, (x2 - x1) / 2), cx2 = x2;
 			if (s instanceof Setting.Bool b) {
 				toggle(g, x2 - 18, y + 1, b.value);
 				if (visible) areas.add(new Area(x2 - 18, y, x2, y + 12, (btn, xx, yy) -> b.value = !b.value));
@@ -343,6 +347,90 @@ public class ClickGui extends Screen {
 		g.text(font, "Vanilla: turns every Yoru visual off and resets all settings.", x, y + 34, 0xFF8A8A94);
 		button(g, mx, my, x, y + 48, "Vanilla", () -> { ModuleManager.vanilla(); Config.save(); });
 		g.text(font, "Theme colors are in Modules > Client > Themes.", x, y + 76, 0xFF8A8A94);
+	}
+
+	// ---------------- Skins tab ----------------
+	private Cosmetic selectedCos;
+	private boolean autoRotate = true;
+
+	public ClickGui tab(int t) { tab = t; return this; }
+
+	private void skinsTab(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
+		Theme t = Theme.INSTANCE;
+		int top = y0 + TOP + 8, bottom = y0 + H - 8;
+
+		// left: Skins 4D
+		int l1 = x0 + 8, l2 = x0 + 126;
+		g.text(font, "Skins 4D", l1 + 2, top, 0xFFFFFFFF);
+		int cy = top + 14;
+		boolean figura = FabricLoader.getInstance().isModLoaded("figura");
+		Render.round(g, l1, cy, l2, cy + 52, 7, t.card());
+		Render.outline(g, l1, cy, l2, cy + 52, 7, figura ? t.accent(180, 0) : 0x16FFFFFF);
+		g.text(font, "Figura", l1 + 7, cy + 6, 0xFFFFFFFF);
+		int sc = figura ? 0xFF6CFF7A : 0xFFFFB13B;
+		g.text(font, figura ? "\u25cf Installed" : "\u25cf Waiting for 26.3", l1 + 7, cy + 18, sc);
+		List<String> fl = wrap(figura ? "Open it from the pause menu to pick 4D avatars." : "4D models load here as soon as Figura updates.", l2 - l1 - 14, 2);
+		for (int i = 0; i < fl.size(); i++) g.text(font, fl.get(i), l1 + 7, cy + 30 + i * 9, 0xFF8A8A96);
+		cy += 58;
+		java.nio.file.Path dir = FabricLoader.getInstance().getConfigDir().resolve("yoru/models");
+		int count = 0;
+		try { java.nio.file.Files.createDirectories(dir); try (var st = java.nio.file.Files.list(dir)) { count = (int) st.count(); } } catch (java.io.IOException ignored) {}
+		Render.round(g, l1, cy, l2, cy + 52, 7, t.card());
+		g.text(font, "Your models", l1 + 7, cy + 6, 0xFFFFFFFF);
+		g.text(font, count + " file" + (count == 1 ? "" : "s"), l1 + 7, cy + 18, t.accent(255, 0));
+		List<String> ml = wrap("Put models in .minecraft/config/yoru/models", l2 - l1 - 14, 2);
+		for (int i = 0; i < ml.size(); i++) g.text(font, ml.get(i), l1 + 7, cy + 30 + i * 9, 0xFF8A8A96);
+
+		// middle: your skin preview
+		int m1 = x0 + 132, m2 = x0 + 252;
+		g.text(font, "Skin", m1 + 2, top, 0xFFFFFFFF);
+		int py1 = top + 14, py2 = bottom - 22;
+		Render.round(g, m1, py1, m2, py2, 8, 0x14FFFFFF);
+		Render.round(g, m1 + 20, py2 - 18, m2 - 20, py2 - 8, 5, Render.alpha(t.accent(255, 0), 40)); // pedestal glow
+		if (minecraft.player != null) {
+			float fakeX = (m1 + m2) / 2f + (autoRotate ? (float) Math.sin(System.currentTimeMillis() / 1400.0) * 70 : mx - (m1 + m2) / 2f);
+			float fakeY = autoRotate ? py1 + 50 : my;
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, m1 + 4, py1 + 4, m2 - 4, py2 - 6, 62, 0.0625f, fakeX, fakeY, minecraft.player);
+		} else {
+			g.centeredText(font, "Join a world", (m1 + m2) / 2, (py1 + py2) / 2 - 8, 0xFF8A8A96);
+			g.centeredText(font, "to see your skin", (m1 + m2) / 2, (py1 + py2) / 2 + 2, 0xFF8A8A96);
+		}
+		int ax = m1, ay = bottom - 16;
+		Render.round(g, ax, ay, m2, ay + 15, 7, autoRotate ? Render.alpha(t.accent(255, 0), 60) : 0x1AFFFFFF);
+		g.centeredText(font, autoRotate ? "\u21bb Auto rotate" : "\u21bb Follow mouse", (m1 + m2) / 2, ay + 4, 0xFFFFFFFF);
+		areas.add(new Area(ax, ay, m2, ay + 15, (b, xx, yy) -> autoRotate = !autoRotate));
+
+		// right: cosmetics
+		int r1 = x0 + 258, r2 = x0 + W - 8;
+		List<Cosmetic> cos = ModuleManager.MODULES.stream().filter(m -> m instanceof Cosmetic).map(m -> (Cosmetic) m).toList();
+		if (selectedCos == null && !cos.isEmpty()) selectedCos = cos.get(0);
+		long on = cos.stream().filter(Module::isEnabled).count();
+		g.text(font, "Cosmetics", r1 + 2, top, 0xFFFFFFFF);
+		g.text(font, on + " on", r2 - font.width(on + " on"), top, 0xFF80808C);
+		int cw = (r2 - r1 - 4) / 2, gy = top + 14;
+		for (int i = 0; i < cos.size(); i++) {
+			Cosmetic c = cos.get(i);
+			int cx = r1 + (i % 2) * (cw + 4), yy = gy + (i / 2) * 19;
+			boolean sel = c == selectedCos;
+			Render.round(g, cx, yy, cx + cw, yy + 16, 6, c.isEnabled() ? Render.alpha(t.accent(255, 0), 45) : t.card());
+			if (sel) Render.outline(g, cx, yy, cx + cw, yy + 16, 6, 0xC0FFFFFF);
+			g.fill(cx + 6, yy + 6, cx + 10, yy + 10, c.isEnabled() ? t.accent(255, i * 0.1f) : 0x40FFFFFF);
+			g.text(font, trim(c.name, cw - 18), cx + 14, yy + 4, 0xFFFFFFFF);
+			areas.add(new Area(cx, yy, cx + cw, yy + 16, (b, xx, y2) -> { if (selectedCos == c || b == 1) c.toggle(); selectedCos = c; scroll = 0; }));
+		}
+		int sy = gy + ((cos.size() + 1) / 2) * 19 + 4;
+		if (selectedCos == null) return;
+		Render.round(g, r1, sy, r2, bottom, 7, t.card());
+		g.text(font, selectedCos.name, r1 + 7, sy + 6, 0xFFFFFFFF);
+		g.text(font, "Show in game", r2 - 30 - font.width("Show in game"), sy + 6, 0xFF8A8A96);
+		toggle(g, r2 - 24, sy + 5, selectedCos.isEnabled());
+		Cosmetic sc2 = selectedCos;
+		areas.add(new Area(r2 - 26, sy + 3, r2 - 4, sy + 17, (b, xx, yy) -> sc2.toggle()));
+		int clipTop = sy + 20, clipBottom = bottom - 3;
+		g.enableScissor(r1, clipTop, r2, clipBottom);
+		drawSettings(g, mx, my, selectedCos, r1 + 7, r2 - 7, clipTop + 2 - (int) scroll, clipTop, clipBottom);
+		g.disableScissor();
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, settingsHeight(selectedCos) - (clipBottom - clipTop))));
 	}
 
 	private void comingSoon(GuiGraphicsExtractor g, int x0, int y0) {

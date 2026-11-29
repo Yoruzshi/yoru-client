@@ -58,4 +58,44 @@ public final class Draw3D {
 		for (double y : new double[] {y0, y1}) for (double x : new double[] {x0, x1}) box(p, b, new AABB(x - w, y - w, z0, x + w, y + w, z1), c);
 		for (double x : new double[] {x0, x1}) for (double z : new double[] {z0, z1}) box(p, b, new AABB(x - w, y0, z - w, x + w, y1, z + w), c);
 	}
+
+	/** Cone between any two points (horns, ears, spikes). */
+	public static void cone(PoseStack.Pose p, VertexConsumer b, double bx, double by, double bz, double tx, double ty, double tz, double r, int segs, int cBase, int cTip) {
+		tube(p, b, new double[][] {{bx, by, bz}, {tx, ty, tz}}, new double[] {r, 0}, segs, new int[] {cBase, cTip});
+	}
+
+	/** Tube through points with per-point radius and color (curved horns, tails). */
+	public static void tube(PoseStack.Pose p, VertexConsumer b, double[][] pts, double[] radii, int segs, int[] colors) {
+		for (int k = 0; k + 1 < pts.length; k++) {
+			double[] a = pts[k], c = pts[k + 1];
+			double ax = c[0] - a[0], ay = c[1] - a[1], az = c[2] - a[2];
+			double len = Math.sqrt(ax * ax + ay * ay + az * az);
+			if (len < 1e-6) continue;
+			ax /= len; ay /= len; az /= len;
+			// two vectors perpendicular to the axis
+			double ux, uy, uz;
+			if (Math.abs(ay) < 0.9) { ux = az; uy = 0; uz = -ax; } else { ux = 0; uy = -az; uz = ay; }
+			double ul = Math.sqrt(ux * ux + uy * uy + uz * uz); ux /= ul; uy /= ul; uz /= ul;
+			double vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
+			for (int i = 0; i < segs; i++) {
+				double t0 = Math.PI * 2 * i / segs, t1 = Math.PI * 2 * (i + 1) / segs;
+				double c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+				double r0 = radii[k], r1 = radii[k + 1];
+				quad(p, b,
+						a[0] + (ux * c0 + vx * s0) * r0, a[1] + (uy * c0 + vy * s0) * r0, a[2] + (uz * c0 + vz * s0) * r0, colors[k],
+						a[0] + (ux * c1 + vx * s1) * r0, a[1] + (uy * c1 + vy * s1) * r0, a[2] + (uz * c1 + vz * s1) * r0, colors[k],
+						c[0] + (ux * c1 + vx * s1) * r1, c[1] + (uy * c1 + vy * s1) * r1, c[2] + (uz * c1 + vz * s1) * r1, colors[k + 1],
+						c[0] + (ux * c0 + vx * s0) * r1, c[1] + (uy * c0 + vy * s0) * r1, c[2] + (uz * c0 + vz * s0) * r1, colors[k + 1]);
+			}
+		}
+	}
+
+	/** Filled polygon fanned from its first point (wings). */
+	public static void fan(PoseStack.Pose p, VertexConsumer b, double[][] pts, int cRoot, int cEdge) {
+		double[] o = pts[0];
+		for (int i = 1; i + 1 < pts.length; i++) {
+			double[] a = pts[i], c = pts[i + 1];
+			quad(p, b, o[0], o[1], o[2], cRoot, a[0], a[1], a[2], cEdge, c[0], c[1], c[2], cEdge, o[0], o[1], o[2], cRoot);
+		}
+	}
 }
