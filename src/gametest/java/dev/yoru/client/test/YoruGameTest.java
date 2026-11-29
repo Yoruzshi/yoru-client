@@ -85,8 +85,14 @@ public class YoruGameTest implements FabricClientGameTest {
 			String[] styles = {"Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly"};
 			for (int i = 0; i < styles.length; i++) {
 				final int idx = i;
-				ctx.runOnClient(mc -> mod("Wings").settings.stream().filter(st -> st.name.equals("Style"))
-						.forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx));
+				ctx.runOnClient(mc -> {
+					dev.yoru.client.modules.Wings w = (dev.yoru.client.modules.Wings) mod("Wings");
+					w.settings.stream().filter(st -> st.name.equals("Style")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx);
+					w.color.hue = new float[] {0.55f, 0.08f, 0.33f, 0.98f, 0.0f, 0.78f}[idx];
+					w.saturation.value = idx == 0 ? 0.15 : 0.8;
+					mc.player.setYRot(180); mc.player.setYHeadRot(180); mc.player.setYBodyRot(180);
+					mc.player.yBodyRotO = 180; mc.player.yRotO = 180; mc.player.yHeadRotO = 180;
+				});
 				ctx.waitTicks(10);
 				ctx.takeScreenshot("10_wings_" + styles[i].toLowerCase());
 			}
