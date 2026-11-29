@@ -1,0 +1,64 @@
+package dev.yoru.client.modules;
+
+import dev.yoru.client.module.Category;
+import dev.yoru.client.module.Module;
+import dev.yoru.client.module.Setting;
+import dev.yoru.client.render.Draw3D;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** Custom highlight for the block you look at: fill + outline, color/RGB, animations. */
+public class BlockOverlay extends Module {
+	private final Setting.Color color = add(new Setting.Color("Color", 0.92f, false));
+	private final Setting.Num fill = add(new Setting.Num("Fill", 0.22, 0, 1, 0.02));
+	private final Setting.Bool outline = add(new Setting.Bool("Outline", true));
+	private final Setting.Num width = add(new Setting.Num("Outline width", 0.008, 0.002, 0.03, 0.001));
+	private final Setting.Mode anim = add(new Setting.Mode("Animation", 1, "None", "Pulse", "Breathe", "Grow"));
+	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 4, 0.1));
+	private final Setting.Bool hideVanilla = add(new Setting.Bool("Hide vanilla outline", true));
+
+	private BlockPos last;
+	private long since;
+
+	public BlockOverlay() {
+		super("Block Overlay", "Colored fill and outline on the block you look at.", Category.VISUALS, false);
+		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, state) -> {
+			if (!isEnabled() || mc.level == null) return true;
+			BlockPos pos = state.pos();
+			if (!pos.equals(last)) { last = pos.immutable(); since = System.currentTimeMillis(); }
+			VoxelShape shape = mc.level.getBlockState(pos).getShape(mc.level, pos);
+			AABB box = (shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds()).move(pos);
+
+			double t = System.currentTimeMillis() / 1000.0 * speed.value;
+			float pulse = switch (anim.get()) {
+				case "Pulse" -> (float) (0.55 + 0.45 * Math.sin(t * 4));
+				case "Breathe" -> (float) (0.3 + 0.7 * (Math.sin(t * 1.5) * 0.5 + 0.5));
+				default -> 1f;
+			};
+			double grow = anim.is("Grow") ? Math.min(1, (System.currentTimeMillis() - since) / (250 / speed.value)) : 1;
+			Vec3 c = box.getCenter();
+			double inflate = 0.002;
+			box = new AABB(c.x - (box.getXsize() / 2 + inflate) * grow, c.y - (box.getYsize() / 2 + inflate) * grow, c.z - (box.getZsize() / 2 + inflate) * grow,
+					c.x + (box.getXsize() / 2 + inflate) * grow, c.y + (box.getYsize() / 2 + inflate) * grow, c.z + (box.getZsize() / 2 + inflate) * grow);
+
+			Vec3 cam = ctx.levelState().cameraRenderState.pos;
+			int fillC = color.rgb((int) (fill.value * 255 * pulse), 0);
+			int lineC = color.rgb((int) (230 * Math.max(0.4f, pulse)), 0.1f);
+			AABB fb = box;
+			var ps = ctx.poseStack();
+			ps.pushPose();
+			ps.translate(-cam.x, -cam.y, -cam.z);
+			ctx.submitNodeCollector().submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> {
+				if (fill.value > 0) Draw3D.box(pose, buf, fb, fillC);
+				if (outline.value) Draw3D.edges(pose, buf, fb, width.value, lineC);
+			});
+			ps.popPose();
+			return !hideVanilla.value;
+		});
+	}
+
+}

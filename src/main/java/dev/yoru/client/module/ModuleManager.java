@@ -8,7 +8,10 @@ public final class ModuleManager {
 	public static final List<Module> MODULES = List.of(
 			new Theme(), new MainMenu(),
 			new Zoom(), new Fullbright(),
-			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud()
+			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(),
+			new Fireflies(),
+			new Halo(), new ChinaHat(),
+			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair()
 	);
 
 	private ModuleManager() {}

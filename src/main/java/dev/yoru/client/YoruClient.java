@@ -10,7 +10,9 @@ import dev.yoru.client.gui.YoruTitleScreen;
 import dev.yoru.client.module.HudModule;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
+import dev.yoru.client.modules.Crosshair;
 import dev.yoru.client.modules.MainMenu;
+import dev.yoru.client.render.World3D;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -43,6 +45,11 @@ public class YoruClient implements ClientModInitializer {
 			if (mc.gui.screen() instanceof ClickGui) return; // the editor draws them itself
 			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) h.extract(g, false);
 		});
+		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
+			if (Crosshair.INSTANCE.isEnabled()) Crosshair.INSTANCE.draw(g);
+			else vanilla.extractRenderState(g, delta);
+		});
+		World3D.init();
 		LOG.info("Yoru Client loaded");
 	}
 
