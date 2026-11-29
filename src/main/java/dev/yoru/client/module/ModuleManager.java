@@ -10,7 +10,7 @@ public final class ModuleManager {
 			new Zoom(), new Fullbright(),
 			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(),
 			new Fireflies(),
-			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new CatEars(),
+			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new CatEars(),
 			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(),
 			new KillAura(), new Highlight(), new TotemCounter(), new BaseFinder()
 	);

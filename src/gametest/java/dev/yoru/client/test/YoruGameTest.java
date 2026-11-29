@@ -96,7 +96,29 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.waitTicks(10);
 				ctx.takeScreenshot("10_wings_" + styles[i].toLowerCase());
 			}
+			// halos + horns, then hats, seen from the front
+			ctx.runOnClient(mc -> { mod("Wings").setEnabled(false); mod("Halo").setEnabled(true); mod("Horns").setEnabled(true); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
+			String[] halos = {"Classic", "Fire", "Comet", "Spikes", "Gyro"};
+			for (int i = 0; i < halos.length; i++) {
+				final int idx = i;
+				ctx.runOnClient(mc -> { setMode("Halo", "Style", idx); setMode("Horns", "Style", idx == 0 ? 0 : idx == 4 ? 2 : 1);
+					mod("Horns").settings.stream().filter(st -> st.name.equals("Color")).forEach(st -> ((dev.yoru.client.module.Setting.Color) st).hue = new float[] {0f, 0.05f, 0.55f, 0.8f, 0.3f}[idx]); });
+				ctx.waitTicks(8);
+				ctx.takeScreenshot("11_halo_" + halos[i].toLowerCase());
+			}
+			ctx.runOnClient(mc -> { mod("Halo").setEnabled(false); mod("Horns").setEnabled(false); mod("Hat").setEnabled(true); });
+			String[] hats = {"Top Hat", "Witch", "Party", "Wizard", "Propeller"};
+			for (int i = 0; i < hats.length; i++) {
+				final int idx = i;
+				ctx.runOnClient(mc -> setMode("Hat", "Style", idx));
+				ctx.waitTicks(8);
+				ctx.takeScreenshot("12_hat_" + hats[i].toLowerCase().replace(' ', '_'));
+			}
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		}
+	}
+
+	private static void setMode(String module, String setting, int idx) {
+		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx);
 	}
 }
