@@ -46,7 +46,7 @@ public class Halo extends Cosmetic {
 		for (int i = 0; i < n; i++) {
 			double a = Math.PI * 2 * i / n;
 			double flick = 0.5 + 0.5 * Math.sin(t * 9 + i * 2.7) * Math.sin(t * 5.3 + i * 1.3);
-			double h = 0.06 + 0.1 * flick, w = 0.03;
+			double h = 0.09 + 0.15 * flick, w = 0.04;
 			double cx = Math.cos(a) * (r - 0.017), cz = Math.sin(a) * (r - 0.017);
 			double sway = Math.sin(t * 6 + i) * 0.015;
 			int base = brighten(col(i / (float) n, 1, t)), tip = col(i / (float) n + 0.05f, 0, t);
@@ -64,13 +64,13 @@ public class Halo extends Cosmetic {
 			double h0 = head + k * Math.PI;
 			for (int i = 0; i < n; i++) {
 				double a0 = h0 - i * 0.09, a1 = h0 - (i + 1) * 0.09;
-				double w0 = 0.045 * (1 - i / (double) n), w1 = 0.045 * (1 - (i + 1) / (double) n);
+				double w0 = 0.06 * (1 - i / (double) n), w1 = 0.06 * (1 - (i + 1) / (double) n);
 				int c0 = brighten(col(i / (float) n, 1 - i / (float) n, t)), c1 = col((i + 1) / (float) n, 1 - (i + 1) / (float) n, t);
 				Draw3D.quad(p, b, Math.cos(a0) * (r - w0), y, Math.sin(a0) * (r - w0), c0, Math.cos(a1) * (r - w1), y, Math.sin(a1) * (r - w1), c1,
 						Math.cos(a1) * (r + w1), y, Math.sin(a1) * (r + w1), c1, Math.cos(a0) * (r + w0), y, Math.sin(a0) * (r + w0), c0);
 			}
 			double hx = Math.cos(h0) * r, hz = Math.sin(h0) * r;
-			Draw3D.cone(p, b, hx, y + 0.035, hz, hx, y - 0.035, hz, 0.035, 8, 0xFFFFFFFF, 0xFFFFFFFF);
+			Draw3D.cone(p, b, hx, y + 0.05, hz, hx, y - 0.05, hz, 0.05, 8, 0xFFFFFFFF, 0xFFFFFFFF);
 		}
 	}
 

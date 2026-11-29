@@ -23,10 +23,20 @@ public class Horns extends Cosmetic {
 		double k = size.value;
 		boolean fire = style.is("Fire Horns"), ram = style.is("Ram");
 		for (int side = -1; side <= 1; side += 2) {
-			double[][] pts = ram
-					? new double[][] {{side * 0.2, -0.42, -0.05}, {side * 0.32 * k, -0.52, 0.05}, {side * 0.38 * k, -0.42, 0.18 * k}, {side * 0.33 * k, -0.28, 0.14 * k}, {side * 0.3 * k, -0.24, 0.02}}
-					: new double[][] {{side * 0.17, -0.47, -0.1}, {side * (0.17 + 0.09 * k), -0.47 - 0.15 * k, -0.06}, {side * (0.17 + 0.16 * k), -0.47 - 0.28 * k, 0.04}, {side * (0.17 + 0.13 * k), -0.47 - 0.38 * k, 0.17 * k}};
-			double[] radii = ram ? new double[] {0.08 * k, 0.07 * k, 0.06 * k, 0.045 * k, 0.02 * k} : new double[] {0.07 * k, 0.055 * k, 0.035 * k, 0};
+			double[][] pts;
+			double[] radii;
+			if (ram) { // a curl that spirals back and down around the ear
+				int n = 12;
+				pts = new double[n][]; radii = new double[n];
+				for (int i = 0; i < n; i++) {
+					double f = i / (double) (n - 1), a = Math.toRadians(-120 + 430 * f), r = 0.17 * k * (1 - 0.55 * f);
+					pts[i] = new double[] {side * (0.2 + 0.13 * k * f), -0.36 - Math.sin(a) * r, 0.04 + Math.cos(a) * r};
+					radii[i] = (0.075 - 0.055 * f) * k;
+				}
+			} else {
+				pts = new double[][] {{side * 0.17, -0.47, -0.1}, {side * (0.17 + 0.09 * k), -0.47 - 0.15 * k, -0.06}, {side * (0.17 + 0.16 * k), -0.47 - 0.28 * k, 0.04}, {side * (0.17 + 0.13 * k), -0.47 - 0.38 * k, 0.17 * k}};
+				radii = new double[] {0.07 * k, 0.055 * k, 0.035 * k, 0};
+			}
 			int[] cols = new int[pts.length];
 			for (int i = 0; i < pts.length; i++) {
 				float f = i / (float) (pts.length - 1);
