@@ -46,7 +46,7 @@ public class Horns extends Cosmetic {
 			}
 		}
 		// the big flame jet from the crown of the head
-		if (fire) flame(p, b, 0, -0.52, 0.02, 0.55 * flame.value * k, 0.13 * flame.value * k, t, 0, s.walkAnimationSpeed);
+		if (fire) flame(p, b, 0, -0.52, 0.02, 0.85 * flame.value * k, 0.16 * flame.value * k, t, 0, s.walkAnimationSpeed);
 	}
 
 	/** A flickering flame column of crossed strips; it leans back the faster you move. */

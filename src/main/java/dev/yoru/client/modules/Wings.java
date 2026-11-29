@@ -16,9 +16,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
  */
 public class Wings extends Cosmetic {
 	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly"));
-	private final Setting.Num size = add(new Setting.Num("Size", 0.9, 0.4, 1.6, 0.05));
+	private final Setting.Num size = add(new Setting.Num("Size", 1.0, 0.4, 1.6, 0.05));
 	private final Setting.Num speed = add(new Setting.Num("Flap speed", 1, 0, 3, 0.1));
-	private final Setting.Num spread = add(new Setting.Num("Spread", 0.6, 0, 1, 0.05));
+	private final Setting.Num spread = add(new Setting.Num("Spread", 0.85, 0, 1, 0.05));
 
 	private PoseStack.Pose p;
 	private VertexConsumer b;
@@ -42,9 +42,9 @@ public class Wings extends Cosmetic {
 			double phase = ph - g * 0.55;
 			float am = g == 0 ? 1f : 0.28f / g;
 			double open = 0.25 + spread.value * 0.7;
-			sweep = Math.toRadians(70 - open * 55 + (st.equals("Butterfly") ? 30 : 16) * Math.sin(phase));
+			sweep = Math.toRadians(50 - open * 45 + (st.equals("Butterfly") ? 30 : 16) * Math.sin(phase));
 			lift = Math.toRadians(-8 - 14 * Math.sin(phase + 0.4) * (st.equals("Butterfly") ? 0.3 : 1));
-			bend = 0.25 + 0.2 * Math.sin(phase - 0.8);
+			bend = 0.12 + 0.15 * Math.sin(phase - 0.8);
 			for (side = -1; side <= 1; side += 2) {
 				switch (st) {
 					case "Demon" -> membrane(t, am, false);
