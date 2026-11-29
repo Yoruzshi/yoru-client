@@ -272,7 +272,7 @@ public class ClickGui extends Screen {
 		Render.outline(g, x1, y, x2, by2, 9, accent(90));
 		avatar(g, x1 + 10, y + 10, 30);
 		tb(g, minecraft.getUser().getName(), x1 + 48, y + 9, TEXT);
-		String where = minecraft.level == null ? "In the menus" : minecraft.isSingleplayer() ? "Playing singleplayer" : "Playing multiplayer";
+		String where = minecraft.level == null ? "In the menus" : minecraft.hasSingleplayerServer() ? "Playing singleplayer" : "Playing multiplayer";
 		t(g, where + " · " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)), x1 + 48, y + 20, SUB);
 		long mins = (System.currentTimeMillis() - SESSION_START) / 60000;
 		int cx = chip(g, x1 + 48, y + 32, "⏱ Session " + (mins < 60 ? mins + "m" : mins / 60 + "h " + mins % 60 + "m"));
