@@ -5,9 +5,9 @@ import java.util.Comparator;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
@@ -52,9 +52,9 @@ public class KillAura extends Module {
 			mc.player.setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f);
 			mc.player.setXRot((float) -(Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG));
 		}
-		mc.gameMode.attack(mc.player, target);
-		// shortcut: swing packet only (26.3 swing() needs a SwingAnimation), arm animation not shown locally
-		mc.player.connection.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+		// aimed at it: let vanilla do the hit (proper swing animation); otherwise hit directly
+		if (mc.crosshairPickEntity == target) KeyMapping.click(KeyMappingHelper.getBoundKeyOf(mc.options.keyAttack));
+		else mc.gameMode.attack(mc.player, target);
 	}
 
 	private boolean valid(LivingEntity e) {
