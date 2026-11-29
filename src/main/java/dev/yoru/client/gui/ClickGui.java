@@ -378,7 +378,7 @@ public class ClickGui extends Screen {
 		Render.round(g, l1, cy, l2, cy + 52, 7, t.card());
 		g.text(font, "Your models", l1 + 7, cy + 6, 0xFFFFFFFF);
 		g.text(font, count + " file" + (count == 1 ? "" : "s"), l1 + 7, cy + 18, t.accent(255, 0));
-		List<String> ml = wrap("Put models in .minecraft/config/yoru/models", l2 - l1 - 14, 2);
+		List<String> ml = List.of("Put models in:", "config/yoru/models");
 		for (int i = 0; i < ml.size(); i++) g.text(font, ml.get(i), l1 + 7, cy + 30 + i * 9, 0xFF8A8A96);
 
 		// middle: your skin preview
@@ -394,7 +394,7 @@ public class ClickGui extends Screen {
 			g.pose().pushMatrix();
 			g.pose().scale(1 / s);
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((m1 + 4) * s), (int) ((py1 + 4) * s), (int) ((m2 - 4) * s), (int) ((py2 - 6) * s),
-					(int) (52 * s), 0.0625f, fakeX * s, fakeY * s, minecraft.player);
+					(int) (64 * s), 0.0625f, fakeX * s, fakeY * s, minecraft.player);
 			g.pose().popMatrix();
 		} else {
 			g.centeredText(font, "Join a world", (m1 + m2) / 2, (py1 + py2) / 2 - 8, 0xFF8A8A96);
