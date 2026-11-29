@@ -139,7 +139,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 			double x0 = mk.cx * 16, z0 = mk.cz * 16;
 			AABB floor = new AABB(x0, y, z0, x0 + 16, y + 0.02, z0 + 16);
 			int mc2 = (mk.color == STASH ? stashColor : susColor).rgb(255, 0) & 0xFFFFFF;
-			int fa = Math.max(0x30, Math.min(0xC0, (int) (opacity.value * 255 * 2.2)));
+			int fa = Math.max(0x22, Math.min(0xB0, (int) (opacity.value * 255 * 1.2)));
 			// filled floor split into 16 one-block tiles with gaps, like a grid
 			for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {
 				AABB tile = new AABB(x0 + i * 4 + 0.08, y, z0 + j * 4 + 0.08, x0 + i * 4 + 3.92, y + 0.02, z0 + j * 4 + 3.92);

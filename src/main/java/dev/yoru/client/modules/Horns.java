@@ -13,7 +13,7 @@ public class Horns extends Cosmetic {
 	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Demon", "Fire Horns", "Ram"));
 	private final Setting.Num size = add(new Setting.Num("Size", 1, 0.5, 1.8, 0.05));
 	private final Setting.Color flameColor = add(new Setting.Color("Flame color", 0.07f, false));
-	private final Setting.Num flame = add(new Setting.Num("Flame size", 1, 0.3, 2, 0.05));
+	private final Setting.Num flame = add(new Setting.Num("Flame size", 1.35, 0.3, 2.5, 0.05));
 
 	public Horns() { super("Horns", "Curved horns that grow from your head. Fire Horns: thick charcoal horns with thorns, colored tips and a soft living flame rising between them. Pick the horn and flame colors apart.", 0f, 0.85f); }
 
