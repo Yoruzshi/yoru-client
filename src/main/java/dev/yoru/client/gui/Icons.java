@@ -24,6 +24,8 @@ final class Icons {
 
 	static ItemStack of(Module m) {
 		Item i = ICONS.get(m.name);
-		return i == null ? ItemStack.EMPTY : new ItemStack(i);
+		// item components only exist once a world is loaded (26.x), so no icons on the title screen
+		if (i == null || net.minecraft.client.Minecraft.getInstance().level == null) return ItemStack.EMPTY;
+		return new ItemStack(i);
 	}
 }
