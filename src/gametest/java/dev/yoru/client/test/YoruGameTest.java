@@ -60,7 +60,13 @@ public class YoruGameTest implements FabricClientGameTest {
 						new dev.yoru.client.media.Lyrics.Line(76000, "and the night sings back to me"));
 				setMode("Media", "Lyrics", 2);
 			});
-			on(ctx, "Keystrokes", "Block Overlay", "Crosshair", "Media");
+			sp.getServer().runCommand("/give @a minecraft:totem_of_undying 2");
+			sp.getServer().runCommand("/give @a minecraft:diamond_sword");
+			sp.getServer().runCommand("/give @a minecraft:ender_pearl 16");
+			sp.getServer().runCommand("/give @a minecraft:golden_apple 12");
+			sp.getServer().runCommand("/give @a minecraft:obsidian 128");
+			sp.getServer().runCommand("/give @a minecraft:end_crystal 64");
+			on(ctx, "Keystrokes", "Block Overlay", "Crosshair", "Media", "Inventory HUD");
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
 

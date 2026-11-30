@@ -60,3 +60,7 @@ net.minecraft.core.ClientAsset$ResourceTexture
 net.minecraft.core.ClientAsset$DownloadedTexture
 net.minecraft.world.entity.player.PlayerSkin$Patch
 net.minecraft.client.renderer.entity.layers.CapeLayer
+net.minecraft.client.Options
+net.minecraft.client.OptionInstance
+net.minecraft.client.CloudStatus
+net.minecraft.server.level.ParticleStatus

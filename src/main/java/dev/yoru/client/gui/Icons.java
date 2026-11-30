@@ -17,7 +17,7 @@ final class Icons {
 			Map.entry("Fireflies", Items.GLOW_BERRIES), Map.entry("Wings", Items.ELYTRA), Map.entry("Halo", Items.GOLD_NUGGET),
 			Map.entry("China Hat", Items.BOWL), Map.entry("Crown", Items.GOLDEN_HELMET), Map.entry("Horns", Items.GOAT_HORN), Map.entry("Hat", Items.LEATHER_HELMET), Map.entry("Capes", Items.ELYTRA),
 			Map.entry("Cat Ears", Items.STRING), Map.entry("Info Bar", Items.CLOCK), Map.entry("Coordinates", Items.COMPASS),
-			Map.entry("Keystrokes", Items.OAK_BUTTON), Map.entry("Armor HUD", Items.DIAMOND_CHESTPLATE), Map.entry("Crosshair", Items.TARGET), Map.entry("Media", Items.JUKEBOX),
+			Map.entry("Keystrokes", Items.OAK_BUTTON), Map.entry("Armor HUD", Items.DIAMOND_CHESTPLATE), Map.entry("Crosshair", Items.TARGET), Map.entry("Media", Items.JUKEBOX), Map.entry("Inventory HUD", Items.CHEST),
 			Map.entry("Kill Aura", Items.NETHERITE_SWORD), Map.entry("Highlight", Items.GLOWSTONE_DUST), Map.entry("Totem Pops", Items.TOTEM_OF_UNDYING),
 			Map.entry("Chunk Finder", Items.CHEST), Map.entry("Zoom", Items.SPYGLASS), Map.entry("Fullbright", Items.GLOWSTONE),
 			Map.entry("Themes", Items.AMETHYST_SHARD), Map.entry("Main Menu", Items.PAINTING));
