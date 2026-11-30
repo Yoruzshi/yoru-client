@@ -48,5 +48,15 @@ public final class BgTextures {
 		g.pose().popMatrix();
 	}
 
+	/** Draws the texel rectangle (u, v, uw, vh) of a layer into (x, y, w, h) GUI units. */
+	public static void drawRegion(GuiGraphicsExtractor g, String set, String layer, float x, float y, float w, float h, int u, int v, int uw, int vh) {
+		int[] s = MAP.get(set).sizes.get(layer);
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(w / uw, h / vh);
+		g.blit(RenderPipelines.GUI_TEXTURED, id(set, layer), 0, 0, u, v, uw, vh, uw, vh, s[0], s[1]);
+		g.pose().popMatrix();
+	}
+
 	public static int[] size(String set, String layer) { return MAP.get(set).sizes.get(layer); }
 }

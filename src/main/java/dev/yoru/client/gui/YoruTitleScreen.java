@@ -268,8 +268,13 @@ public class YoruTitleScreen extends Screen {
 	private void addSkin() {
 		int h = (int) (height * 0.62f), w = h / 2;
 		skin = addRenderableWidget(new net.minecraft.client.gui.components.PlayerSkinWidget(w, h, minecraft.getEntityModels(),
-				minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false)));
+				capeOn(minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false))));
 		skin.setPosition((int) (width * 0.72f) - w / 2, (int) (height * 0.2f));
+	}
+
+	/** The menu model wears the selected Yoru cape too. */
+	private static java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> capeOn(java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> s) {
+		return () -> dev.yoru.client.modules.Capes.INSTANCE.apply(s.get());
 	}
 
 	@Override

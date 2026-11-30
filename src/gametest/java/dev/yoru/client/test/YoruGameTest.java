@@ -135,6 +135,21 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.waitTicks(8);
 				ctx.takeScreenshot("12_hat_" + hats[i].toLowerCase().replace(' ', '_'));
 			}
+			// capes from behind (cape textures are painted off-thread, give them a moment)
+			ctx.runOnClient(mc -> { mod("Hat").setEnabled(false); mod("Wings").setEnabled(false); mod("Capes").setEnabled(true);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
+			for (int i = 0; i < 3; i++) {
+				final int idx = new int[] {0, 1, 3}[i];
+				ctx.runOnClient(mc -> { setMode("Capes", "Cape", idx);
+					mc.player.setYRot(180); mc.player.setYHeadRot(180); mc.player.setYBodyRot(180);
+					mc.player.yBodyRotO = 180; mc.player.yRotO = 180; mc.player.yHeadRotO = 180; });
+				ctx.waitTicks(i == 0 ? 40 : 8);
+				ctx.takeScreenshot("13_cape_" + idx);
+			}
+			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Capes")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("13_capes_menu");
+			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		}
 	}
