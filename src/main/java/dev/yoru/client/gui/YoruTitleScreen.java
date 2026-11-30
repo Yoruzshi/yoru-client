@@ -82,7 +82,7 @@ public class YoruTitleScreen extends Screen {
 			default -> night(g, now);
 		}
 		// shade behind the menu so the text reads on bright scenes too
-		int shade = bg() == 4 ? 120 : 60, sw = (int) (width * 0.5f);
+		int shade = bg() == 4 ? 200 : 60, sw = (int) (width * (bg() == 4 ? 0.6f : 0.5f));
 		for (int x = 0; x < sw; x += 2) {
 			float f = 1 - x / (float) sw;
 			g.fill(x, 0, x + 2, height, (int) (shade * f * f) << 24);
