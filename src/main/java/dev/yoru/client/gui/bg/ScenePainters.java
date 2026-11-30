@@ -95,12 +95,13 @@ public final class ScenePainters {
 		}
 		Canvas glitter = new Canvas(w, h / 3); // moon path, tileable in x, scrolled by the game for shimmer
 		Random r = new Random(5);
-		for (int i = 0; i < w * 2; i++) {
+		for (int i = 0; i < w; i++) {
 			float k = r.nextFloat();
 			float y = k * glitter.h, spread = (0.02f + k * 0.12f) * w;
 			float x = (float) (r.nextGaussian() * spread * 0.5f) + w / 2f;
 			float len = (2 + k * 9) * h / 720f, a = 0.35f + r.nextFloat() * 0.65f;
-			glitter.capsule(x - len, y, 0.5f + k * 0.6f, x + len, y, 0.5f + k * 0.6f, (s, t) -> Canvas.mix(0xFFE8EEFF, 0xFFFFFFFF, a));
+			int gc = ((int) (a * (90 + 110 * (1 - k))) << 24) | 0xE8EEFF; // brighter near the horizon, fading towards the viewer
+			glitter.capsule(x - len, y, 0.35f + k * 0.35f, x + len, y, 0.35f + k * 0.35f, (s, t) -> gc);
 		}
 		Canvas cliff = n.ridge(0.95f, 0.05f, 63, 0xFF03050C, 0f, false, 0xFF03050C, 0xFF2A3A68);
 		return Map.of("sky", sky, "island", island, "glitter", glitter, "cliff", cliff);

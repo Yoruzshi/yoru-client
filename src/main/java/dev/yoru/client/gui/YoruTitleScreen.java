@@ -81,6 +81,12 @@ public class YoruTitleScreen extends Screen {
 			case 4 -> mist(g, now);
 			default -> night(g, now);
 		}
+		// shade behind the menu so the text reads on bright scenes too
+		int shade = bg() == 4 ? 120 : 60, sw = (int) (width * 0.5f);
+		for (int x = 0; x < sw; x += 2) {
+			float f = 1 - x / (float) sw;
+			g.fill(x, 0, x + 2, height, (int) (shade * f * f) << 24);
+		}
 		// soft vignette so the buttons always read
 		for (int i = 0; i < 24; i++) {
 			int a = (int) (5 * (24 - i) / 24f * 2);
