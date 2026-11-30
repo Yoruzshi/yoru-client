@@ -54,3 +54,9 @@ net.minecraft.client.gui.screens.TitleScreen
 net.minecraft.client.renderer.texture.DynamicTexture
 net.minecraft.client.renderer.texture.TextureManager
 com.mojang.blaze3d.platform.NativeImage
+net.minecraft.core.ClientAsset
+net.minecraft.core.ClientAsset$Texture
+net.minecraft.core.ClientAsset$ResourceTexture
+net.minecraft.core.ClientAsset$DownloadedTexture
+net.minecraft.world.entity.player.PlayerSkin$Patch
+net.minecraft.client.renderer.entity.layers.CapeLayer
