@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -68,7 +68,6 @@ public class CycleTrader extends Module {
 				if (mc.level.getBlockState(lectern).isAir()) { step = Step.PLACE; timer = 0; return; }
 				if (timer == 1) mc.gameMode.startDestroyBlock(lectern, Direction.UP);
 				else mc.gameMode.continueDestroyBlock(lectern, Direction.UP);
-				mc.player.swing(InteractionHand.MAIN_HAND);
 				if (timer > 200) fail("Can't break the lectern.");
 			}
 			case PLACE -> {
@@ -131,7 +130,7 @@ public class CycleTrader extends Module {
 		Entity best = null;
 		double bd = 36;
 		for (Entity e : mc.level.entitiesForRendering()) {
-			if (e.getType() != EntityType.VILLAGER) continue;
+			if (!BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("villager")) continue;
 			double d = e.distanceToSqr(Vec3.atCenterOf(lectern));
 			if (d < bd && mc.player.distanceToSqr(e) < 20) { bd = d; best = e; }
 		}
