@@ -36,6 +36,16 @@ public final class BgTextures {
 		return true;
 	}
 
+	/** Uploads (or replaces) one texture right now; render thread only. */
+	public static void uploadNow(String set, String layer, Canvas c) {
+		NativeImage img = new NativeImage(c.w, c.h, false);
+		for (int y = 0; y < c.h; y++) for (int x = 0; x < c.w; x++) img.setPixel(x, y, c.px[y * c.w + x]);
+		Minecraft.getInstance().getTextureManager().register(id(set, layer), new DynamicTexture(() -> "yoru " + set, img));
+		MAP.computeIfAbsent(set, k -> new Entry(CompletableFuture.completedFuture(Map.of()), new HashMap<>())).sizes.put(layer, new int[] {c.w, c.h});
+	}
+
+	public static boolean has(String set, String layer) { Entry e = MAP.get(set); return e != null && e.sizes.containsKey(layer); }
+
 	public static Identifier id(String set, String layer) { return Identifier.fromNamespaceAndPath(YoruClient.ID, "bg/" + set + "/" + layer); }
 
 	/** Draws a whole layer stretched to (x, y, w, h) in GUI units. */

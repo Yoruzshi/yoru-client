@@ -52,7 +52,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/summon minecraft:zombie 3 -60 8 {NoAI:1b}");
 			sp.getServer().runCommand("/summon minecraft:pig -3 -60 7 {NoAI:1b}");
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
-			on(ctx, "Keystrokes", "Block Overlay", "Crosshair");
+			ctx.runOnClient(mc -> { // a fake song so the media widget and its lyrics show on Linux CI
+				var t = new dev.yoru.client.media.MediaBridge.Track(true, "Midnight Petals", "Yoru Band", "Night", 71000, 214000, System.currentTimeMillis());
+				dev.yoru.client.media.MediaBridge.track = t;
+				dev.yoru.client.media.Lyrics.update(t);
+				dev.yoru.client.media.Lyrics.lines = java.util.List.of(new dev.yoru.client.media.Lyrics.Line(60000, "Under the moon the petals fall"),
+						new dev.yoru.client.media.Lyrics.Line(76000, "and the night sings back to me"));
+				setMode("Media", "Lyrics", 2);
+			});
+			on(ctx, "Keystrokes", "Block Overlay", "Crosshair", "Media");
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
 
