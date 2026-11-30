@@ -157,7 +157,7 @@ public class PlayerAura extends Cosmetic {
 			Draw3D.cone(p, b, x, FEET, z, x * 0.85 + Math.sin(t * 7 + i) * 0.04, FEET - h, z * 0.85, 0.09 * s, 6, base, tip);
 			Draw3D.cone(p, b, x, FEET, z, x * 0.9, FEET - h * 0.6, z * 0.9, 0.045 * s, 5, 0xFFFFF2B0, Render.alpha(0xFFFFE080, 0));
 		}
-		sparkles(p, b, s, t * 1.5, col(0.6f, 1, t), 16);
+		sparkles(p, b, s, t * 1.5f, col(0.6f, 1, t), 16);
 	}
 
 	// ---------------------------------------------------------------- Sakura
