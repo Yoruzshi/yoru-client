@@ -66,6 +66,8 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/give @a minecraft:golden_apple 12");
 			sp.getServer().runCommand("/give @a minecraft:obsidian 128");
 			sp.getServer().runCommand("/give @a minecraft:end_crystal 64");
+			for (String it : new String[] {"totem_of_undying 3", "arrow 64", "cooked_beef 32", "experience_bottle 64", "respawn_anchor 16", "glowstone 64", "netherite_pickaxe", "bow"})
+				sp.getServer().runCommand("/give @a minecraft:" + it);
 			on(ctx, "Keystrokes", "Block Overlay", "Crosshair", "Media", "Inventory HUD");
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
@@ -88,6 +90,9 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Block Overlay")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("06_settings_page");
+			ctx.setScreen(() -> new ClickGui(Category.CLIENT, mod("FPS Boost")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("06_fps_boost");
 			ctx.setScreen(() -> new ClickGui(Category.HUD, mod("Crosshair")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("06_crosshair_tiles");

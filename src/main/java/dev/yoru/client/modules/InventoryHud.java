@@ -16,7 +16,7 @@ public class InventoryHud extends HudModule {
 	private final Setting.Bool background = add(new Setting.Bool("Background", true));
 
 	public InventoryHud() {
-		super("Inventory HUD", "See every item in your inventory without opening it. Totems glow so you always know how many you have left.", Category.COMBAT, false, 0.5, 0.8);
+		super("Inventory HUD", "See every item in your inventory without opening it. Totems glow so you always know how many you have left.", Category.COMBAT, false, 0.99, 0.78);
 	}
 
 	@Override
