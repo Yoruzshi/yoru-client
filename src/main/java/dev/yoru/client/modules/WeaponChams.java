@@ -48,12 +48,12 @@ public class WeaponChams extends Module {
 	private void upload(float hue) {
 		int n = 64;
 		Canvas c = new Canvas(n, n);
-		int deep = java.awt.Color.HSBtoRGB(hue, 0.9f, 0.55f) | 0xFF000000, bright = java.awt.Color.HSBtoRGB(hue, 0.45f, 1f) | 0xFF000000;
+		int deep = java.awt.Color.HSBtoRGB(hue, 0.85f, 0.8f) | 0xFF000000, bright = java.awt.Color.HSBtoRGB(hue, 0.45f, 1f) | 0xFF000000;
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
 			float d = ((x + y) % n) / (float) n; // diagonal bands that tile
 			float band = (float) Math.pow(Math.max(0, Math.sin(d * Math.PI * 4)), 6);
 			float noise = Canvas.fbm(x / 8f, y / 8f, 3, 5, 8);
-			c.px[y * n + x] = Canvas.mix(Canvas.scale(deep, 0.4f + noise * 0.6f), bright, band);
+			c.px[y * n + x] = Canvas.mix(Canvas.scale(deep, 0.75f + noise * 0.5f), bright, Math.min(1, band * 1.4f));
 		}
 		NativeImage img = new NativeImage(n, n, false);
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) img.setPixel(x, y, c.px[y * n + x]);

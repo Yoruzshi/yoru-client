@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 /** An aura around your player: Realism (gyroscope rings, orbiting swords, rune circle), Lightning, Flame or Sakura. */
 public class PlayerAura extends Cosmetic {
 	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura"));
-	private final Setting.Num size = add(new Setting.Num("Size", 1, 0.6, 1.6, 0.05));
+	private final Setting.Num size = add(new Setting.Num("Size", 1.4, 0.6, 2.2, 0.05));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 3, 0.1));
 	private final Setting.Bool circle = add(new Setting.Bool("Rune circle", true));
 	private static final double FEET = 1.49, MID = 0.72;
@@ -39,7 +39,7 @@ public class PlayerAura extends Cosmetic {
 
 	// ---------------------------------------------------------------- Realism
 	private void realism(PoseStack.Pose p, VertexConsumer b, double s, float t) {
-		int bronze = 0xFF4A3618, gold = col(0.5f, 1, t);
+		int bronze = 0xFF6A4E22, gold = col(0.5f, 1, t);
 		// three gyroscope rings, each turning about a different axis
 		double[][] axes = {{1, 0, 0}, {0, 0, 1}, {0.7, 0, 0.7}};
 		for (int k = 0; k < 3; k++) {
@@ -53,7 +53,7 @@ public class PlayerAura extends Cosmetic {
 				double[] v = rot(new double[] {Math.cos(a) * r, Math.sin(a) * r, 0}, axes[k], ang + k * 1.1);
 				v = rot(v, new double[] {0, 1, 0}, t * 0.3 + k * 2.1);
 				pts[i] = new double[] {v[0], MID + v[1], v[2]};
-				rad[i] = 0.016 * s;
+				rad[i] = 0.022 * s;
 				cols[i] = (i % 6 == 0) ? Render.lerp(bronze, gold, 0.7f) : Render.lerp(bronze, 0xFF8A6A30, (float) (0.5 + 0.5 * Math.sin(a * 3 + t)));
 			}
 			Draw3D.tube(p, b, pts, rad, 5, cols);
@@ -61,7 +61,7 @@ public class PlayerAura extends Cosmetic {
 		// golden swords orbiting the waist
 		for (int i = 0; i < 3; i++) {
 			double a = t * 0.9 + i * Math.PI * 2 / 3, r = 0.58 * s, y = MID + Math.sin(t * 1.3 + i * 2) * 0.12;
-			sword(p, b, Math.cos(a) * r, y, Math.sin(a) * r, a + Math.PI / 2, 0.75 * s, gold, t + i);
+			sword(p, b, Math.cos(a) * r, y, Math.sin(a) * r, a + Math.PI / 2, 0.85 * s, gold, t + i);
 		}
 		sparkles(p, b, s, t, gold, 18);
 	}
