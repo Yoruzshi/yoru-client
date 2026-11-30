@@ -5,6 +5,9 @@ import java.util.Random;
 import dev.yoru.client.Config;
 import dev.yoru.client.YoruClient;
 import dev.yoru.client.gui.bg.BgTextures;
+import dev.yoru.client.gui.bg.Canvas;
+import dev.yoru.client.gui.bg.NightPainter;
+import dev.yoru.client.gui.bg.ScenePainters;
 import dev.yoru.client.gui.bg.SakuraPainter;
 import dev.yoru.client.modules.MainMenu;
 import dev.yoru.client.modules.Theme;
@@ -97,33 +100,40 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
-	/** Mountain ridge from layered sines; every column filled down to the bottom. */
-	private void ridge(GuiGraphicsExtractor g, float base, float amp, float seed, float shift, int color) {
-		for (int x = 0; x < width; x += 2) {
-			float u = (x + shift) / (float) width;
-			float h = (float) (Math.sin(u * 5.3 + seed) * 0.5 + Math.sin(u * 11.7 + seed * 2) * 0.25 + Math.sin(u * 23.1 + seed * 3) * 0.12);
-			int y = (int) (height * base - h * amp * height);
-			g.fill(x, y, x + 2, height, color);
-		}
+	/** Starts painting a scene at screen resolution; false (with a plain gradient drawn) until its textures are ready. */
+	private boolean painted(GuiGraphicsExtractor g, String set, java.util.function.BiFunction<Integer, Integer, java.util.Map<String, Canvas>> painter, int top, int bottom) {
+		var win = minecraft.getWindow();
+		float k = Math.min(1f, 1600f / Math.max(1, win.getWidth()));
+		int pw = Math.max(320, (int) (win.getWidth() * k)), ph = Math.max(180, (int) (win.getHeight() * k));
+		if (BgTextures.ready(set, () -> painter.apply(pw, ph))) return true;
+		gradient(g, top, bottom, 0, height);
+		return false;
+	}
+
+	private float M() { return width * 0.03f; }
+	private float W() { return width + 2 * M(); }
+	private float H() { return height + 2 * M() * height / width; }
+
+	/** Draws one full-screen layer with parallax depth d (0 = sky, 1 = foreground) and an extra x shift. */
+	private void layer(GuiGraphicsExtractor g, String set, String name, float depth, float shift) {
+		float H = H();
+		BgTextures.draw(g, set, name, -M() + px * 40 * depth + shift, py * 9 * depth - (H - height) / 2, W(), H);
+	}
+
+	/** A tileable layer drifting to the left. */
+	private void drift(GuiGraphicsExtractor g, String set, String name, float depth, float speed, long now) {
+		float d = (((now - start) / 1000f * width * speed) % W() + W()) % W();
+		layer(g, set, name, depth, -d);
+		layer(g, set, name, depth, W() - d);
 	}
 
 	private void night(GuiGraphicsExtractor g, long now) {
-		gradient(g, 0xFF05060C, 0xFF161B30, 0, height);
-		float glow = (float) (Math.sin(now / 2500.0) * 0.5 + 0.5);
-		int cx = width / 2 + (int) (px * 20), cy = height / 3;
-		for (int k = 8; k >= 1; k--) {
-			float rx = width * 0.07f * k, ry = height * 0.045f * k;
-			for (int y = (int) -ry; y <= ry; y++) {
-				int half = (int) (rx * Math.sqrt(1 - (y / ry) * (y / ry)));
-				g.fill(cx - half, cy + y, cx + half, cy + y + 1, Theme.INSTANCE.accent((int) (3 + glow * 3), 0));
-			}
+		if (painted(g, "night", (w, h) -> new NightPainter(w, h).paint(), 0xFF03050D, 0xFF2A3A68)) {
+			layer(g, "night", "sky", 0.1f, 0);
+			layer(g, "night", "far", 0.3f, 0);
+			layer(g, "night", "near", 0.55f, 0);
+			layer(g, "night", "hill", 0.8f, 0);
 		}
-		for (float[] s : stars) {
-			int a = (int) (120 + 120 * Math.sin(now / 700.0 + s[2]));
-			int x = (int) (s[0] * width + px * 8), y = (int) (s[1] * height + py * 5);
-			g.fill(x, y, x + 1, y + 1, Render.alpha(0xFFFFFF, a));
-		}
-		ridge(g, 0.86f, 0.06f, 1.3f, px * 18, 0xFF0B0E1A);
 		if (MainMenu.INSTANCE.particles.value) for (float[] s : snow) {
 			s[1] += 0.0009f * s[2];
 			s[0] += (float) Math.sin(now / 1500.0 + s[2] * 5) * 0.0003f;
@@ -135,35 +145,25 @@ public class YoruTitleScreen extends Screen {
 
 	/** Japanese evening, painted per pixel (see SakuraPainter): layers move with parallax, clouds drift, the tree sways. */
 	private void sakura(GuiGraphicsExtractor g, long now) {
-		var win = minecraft.getWindow();
-		float k = Math.min(1f, 1600f / Math.max(1, win.getWidth()));
-		int pw = Math.max(320, (int) (win.getWidth() * k)), ph = Math.max(180, (int) (win.getHeight() * k));
-		if (!BgTextures.ready("sakura", () -> {
-			SakuraPainter sp = new SakuraPainter(pw, ph).paint();
+		if (!painted(g, "sakura", (w, h) -> {
+			SakuraPainter sp = new SakuraPainter(w, h).paint();
 			return java.util.Map.of("sky", sp.sky, "clouds", sp.clouds, "far", sp.far, "near", sp.near, "hill", sp.hill, "tree", sp.tree);
-		})) { gradient(g, 0xFF1A1433, 0xFFF6A985, 0, height); return; }
-		float m = width * 0.03f, W = width + 2 * m, H = height + 2 * m * height / width;
+		}, 0xFF1A1433, 0xFFF6A985)) return;
 		float t = (now - start) / 1000f;
-		layer(g, "sky", -m + px * 4, py * 2, W, H);
-		float drift = (t * width * 0.006f) % W;
-		layer(g, "clouds", -m - drift + px * 8, py * 3, W, H);
-		layer(g, "clouds", -m - drift + W + px * 8, py * 3, W, H);
-		layer(g, "far", -m + px * 12, py * 4, W, H);
-		layer(g, "near", -m + px * 20, py * 6, W, H);
-		layer(g, "hill", -m + px * 32, py * 8, W, H);
+		layer(g, "sakura", "sky", 0.1f, 0);
+		drift(g, "sakura", "clouds", 0.2f, 0.006f, now);
+		layer(g, "sakura", "far", 0.3f, 0);
+		layer(g, "sakura", "near", 0.5f, 0);
+		layer(g, "sakura", "hill", 0.8f, 0);
 		// tree sways around its trunk base
-		float bx = -m + px * 40 + W * 0.985f, by = py * 9 + H * 1.02f;
+		float bx = -M() + px * 40 + W() * 0.985f, by = py * 9 + height + (H() - height) / 2 + H() * 0.02f;
 		g.pose().pushMatrix();
 		g.pose().translate(bx, by);
 		g.pose().rotate((float) (Math.sin(t * 0.7) * 0.006 + Math.sin(t * 1.9) * 0.0015));
 		g.pose().translate(-bx, -by);
-		layer(g, "tree", -m + px * 40, py * 9, W, H);
+		layer(g, "sakura", "tree", 1f, 0);
 		g.pose().popMatrix();
 		if (MainMenu.INSTANCE.particles.value) petals(g, now);
-	}
-
-	private void layer(GuiGraphicsExtractor g, String name, float x, float y, float w, float h) {
-		BgTextures.draw(g, "sakura", name, x, y - (h - height) / 2, w, h);
 	}
 
 	/** Small sprites shared by the screen: petals, the flower logo, the stage light and shadow. */
@@ -203,73 +203,51 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
-	/** Soft gray studio light with slow diagonal light streaks. */
+	/** Foggy pine valley: fog banks drift between the ridges. */
 	private void mist(GuiGraphicsExtractor g, long now) {
-		gradient(g, 0xFF3A3E46, 0xFF1C1E23, 0, height);
-		double t = now / 1000.0;
-		for (int i = 0; i < 7; i++) {
-			float base = (float) (width * (0.55 + i * 0.07) + Math.sin(t * 0.2 + i) * 20 + px * 30);
-			int a = (int) (14 + 10 * Math.sin(t * 0.5 + i * 1.3));
-			for (int y = 0; y < height; y += 2) {
-				int x = (int) (base - y * 0.45f);
-				g.fill(x, y, x + 2 + i % 3, y + 2, Render.alpha(0xFFFFFF, a));
-			}
-		}
-		ellipse(g, width * 0.72f + px * 10, height * 0.45f, width * 0.3f, height * 0.4f, 0x0CFFFFFF);
+		if (!painted(g, "mist", ScenePainters::mist, 0xFF6E7681, 0xFFB7BEC6)) return;
+		layer(g, "mist", "sky", 0.05f, 0);
+		layer(g, "mist", "l1", 0.2f, 0);
+		drift(g, "mist", "fog", 0.3f, 0.004f, now);
+		layer(g, "mist", "l2", 0.4f, 0);
+		layer(g, "mist", "l3", 0.6f, 0);
+		drift(g, "mist", "fog", 0.7f, 0.009f, now + 40000);
+		layer(g, "mist", "l4", 0.9f, 0);
 	}
 
-	/** Night with flowing aurora curtains over a frozen lake. */
+	/** Aurora curtains drifting over a frozen lake that mirrors them. */
 	private void aurora(GuiGraphicsExtractor g, long now) {
-		gradient(g, 0xFF020812, 0xFF0B1E2E, 0, height);
-		for (float[] s : stars) {
-			int a = (int) (90 + 90 * Math.sin(now / 900.0 + s[2]));
-			g.fill((int) (s[0] * width + px * 6), (int) (s[1] * height * 0.8f), (int) (s[0] * width + px * 6) + 1, (int) (s[1] * height * 0.8f) + 1, Render.alpha(0xFFFFFF, a));
-		}
-		double t = now / 1000.0;
-		int[][] bands = {{0x3CFFB0, 0}, {0x40C8FF, 1}, {0xB46CFF, 2}};
-		for (int[] b : bands) {
-			for (int x = 0; x < width; x += 2) {
-				double u = x / (double) width;
-				double wave = Math.sin(u * 6 + t * 0.5 + b[1] * 1.7) * 0.06 + Math.sin(u * 13 - t * 0.8 + b[1]) * 0.025;
-				int y = (int) (height * (0.28 + b[1] * 0.07 + wave) + py * 8);
-				int h = (int) (height * (0.16 + 0.06 * Math.sin(u * 9 + t + b[1])));
-				int alpha = (int) (60 + 50 * Math.sin(u * 17 + t * 1.3 + b[1] * 2));
-				g.fillGradient(x + (int) (px * 14), y, x + 2 + (int) (px * 14), y + h, Render.alpha(b[0], 0), Render.alpha(b[0], Math.max(0, alpha)));
-				g.fillGradient(x + (int) (px * 14), y + h, x + 2 + (int) (px * 14), y + h + h / 3, Render.alpha(b[0], Math.max(0, alpha)), Render.alpha(b[0], 0));
-			}
-		}
-		ridge(g, 0.8f, 0.07f, 3.3f, px * 20, 0xFF06111C);
-		int lake = (int) (height * 0.86f);
-		g.fill(0, lake, width, height, 0xFF0A1824);
-		for (int i = 0; i < 18; i++) {
-			int y = lake + 3 + i * (height - lake) / 18;
-			int len = (int) (width * (0.2 + 0.15 * Math.sin(t + i)));
-			int x = (int) (width / 2 - len / 2 + Math.sin(t * 0.7 + i * 2) * 30);
-			g.fill(x, y, x + len, y + 1, Render.alpha(0x3CFFB0, 25));
-		}
+		if (!painted(g, "aurora", ScenePainters::aurora, 0xFF02060F, 0xFF0B2032)) return;
+		layer(g, "aurora", "sky", 0.05f, 0);
+		drift(g, "aurora", "aurora", 0.15f, 0.003f, now);
+		drift(g, "aurora", "aurora", 0.15f, -0.002f, now + 90000); // a second sheet moving the other way makes the rays shimmer
+		// reflection in the ice: the curtains mirrored below the shoreline
+		int lakeTop = (int) (py * 9 * 0.6f - (H() - height) / 2 + H() * 0.7f);
+		g.enableScissor(0, lakeTop, width, height);
+		g.pose().pushMatrix();
+		g.pose().translate(0, lakeTop * 2);
+		g.pose().scale(1, -1);
+		drift(g, "aurora", "aurora", 0.15f, 0.003f, now);
+		g.pose().popMatrix();
+		g.disableScissor();
+		layer(g, "aurora", "far", 0.35f, 0);
+		layer(g, "aurora", "lake", 0.6f, 0);
+		layer(g, "aurora", "shore", 0.85f, 0);
 	}
 
 	/** Moonlit sea with a shimmering path of light. */
 	private void ocean(GuiGraphicsExtractor g, long now) {
-		int horizon = (int) (height * 0.62f);
-		gradient(g, 0xFF070B1E, 0xFF2B3566, 0, horizon);
-		gradient(g, 0xFF151C3A, 0xFF060914, horizon, height);
-		for (float[] s : stars) {
-			if (s[1] * height > horizon - 10) continue;
-			int a = (int) (110 + 110 * Math.sin(now / 800.0 + s[2]));
-			g.fill((int) (s[0] * width + px * 5), (int) (s[1] * height), (int) (s[0] * width + px * 5) + 1, (int) (s[1] * height) + 1, Render.alpha(0xFFFFFF, a));
+		if (!painted(g, "ocean", ScenePainters::ocean, 0xFF040818, 0xFF34477A)) return;
+		double t = (now - start) / 1000.0;
+		layer(g, "ocean", "sky", 0.1f, 0);
+		layer(g, "ocean", "island", 0.3f, 0);
+		float H = H(), sea = py * 9 * 0.3f - (H - height) / 2 + H * ScenePainters.SEA;
+		float cx = -M() + px * 40 * 0.1f + W() * ScenePainters.OMX;
+		for (int i = 0; i < 2; i++) { // two layers of glints sliding against each other
+			float jx = (float) Math.sin(t * (0.9 + i * 0.6) + i * 2) * width * 0.006f;
+			BgTextures.draw(g, "ocean", "glitter", cx - W() / 2 + jx, sea + (float) Math.sin(t * 1.3 + i) * 0.6f, W(), H / 3);
 		}
-		float mx = width * 0.5f + px * 12, my = height * 0.3f;
-		for (int k = 6; k >= 1; k--) disc(g, mx, my, height * 0.07f + k * 5, Render.alpha(0xCFE0FF, 9));
-		disc(g, mx, my, height * 0.07f, 0xFFEFF4FF);
-		double t = now / 1000.0;
-		for (int i = 0; i < 40; i++) {
-			int y = horizon + 2 + i * (height - horizon) / 40;
-			float depth = i / 40f;
-			int len = (int) ((10 + depth * 70) * (0.6 + 0.4 * Math.sin(t * 2 + i * 1.7)));
-			int x = (int) (mx + Math.sin(t * 1.3 + i) * (6 + depth * 20) - len / 2f);
-			g.fill(x, y, x + len, y + 1 + (int) (depth * 2), Render.alpha(0xEFF4FF, (int) (160 - depth * 90)));
-		}
+		layer(g, "ocean", "cliff", 0.9f, 0);
 	}
 
 	// ---------------------------------------------------------------- menu
