@@ -165,6 +165,23 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.waitTicks(i == 0 ? 40 : 8);
 				ctx.takeScreenshot("13_cape_" + idx);
 			}
+			// player aura styles, neon chams and weapon chams from the front
+			ctx.runOnClient(mc -> { mod("Capes").setEnabled(false); mod("Player Aura").setEnabled(true); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
+			String[] auras = {"Realism", "Lightning", "Flame", "Sakura"};
+			for (int i = 0; i < auras.length; i++) {
+				final int idx = i;
+				ctx.runOnClient(mc -> setMode("Player Aura", "Style", idx));
+				ctx.waitTicks(10);
+				ctx.takeScreenshot("14_aura_" + auras[i].toLowerCase());
+			}
+			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:diamond_sword");
+			ctx.runOnClient(mc -> { mod("Player Aura").setEnabled(false); mod("Neon Chams").setEnabled(true); mod("Weapon Chams").setEnabled(true); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("14_neon_chams");
+			ctx.runOnClient(mc -> { mod("Neon Chams").setEnabled(false); mc.options.setCameraType(CameraType.FIRST_PERSON); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("14_weapon_chams");
+			ctx.runOnClient(mc -> mod("Weapon Chams").setEnabled(false));
 			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Capes")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13_capes_menu");

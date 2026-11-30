@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 /** A cosmetic drawn on your player model (works in F5, mirrors and the Skins tab preview). */
 public abstract class Cosmetic extends Module {
-	public enum Part { HEAD, BODY }
+	public enum Part { HEAD, BODY, LIMBS }
 
 	public final Setting.Color color;
 	public final Setting.Num saturation = add(new Setting.Num("Saturation", 0.75, 0, 1, 0.05));
@@ -27,6 +27,9 @@ public abstract class Cosmetic extends Module {
 
 	/** Geometry in the part's local space (blocks, y points DOWN, -z is the face). */
 	public abstract void geometry(PoseStack.Pose pose, VertexConsumer buf, AvatarRenderState state);
+
+	/** For LIMBS cosmetics: geometry in each model part's space. part: 0 head, 1 body, 2 right arm, 3 left arm, 4 right leg, 5 left leg. */
+	public void limbGeometry(int part, PoseStack.Pose pose, VertexConsumer buf, AvatarRenderState state) {}
 
 	/** Color at a position along the shape (0..1), with effect + opacity applied. */
 	protected int col(float along, float alphaMul, float time) {

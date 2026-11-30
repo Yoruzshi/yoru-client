@@ -64,3 +64,5 @@ net.minecraft.client.Options
 net.minecraft.client.OptionInstance
 net.minecraft.client.CloudStatus
 net.minecraft.server.level.ParticleStatus
+net.minecraft.world.item.ItemStack
+net.minecraft.client.renderer.entity.ItemRenderer

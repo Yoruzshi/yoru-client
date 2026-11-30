@@ -24,6 +24,17 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		PlayerModel model = getParentModel();
 		for (Module m : ModuleManager.MODULES) {
 			if (!(m instanceof Cosmetic c) || !c.isEnabled()) continue;
+			if (c.part() == Cosmetic.Part.LIMBS) {
+				net.minecraft.client.model.geom.ModelPart[] parts = {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
+				for (int i = 0; i < parts.length; i++) {
+					final int idx = i;
+					ps.pushPose();
+					parts[i].translateAndRotate(ps);
+					nodes.submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> c.limbGeometry(idx, pose, buf, state));
+					ps.popPose();
+				}
+				continue;
+			}
 			ps.pushPose();
 			(c.part() == Cosmetic.Part.HEAD ? model.head : model.body).translateAndRotate(ps);
 			nodes.submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> c.geometry(pose, buf, state));
