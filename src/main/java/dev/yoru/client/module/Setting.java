@@ -40,7 +40,15 @@ public abstract class Setting {
 		public final String[] modes;
 		public final int def;
 		public int index;
+		/** How the menu shows it: a ‹ › pill (default), a row of segments, or a grid of preview tiles. */
+		public enum Look { PILL, SEGMENTS, TILES }
+		public Look look = Look.PILL;
+		/** Paints the preview of option i centred at (cx, cy) for the tile look. */
+		public interface Preview { void paint(net.minecraft.client.gui.GuiGraphicsExtractor g, int i, int cx, int cy, boolean selected); }
+		public Preview preview;
 		public Mode(String name, int def, String... modes) { super(name); this.modes = modes; this.def = def; this.index = def; }
+		public Mode segments() { look = Look.SEGMENTS; return this; }
+		public Mode tiles(Preview p) { look = Look.TILES; preview = p; return this; }
 		public String get() { return modes[index]; }
 		public boolean is(String m) { return get().equals(m); }
 		public void cycle(int dir) { index = Math.floorMod(index + dir, modes.length); }

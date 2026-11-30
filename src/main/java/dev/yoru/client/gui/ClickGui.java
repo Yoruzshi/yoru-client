@@ -481,8 +481,16 @@ public class ClickGui extends Screen {
 
 	private int settingsHeight(Module m) {
 		int n = 0;
-		for (Setting st : m.settings) if (!st.hidden) n++;
-		return 3 * 10 + 8 + n * 20 + 24;
+		for (Setting st : m.settings) if (!st.hidden) n += rowH(st);
+		return 3 * 10 + 8 + n + 24;
+	}
+
+	private static final int TILE = 30;
+
+	/** Height of one setting row; tile pickers need a grid below their name. */
+	private int rowH(Setting st) {
+		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + ((md.modes.length + 3) / 4) * (TILE + 14) + 4;
+		return 20;
 	}
 
 	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int x2, int y, int clipTop, int clipBottom) {
@@ -504,6 +512,32 @@ public class ClickGui extends Screen {
 				tr(g, format(n), x2, y + 4, SUB);
 				final int a = sx1, bb = sx2;
 				if (visible) areas.add(new Area(sx1 - 4, y, sx2 + 4, y + 16, (btn, xx, yy) -> { dragNum = n; dragX1 = a; dragX2 = bb; dragTo(xx); }));
+			} else if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) {
+				// grid of preview tiles, 4 per row, label under each
+				int cols = 4, gapX = 6, tw = Math.min(TILE + 22, (x2 - x1 - gapX * (cols - 1)) / cols);
+				for (int i = 0; i < md.modes.length; i++) {
+					int tx = x1 + (i % cols) * (tw + gapX), ty = y + 16 + (i / cols) * (TILE + 14);
+					boolean sel = md.index == i, hov = Render.hover(mx, my, tx, ty, tx + tw, ty + TILE);
+					Render.round(g, tx, ty, tx + tw, ty + TILE, 6, sel ? 0xFF2C2A36 : hov ? 0xFF25242C : 0xFF1F1E25);
+					Render.outline(g, tx, ty, tx + tw, ty + TILE, 6, sel ? accent(255) : LINE);
+					if (visible || (ty + TILE > clipTop && ty < clipBottom)) md.preview.paint(g, i, tx + tw / 2, ty + TILE / 2, sel);
+					String lbl = md.modes[i];
+					t(g, lbl, tx + (tw - w(lbl)) / 2, ty + TILE + 3, sel ? TEXT : SUB);
+					final int idx = i;
+					if (ty + TILE > clipTop && ty < clipBottom) areas.add(new Area(tx, ty, tx + tw, ty + TILE, (btn, xx, yy) -> md.index = idx));
+				}
+			} else if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.SEGMENTS) {
+				int segW = 0;
+				for (String o : md.modes) segW = Math.max(segW, w(o) + 12);
+				int sx = x2 - segW * md.modes.length;
+				Render.round(g, sx, y, x2, y + 15, 7, 0xFF26252D);
+				for (int i = 0; i < md.modes.length; i++) {
+					int a1 = sx + i * segW;
+					if (md.index == i) Render.round(g, a1 + 1, y + 1, a1 + segW - 1, y + 14, 6, accent(255));
+					t(g, md.modes[i], a1 + (segW - w(md.modes[i])) / 2, y + 4, md.index == i ? 0xFF15141A : SUB);
+					final int idx = i;
+					if (visible) areas.add(new Area(a1, y, a1 + segW, y + 15, (btn, xx, yy) -> md.index = idx));
+				}
 			} else if (st instanceof Setting.Mode md) {
 				int pw = Math.max(90, w(md.get()) + 40), px = x2 - pw;
 				Render.round(g, px, y, x2, y + 15, 7, 0xFF26252D);
@@ -534,7 +568,7 @@ public class ClickGui extends Screen {
 					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; }));
 				}
 			}
-			y += 20;
+			y += rowH(st);
 		}
 		y += 2;
 		String lbl = "↺ Default";

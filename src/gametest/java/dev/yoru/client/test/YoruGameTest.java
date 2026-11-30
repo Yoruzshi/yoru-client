@@ -74,6 +74,9 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Block Overlay")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("06_settings_page");
+			ctx.setScreen(() -> new ClickGui(Category.HUD, mod("Crosshair")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("06_crosshair_tiles");
 			ctx.setScreen(() -> new ClickGui(Category.COMBAT, null));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("07_combat");
