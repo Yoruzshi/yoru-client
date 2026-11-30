@@ -93,6 +93,9 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.CLIENT, mod("FPS Boost")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("06_fps_boost");
+			ctx.setScreen(() -> new ClickGui(Category.WORLD, mod("Cycle Trader")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("06_world_traders");
 			ctx.setScreen(() -> new ClickGui(Category.HUD, mod("Crosshair")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("06_crosshair_tiles");
