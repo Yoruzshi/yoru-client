@@ -36,7 +36,7 @@ public final class Lyrics {
 		if (t == null || t.title().isBlank()) return;
 		Thread th = new Thread(() -> {
 			List<Line> got = fetch(t);
-			if (k.equals(key)) lines = got;
+			if (k.equals(key) && !got.isEmpty()) lines = got;
 		}, "Yoru lyrics");
 		th.setDaemon(true);
 		th.start();

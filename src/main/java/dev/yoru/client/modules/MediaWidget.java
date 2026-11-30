@@ -27,7 +27,7 @@ public class MediaWidget extends HudModule {
 	private long flash; private int flashIdx = -1;
 
 	public MediaWidget() {
-		super("Media", "What's playing on Spotify (or any player on Windows): cover, progress, controls and synced lyrics with styles. Open chat to click the controls. No login needed.", false, 0.01, 0.3);
+		super("Media", "What's playing on Spotify (or any player on Windows): cover, progress, controls and synced lyrics with styles. Open chat to click the controls. No login needed.", false, 0.99, 0.14);
 		INSTANCE = this;
 	}
 
