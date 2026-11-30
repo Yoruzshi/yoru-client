@@ -524,7 +524,7 @@ public class ClickGui extends Screen {
 					String lbl = md.modes[i];
 					t(g, lbl, tx + (tw - w(lbl)) / 2, ty + TILE + 3, sel ? TEXT : SUB);
 					final int idx = i;
-					if (ty + TILE > clipTop && ty < clipBottom) areas.add(new Area(tx, ty, tx + tw, ty + TILE, (btn, xx, yy) -> md.index = idx));
+					if (ty + TILE > clipTop && ty < clipBottom) areas.add(new Area(tx, ty, tx + tw, ty + TILE, (btn, xx, yy) -> md.pick(idx)));
 				}
 			} else if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.SEGMENTS) {
 				int segW = 0;
@@ -536,7 +536,7 @@ public class ClickGui extends Screen {
 					if (md.index == i) Render.round(g, a1 + 1, y + 1, a1 + segW - 1, y + 14, 6, accent(255));
 					t(g, md.modes[i], a1 + (segW - w(md.modes[i])) / 2, y + 4, md.index == i ? 0xFF15141A : SUB);
 					final int idx = i;
-					if (visible) areas.add(new Area(a1, y, a1 + segW, y + 15, (btn, xx, yy) -> md.index = idx));
+					if (visible) areas.add(new Area(a1, y, a1 + segW, y + 15, (btn, xx, yy) -> md.pick(idx)));
 				}
 			} else if (st instanceof Setting.Mode md) {
 				int pw = Math.max(90, w(md.get()) + 40), px = x2 - pw;

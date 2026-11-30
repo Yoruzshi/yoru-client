@@ -1,34 +1,84 @@
-"""Builds Yoru-Client-<ver>.mrpack: Yoru jar in overrides + latest 26.3 Fabric builds of the listed Modrinth mods."""
+"""Builds Yoru-Client-<ver>.mrpack: Yoru jar in overrides + latest 26.3 Fabric builds of the listed Modrinth mods
+(with their required dependencies) + PvP resource packs.
+
+  python3 make_mrpack.py            -> writes the .mrpack (needs build/libs jar)
+  python3 make_mrpack.py --fetch D  -> downloads the same mods to D/mods and packs to D/resourcepacks (for CI tests)
+"""
 import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
 # Modrinth slugs. Missing ones are skipped (logged), so the pack still builds.
-MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "modmenu", "figura"]
+MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
+        "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
+        "awsome-music-overlay"]
+# Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
+PACKS = ["blades-of-majestica", "spunky-pvp-texture-pack", "short-pvp-swords", "fresh-weapons-and-tools",
+         "tools-and-utils", "low-on-fire", "low-shield-pack"]
 UA = {"User-Agent": "Yoruzshi/yoru-client (github actions)"}
+API = "https://api.modrinth.com/v2"
 
 def get(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         return r.read()
 
-files, missing = [], []
-for slug in MODS:
-    q = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": f'["{MC}"]'})
-    try:
-        versions = json.loads(get(f"https://api.modrinth.com/v2/project/{slug}/version?{q}"))
-    except Exception as e:
-        missing.append(f"{slug} ({e})"); continue
-    if not versions:
-        missing.append(f"{slug} (no {MC} build)"); continue
-    v = versions[0]
+def versions(project, loader=True, mc=True):
+    q = {}
+    if loader: q["loaders"] = '["fabric"]'
+    if mc: q["game_versions"] = f'["{MC}"]'
+    return json.loads(get(f"{API}/project/{urllib.parse.quote(project)}/version?{urllib.parse.urlencode(q)}"))
+
+def entry(v, folder):
     f = next((x for x in v["files"] if x.get("primary")), v["files"][0])
-    files.append({
-        "path": f"mods/{f['filename']}",
+    return {
+        "path": f"{folder}/{f['filename']}",
         "hashes": {"sha1": f["hashes"]["sha1"], "sha512": f["hashes"]["sha512"]},
         "env": {"client": "required", "server": "unsupported"},
         "downloads": [f["url"]],
         "fileSize": f["size"],
-    })
-    print(f"+ {slug} {v['version_number']}")
+    }
+
+files, missing, seen = [], [], set()
+queue = list(MODS)
+while queue:
+    slug = queue.pop(0)
+    try:
+        vs = versions(slug)
+    except Exception as e:
+        missing.append(f"{slug} ({e})"); continue
+    if not vs:
+        missing.append(f"{slug} (no {MC} build)"); continue
+    v = vs[0]
+    if v["project_id"] in seen: continue
+    seen.add(v["project_id"])
+    files.append(entry(v, "mods"))
+    print(f"+ mod {slug} {v['version_number']}")
+    for d in v.get("dependencies", []):
+        if d.get("dependency_type") == "required" and d.get("project_id") and d["project_id"] not in seen:
+            queue.append(d["project_id"])
+
+for slug in PACKS:
+    try:
+        vs = versions(slug, loader=False) or versions(slug, loader=False, mc=False)
+    except Exception as e:
+        missing.append(f"{slug} ({e})"); continue
+    if not vs:
+        missing.append(f"{slug} (no version)"); continue
+    files.append(entry(vs[0], "resourcepacks"))
+    print(f"+ pack {slug} {vs[0]['version_number']}")
+
+if missing:
+    print("missing:", ", ".join(missing))
+    with open("missing.txt", "w") as fh: fh.write("\n".join(missing))
+
+if len(sys.argv) > 2 and sys.argv[1] == "--fetch":
+    for f in files:
+        out = os.path.join(sys.argv[2], f["path"])
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        data = get(f["downloads"][0])
+        assert hashlib.sha1(data).hexdigest() == f["hashes"]["sha1"], f["path"]
+        with open(out, "wb") as fh: fh.write(data)
+        print("fetched", f["path"])
+    sys.exit(0)
 
 loader = os.environ.get("LOADER", "0.20.1")
 version = os.environ.get("VERSION", "dev")
@@ -43,6 +93,3 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("modrinth.index.json", json.dumps(index, indent=2))
     z.write(jar, f"overrides/mods/{os.path.basename(jar)}")
 print("built", out)
-if missing:
-    print("missing:", ", ".join(missing))
-    with open("missing.txt", "w") as fh: fh.write("\n".join(missing))

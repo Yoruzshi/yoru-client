@@ -31,3 +31,8 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// CI: -PpackMods=<dir> boots the game test with the same mods the .mrpack ships, so a bad combo fails the build
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	if (project.hasProperty('packMods')) jvmArgs "-Dfabric.addMods=${project.property('packMods')}"
+}

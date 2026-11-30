@@ -37,8 +37,9 @@ public abstract class Setting {
 	}
 
 	public static class Mode extends Setting {
-		public final String[] modes;
+		public String[] modes;
 		public final int def;
+		private String wanted; // saved choice not in the list yet (lists filled at runtime)
 		public int index;
 		/** How the menu shows it: a ‹ › pill (default), a row of segments, or a grid of preview tiles. */
 		public enum Look { PILL, SEGMENTS, TILES }
@@ -51,13 +52,21 @@ public abstract class Setting {
 		public Mode tiles(Preview p) { look = Look.TILES; preview = p; return this; }
 		public String get() { return modes[index]; }
 		public boolean is(String m) { return get().equals(m); }
-		public void cycle(int dir) { index = Math.floorMod(index + dir, modes.length); }
-		public JsonElement save() { return new JsonPrimitive(get()); }
+		public void cycle(int dir) { wanted = null; index = Math.floorMod(index + dir, modes.length); }
+		public JsonElement save() { return new JsonPrimitive(wanted != null ? wanted : get()); }
 		public void load(JsonElement e) {
 			String s = e.getAsString();
-			for (int i = 0; i < modes.length; i++) if (modes[i].equals(s)) index = i;
+			wanted = s;
+			for (int i = 0; i < modes.length; i++) if (modes[i].equals(s)) { index = i; wanted = null; }
 		}
-		public void reset() { index = def; }
+		/** Replaces the options (e.g. files found on disk), keeping the current or saved choice when it is still there. */
+		public void setModes(String... m) {
+			String cur = wanted != null ? wanted : get();
+			modes = m; index = 0; wanted = cur;
+			for (int i = 0; i < m.length; i++) if (m[i].equals(cur)) { index = i; wanted = null; }
+		}
+		public void pick(int i) { wanted = null; index = i; }
+		public void reset() { index = def; wanted = null; }
 	}
 
 	/** Color stored as hue (0-1) + "rainbow" flag; alpha handled by callers. */

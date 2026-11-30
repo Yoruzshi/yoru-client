@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 public class MediaWidget extends HudModule {
 	public static MediaWidget INSTANCE;
 	private final Setting.Bool controls = add(new Setting.Bool("Controls", true));
-	private final Setting.Mode lyrics = add(new Setting.Mode("Lyrics", 1, "Off", "Lines", "Karaoke").segments());
+	private final Setting.Mode lyrics = add(new Setting.Mode("Lyrics", 0, "Off", "Lines", "Karaoke").segments());
 	private final Setting.Mode lyricStyle = add(new Setting.Mode("Lyrics style", 0, "Classic", "Glow", "Bubble").segments());
 	private final Setting.Mode lyricPlace = add(new Setting.Mode("Lyrics place", 0, "Under widget", "Above hotbar"));
 	private static final int W = 200, CARD = 62;

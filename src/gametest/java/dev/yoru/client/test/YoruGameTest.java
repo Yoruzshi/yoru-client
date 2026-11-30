@@ -185,6 +185,48 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("14_weapon_chams");
 			ctx.runOnClient(mc -> mod("Weapon Chams").setEnabled(false));
+
+			// PvP Packs: sword from Blades of Majestica, pickaxe from another pack (CI copies the mrpack's packs in)
+			ctx.runOnClient(mc -> {
+				String src = System.getenv("YORU_PACKS");
+				if (src != null) try (var s = java.nio.file.Files.list(java.nio.file.Path.of(src))) {
+					java.nio.file.Files.createDirectories(dev.yoru.client.modules.PvpPacks.packsDir());
+					for (var f : s.toList()) java.nio.file.Files.copy(f, dev.yoru.client.modules.PvpPacks.packsDir().resolve(f.getFileName().toString()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				} catch (Exception e) { throw new RuntimeException(e); }
+				dev.yoru.client.modules.PvpPacks.INSTANCE.refresh();
+				pickMode("PvP Packs", "Sword", "Majestica");
+				pickMode("PvP Packs", "Pickaxe", "Fresh");
+			});
+			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
+			ctx.waitTicks(300); // builds the mix and reloads resources
+			ctx.takeScreenshot("15_pvp_sword");
+			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_pickaxe");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("15_pvp_pickaxe");
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("15_pvp_sword_3rd");
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("PvP Packs")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("15_pvp_packs_menu");
+			ctx.setScreen(() -> null);
+
+			// FOV Changer at 140
+			ctx.runOnClient(mc -> { mod("FOV Changer").setEnabled(true); mod("FOV Changer").settings.stream().filter(st -> st.name.equals("FOV"))
+					.forEach(st -> ((dev.yoru.client.module.Setting.Num) st).set(140)); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("16_fov_140");
+			ctx.runOnClient(mc -> mod("FOV Changer").setEnabled(false));
+
+			// Auto Elytra Swap: standing on the ground with an elytra on puts the chestplate back
+			sp.getServer().runCommand("/give @a minecraft:diamond_chestplate");
+			sp.getServer().runCommand("/item replace entity @a armor.chest with minecraft:elytra");
+			ctx.runOnClient(mc -> mod("Auto Elytra Swap").setEnabled(true));
+			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] chest after landing: {}", mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)));
+			ctx.runOnClient(mc -> mod("Auto Elytra Swap").setEnabled(false));
 			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Capes")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13_capes_menu");
@@ -195,6 +237,14 @@ public class YoruGameTest implements FabricClientGameTest {
 
 	private static void setMode(String module, String setting, int idx) {
 		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx);
+	}
+
+	private static void pickMode(String module, String setting, String part) {
+		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> {
+			var m = (dev.yoru.client.module.Setting.Mode) st;
+			for (int i = 0; i < m.modes.length; i++) if (m.modes[i].contains(part)) { m.pick(i); return; }
+			dev.yoru.client.YoruClient.LOG.warn("[test] no {} option containing {} in {}", setting, part, java.util.Arrays.toString(m.modes));
+		});
 	}
 
 	private static void setHue(String module, String setting, float hue) {

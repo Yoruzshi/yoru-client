@@ -72,3 +72,9 @@ net.minecraft.world.level.block.Block
 net.minecraft.world.item.enchantment.ItemEnchantments
 net.minecraft.world.item.trading.MerchantOffer
 net.minecraft.world.entity.npc.villager.Villager
+net.minecraft.server.packs.repository.PackRepository
+net.minecraft.server.packs.repository.Pack
+net.minecraft.server.packs.repository.PackCompatibility
+net.minecraft.client.renderer.Projection
+net.minecraft.WorldVersion
+net.minecraft.server.packs.metadata.pack.PackFormat

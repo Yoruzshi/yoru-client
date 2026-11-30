@@ -33,7 +33,10 @@ jobs:
         timeout-minutes: 20
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers >/dev/null
-          ./gradlew runClientGameTest --stacktrace
+          python3 .github/scripts/make_mrpack.py --fetch /tmp/pack
+          rm -f /tmp/pack/mods/fabric-api-*.jar  # the dev run already has Fabric API
+          ls /tmp/pack/mods /tmp/pack/resourcepacks
+          YORU_PACKS=/tmp/pack/resourcepacks ./gradlew runClientGameTest -PpackMods=/tmp/pack/mods --stacktrace
       - name: upload screenshots and logs
         if: always()
         uses: actions/upload-artifact@v5
