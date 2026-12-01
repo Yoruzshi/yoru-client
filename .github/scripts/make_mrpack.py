@@ -10,10 +10,10 @@ MC = "26.3"
 # Modrinth slugs. Missing ones are skipped (logged), so the pack still builds.
 MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
-        "awsome-music-overlay"]
+        "awsome-music-overlay", "bactromod"]
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
 PACKS = ["blades-of-majestica", "spunky-pvp-texture-pack", "short-pvp-swords", "fresh-weapons-and-tools",
-         "tools-and-utils", "low-on-fire", "low-shield-pack"]
+         "tools-and-utils", "low-on-fire", "low-shield-pack", "clean-deepslate"]
 UA = {"User-Agent": "Yoruzshi/yoru-client (github actions)"}
 API = "https://api.modrinth.com/v2"
 

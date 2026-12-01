@@ -6,33 +6,26 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.arguments.StringArgumentType;
-
 import dev.yoru.client.YoruClient;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import dev.yoru.client.module.Setting;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
-
-/** Your friends' names are highlighted in the tab list. Add them with /friend add &lt;name&gt;. */
+/** Your friends' names are highlighted in the tab list. Pick "Add / remove" to toggle whoever is online right now. */
 public class Friends extends Module {
 	public static Friends INSTANCE;
 	private static final Path FILE = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("yoru/friends.txt");
 	private static final Set<String> NAMES = new LinkedHashSet<>();
+	private final Setting.Mode pick = add(new Setting.Mode("Add / remove", 0, "(nobody online)"));
+	private String[] plainNames = {"(nobody online)"};
+	private String lastPlain = "(nobody online)";
 
 	public Friends() {
-		super("Friends", "Highlights your friends' names in the tab list. Manage the list with /friend add|remove|list.", Category.HUD, true);
+		super("Friends", "Highlights your friends' names in the tab list. Pick a name below to add or remove them.", Category.HUD, true);
 		INSTANCE = this;
 		load();
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("friend")
-				.then(literal("add").then(argument("name", StringArgumentType.word()).executes(Friends::add)))
-				.then(literal("remove").then(argument("name", StringArgumentType.word()).executes(Friends::remove)))
-				.then(literal("list").executes(Friends::list))));
 	}
 
 	public static boolean is(String name) { return NAMES.contains(name.toLowerCase(java.util.Locale.ROOT)); }
@@ -45,28 +38,28 @@ public class Friends extends Module {
 		return Component.literal("♥ ").withStyle(s -> s.withColor(0xFF4FE38C)).append(name.copy().withStyle(s -> s.withColor(0xFF4FE38C)));
 	}
 
-	private static int add(CommandContext<?> ctx) {
-		String n = StringArgumentType.getString(ctx, "name");
-		NAMES.add(n.toLowerCase(java.util.Locale.ROOT));
-		save();
-		say("§d[Yoru] §f" + n + " added to friends");
-		return 1;
-	}
+	@Override
+	public void onTick() {
+		// which plain name was selected before this tick's rebuild, so a real click can be told apart from the star just changing
+		String selectedBefore = pick.index < plainNames.length ? plainNames[pick.index] : lastPlain;
 
-	private static int remove(CommandContext<?> ctx) {
-		String n = StringArgumentType.getString(ctx, "name");
-		NAMES.remove(n.toLowerCase(java.util.Locale.ROOT));
-		save();
-		say("§d[Yoru] §f" + n + " removed from friends");
-		return 1;
-	}
+		var conn = mc.getConnection();
+		java.util.List<String> plain = new java.util.ArrayList<>();
+		java.util.List<String> labels = new java.util.ArrayList<>();
+		if (conn != null) for (PlayerInfo i : conn.getOnlinePlayers()) {
+			String n = i.getProfile().getName();
+			plain.add(n); labels.add(is(n) ? "★ " + n : n);
+		}
+		if (plain.isEmpty()) { plain.add("(nobody online)"); labels.add("(nobody online)"); }
+		plainNames = plain.toArray(String[]::new);
+		pick.setModes(labels.toArray(String[]::new));
 
-	private static int list(CommandContext<?> ctx) {
-		say(NAMES.isEmpty() ? "§d[Yoru] §fNo friends added yet" : "§d[Yoru] §fFriends: " + String.join(", ", NAMES));
-		return 1;
+		if (!selectedBefore.equals(lastPlain) && !selectedBefore.startsWith("(")) {
+			if (is(selectedBefore)) NAMES.remove(selectedBefore.toLowerCase(java.util.Locale.ROOT)); else NAMES.add(selectedBefore.toLowerCase(java.util.Locale.ROOT));
+			save();
+		}
+		lastPlain = selectedBefore;
 	}
-
-	private static void say(String s) { var p = net.minecraft.client.Minecraft.getInstance().player; if (p != null) p.sendSystemMessage(Component.literal(s)); }
 
 	private static void load() {
 		try { if (Files.exists(FILE)) NAMES.addAll(Files.readAllLines(FILE)); } catch (Exception e) { YoruClient.LOG.warn("Could not read friends list", e); }
