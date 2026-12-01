@@ -34,7 +34,7 @@ public class Friends extends Module {
 
 	/** Tints a friend's name; otherwise returns it unchanged. */
 	public Component color(PlayerInfo info, Component name) {
-		if (!isEnabled() || !is(info.getProfile().getName())) return name;
+		if (!isEnabled() || !is(info.getProfile().name())) return name;
 		return Component.literal("♥ ").withStyle(s -> s.withColor(0xFF4FE38C)).append(name.copy().withStyle(s -> s.withColor(0xFF4FE38C)));
 	}
 
@@ -47,7 +47,7 @@ public class Friends extends Module {
 		java.util.List<String> plain = new java.util.ArrayList<>();
 		java.util.List<String> labels = new java.util.ArrayList<>();
 		if (conn != null) for (PlayerInfo i : conn.getOnlinePlayers()) {
-			String n = i.getProfile().getName();
+			String n = i.getProfile().name();
 			plain.add(n); labels.add(is(n) ? "★ " + n : n);
 		}
 		if (plain.isEmpty()) { plain.add("(nobody online)"); labels.add("(nobody online)"); }

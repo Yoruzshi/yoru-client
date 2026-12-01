@@ -27,7 +27,7 @@ public class NickHider extends Module {
 	}
 
 	public Component apply(PlayerInfo info, Component name) {
-		if (!isEnabled() || mc.player == null || info.getProfile().getId().equals(mc.player.getUUID())) return name;
-		return fake(info.getProfile().getId());
+		if (!isEnabled() || mc.player == null || info.getProfile().id().equals(mc.player.getUUID())) return name;
+		return fake(info.getProfile().id());
 	}
 }

@@ -96,3 +96,4 @@ net.minecraft.world.entity.projectile.arrow.AbstractArrow
 net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl
 net.minecraft.world.level.Level
 net.minecraft.world.level.ClipContext
+com.mojang.authlib.GameProfile
