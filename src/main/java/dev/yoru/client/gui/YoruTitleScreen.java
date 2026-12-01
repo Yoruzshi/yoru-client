@@ -264,7 +264,7 @@ public class YoruTitleScreen extends Screen {
 
 	/** A bundled piece of art, cropped (not squished) to fill the screen. */
 	private void photo(GuiGraphicsExtractor g, int idx) {
-		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "gui/bg/" + PHOTO_RES[idx]);
+		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png");
 		int iw = PHOTO_SIZE[idx][0], ih = PHOTO_SIZE[idx][1];
 		float screenAspect = width / (float) height, imgAspect = iw / (float) ih;
 		int u, v, uw, vh;
@@ -418,7 +418,7 @@ public class YoruTitleScreen extends Screen {
 
 	/** Cropped thumbnail of a bundled photo background, for the picker row. */
 	private void thumbPhoto(GuiGraphicsExtractor g, int idx, int x, int y) {
-		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "gui/bg/" + PHOTO_RES[idx]);
+		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png");
 		int iw = PHOTO_SIZE[idx][0], ih = PHOTO_SIZE[idx][1];
 		float thumbAspect = THUMB_W / (float) THUMB_H, imgAspect = iw / (float) ih;
 		int u, v, uw, vh;
