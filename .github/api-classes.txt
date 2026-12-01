@@ -78,3 +78,11 @@ net.minecraft.server.packs.repository.PackCompatibility
 net.minecraft.client.renderer.Projection
 net.minecraft.WorldVersion
 net.minecraft.server.packs.metadata.pack.PackFormat
+net.minecraft.client.gui.components.PlayerTabOverlay
+net.minecraft.client.multiplayer.PlayerInfo
+net.minecraft.client.renderer.ItemInHandRenderer
+net.minecraft.client.renderer.entity.LivingEntityRenderer
+net.minecraft.client.gui.Gui
+net.minecraft.client.multiplayer.ClientPacketListener
+net.minecraft.network.chat.PlayerChatMessage
+net.minecraft.world.scores.PlayerTeam
