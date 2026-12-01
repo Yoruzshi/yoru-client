@@ -86,3 +86,7 @@ net.minecraft.client.gui.Gui
 net.minecraft.client.multiplayer.ClientPacketListener
 net.minecraft.network.chat.PlayerChatMessage
 net.minecraft.world.scores.PlayerTeam
+net.minecraft.client.gui.Hud
+net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer
+net.minecraft.client.renderer.entity.layers.ItemInHandLayer
+net.minecraft.client.renderer.entity.EntityRenderer
