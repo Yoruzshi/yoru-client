@@ -233,6 +233,27 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("17_pvp_blocks_bauloo_menu");
 			ctx.setScreen(() -> null);
+
+			// Tab list: bigger, a friend highlighted, nick hider on
+			ctx.runOnClient(mc -> {
+				mod("Tab List").settings.stream().filter(st -> st.name.equals("Size")).forEach(st -> ((dev.yoru.client.module.Setting.Num) st).set(130));
+				mod("Nick Hider").setEnabled(true);
+			});
+			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> dev.yoru.client.modules.Friends.addDirect(mc.player.getGameProfile().getName()));
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> mc.gui.hud.getTabList().setVisible(true));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("18_tablist_friends_nickhider");
+			ctx.runOnClient(mc -> mc.gui.hud.getTabList().setVisible(false));
+			ctx.runOnClient(mc -> { mod("Tab List").resetSettings(); mod("Nick Hider").setEnabled(false); });
+
+			// Knives: sword shrinks in hand
+			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
+			ctx.runOnClient(mc -> mod("Knives").setEnabled(true));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("19_knives");
+			ctx.runOnClient(mc -> mod("Knives").setEnabled(false));
 			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Capes")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13_capes_menu");
