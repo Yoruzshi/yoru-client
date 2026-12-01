@@ -17,6 +17,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// Bauloo Styles: bundled in the mrpack (vendor/mods), only needed here to compile against its PvP Blocks screen
+	compileOnly files('vendor/mods/bauloo-styles-1.6.3-mc26.3.jar')
 }
 
 processResources {

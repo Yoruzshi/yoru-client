@@ -92,4 +92,8 @@ out = f"Yoru-Client-{version}.mrpack"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("modrinth.index.json", json.dumps(index, indent=2))
     z.write(jar, f"overrides/mods/{os.path.basename(jar)}")
+    # vendor mods: not on Modrinth, so they ship as overrides instead of index entries
+    for v in glob.glob("vendor/mods/*.jar"):
+        z.write(v, f"overrides/mods/{os.path.basename(v)}")
+        print(f"+ vendor mod {os.path.basename(v)}")
 print("built", out)
