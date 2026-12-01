@@ -13,6 +13,7 @@ import dev.yoru.client.modules.MainMenu;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.util.Render;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -30,7 +31,10 @@ import net.minecraft.resources.Identifier;
 public class YoruTitleScreen extends Screen {
 	public static final Style TITLE_STYLE = style("title"), UI = style("ui"), BOLD = style("ui_bold");
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
-	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist"};
+	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist",
+			"Photo 1", "Photo 2", "Photo 3", "Photo 4", "Photo 5"};
+	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4", "photo5"};
+	private static final int[][] PHOTO_SIZE = {{657, 1280}, {720, 1280}, {640, 1136}, {735, 385}, {721, 1280}};
 	private static final int BW = 190, BH = 22;
 
 	/** The intro plays once per game launch. */
@@ -79,7 +83,9 @@ public class YoruTitleScreen extends Screen {
 			case 2 -> aurora(g, now);
 			case 3 -> ocean(g, now);
 			case 4 -> mist(g, now);
-			default -> night(g, now);
+			default -> {
+				if (bg() >= 5) photo(g, bg() - 5); else night(g, now);
+			}
 		}
 		// shade behind the menu so the text reads on bright scenes too
 		int shade = bg() == 4 ? 200 : 60, sw = (int) (width * (bg() == 4 ? 0.6f : 0.5f));
@@ -256,6 +262,17 @@ public class YoruTitleScreen extends Screen {
 		layer(g, "ocean", "cliff", 0.9f, 0);
 	}
 
+	/** A bundled piece of art, cropped (not squished) to fill the screen. */
+	private void photo(GuiGraphicsExtractor g, int idx) {
+		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "gui/bg/" + PHOTO_RES[idx]);
+		int iw = PHOTO_SIZE[idx][0], ih = PHOTO_SIZE[idx][1];
+		float screenAspect = width / (float) height, imgAspect = iw / (float) ih;
+		int u, v, uw, vh;
+		if (imgAspect > screenAspect) { vh = ih; uw = (int) (ih * screenAspect); u = (iw - uw) / 2; v = 0; }
+		else { uw = iw; vh = (int) (iw / screenAspect); u = 0; v = (ih - vh) / 2; }
+		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, u, v, width, height, uw, vh, iw, ih);
+	}
+
 	// ---------------------------------------------------------------- menu
 	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Quit Game"};
 	private static final Style BIG = style("ui_big");
@@ -399,6 +416,17 @@ public class YoruTitleScreen extends Screen {
 
 	private static final int THUMB_W = 50, THUMB_H = 28;
 
+	/** Cropped thumbnail of a bundled photo background, for the picker row. */
+	private void thumbPhoto(GuiGraphicsExtractor g, int idx, int x, int y) {
+		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "gui/bg/" + PHOTO_RES[idx]);
+		int iw = PHOTO_SIZE[idx][0], ih = PHOTO_SIZE[idx][1];
+		float thumbAspect = THUMB_W / (float) THUMB_H, imgAspect = iw / (float) ih;
+		int u, v, uw, vh;
+		if (imgAspect > thumbAspect) { vh = ih; uw = (int) (ih * thumbAspect); u = (iw - uw) / 2; v = 0; }
+		else { uw = iw; vh = (int) (iw / thumbAspect); u = 0; v = (ih - vh) / 2; }
+		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, THUMB_W, THUMB_H, uw, vh, iw, ih);
+	}
+
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
 		int y = pby - THUMB_H - 22;
 		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}};
@@ -406,7 +434,8 @@ public class YoruTitleScreen extends Screen {
 			int x = 8 + i * (THUMB_W + 6);
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
 			Render.round(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, Render.alpha(0x0E0C14, 200));
-			for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
+			if (i >= 5) thumbPhoto(g, i - 5, x, y);
+			else for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
 			if (i == 1) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.6f, 7, 0xFFFFE3C8);
 			if (i == 3) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.35f, 4, 0xFFEFF4FF);
 			Render.outline(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, sel ? Theme.INSTANCE.accent(255, 0) : hov ? 0x80FFFFFF : 0x30FFFFFF);
