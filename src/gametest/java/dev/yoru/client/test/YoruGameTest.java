@@ -28,8 +28,8 @@ public class YoruGameTest implements FabricClientGameTest {
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("00_loading_fade");
 		ctx.runOnClient(mc -> YoruTitleScreen.skipIntro());
-		String[] bgs = {"night", "sakura", "aurora", "ocean", "mist"};
-		for (int i : new int[] {2, 3, 0, 1, 4}) {
+		String[] bgs = {"night", "sakura", "aurora", "ocean", "mist", "photo1", "photo2", "photo3", "photo4", "photo5"};
+		for (int i : new int[] {2, 3, 0, 1, 4, 5, 6, 7, 8, 9}) {
 			ctx.runOnClient(mc -> dev.yoru.client.modules.MainMenu.INSTANCE.background.index = i);
 			ctx.waitTicks(100); // painted scenes need a moment on first show
 			ctx.takeScreenshot("01_title_" + bgs[i]);
@@ -254,6 +254,14 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("19_knives");
 			ctx.runOnClient(mc -> mod("Knives").setEnabled(false));
+
+			// Trajectories: trail behind a flying arrow + exact landing spot marker
+			ctx.runOnClient(mc -> mod("Trajectories").setEnabled(true));
+			sp.getServer().runCommand("/summon minecraft:arrow 0.5 -58 0.5 {Motion:[0.6,0.2,0.0]}");
+			ctx.waitTicks(15);
+			ctx.takeScreenshot("20_trajectories");
+			ctx.runOnClient(mc -> mod("Trajectories").setEnabled(false));
+
 			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Capes")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13_capes_menu");
