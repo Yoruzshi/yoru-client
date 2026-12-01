@@ -90,3 +90,9 @@ net.minecraft.client.gui.Hud
 net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer
 net.minecraft.client.renderer.entity.layers.ItemInHandLayer
 net.minecraft.client.renderer.entity.EntityRenderer
+net.minecraft.world.entity.Entity
+net.minecraft.world.entity.projectile.Projectile
+net.minecraft.world.entity.projectile.arrow.AbstractArrow
+net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl
+net.minecraft.world.level.Level
+net.minecraft.world.level.ClipContext
