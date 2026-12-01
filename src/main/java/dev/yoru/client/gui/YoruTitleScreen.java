@@ -32,9 +32,10 @@ public class YoruTitleScreen extends Screen {
 	public static final Style TITLE_STYLE = style("title"), UI = style("ui"), BOLD = style("ui_bold");
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
 	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist",
-			"Photo 1", "Photo 2", "Photo 3", "Photo 4", "Photo 5"};
-	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4", "photo5"};
-	private static final int[][] PHOTO_SIZE = {{657, 1280}, {720, 1280}, {640, 1136}, {735, 385}, {721, 1280}};
+			"Photo 1", "Photo 2", "Photo 3", "Photo 4", "Video 1"};
+	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4"};
+	private static final int[][] PHOTO_SIZE = {{1434, 736}, {1136, 640}, {1307, 736}, {1308, 736}};
+	private static final int VIDEO_W = 736, VIDEO_H = 414, VIDEO_FRAMES = 96, VIDEO_FPS = 12;
 	private static final int BW = 190, BH = 22;
 
 	/** The intro plays once per game launch. */
@@ -84,7 +85,9 @@ public class YoruTitleScreen extends Screen {
 			case 3 -> ocean(g, now);
 			case 4 -> mist(g, now);
 			default -> {
-				if (bg() >= 5) photo(g, bg() - 5); else night(g, now);
+				if (bg() == 9) video(g, now);
+				else if (bg() >= 5) photo(g, bg() - 5);
+				else night(g, now);
 			}
 		}
 		// shade behind the menu so the text reads on bright scenes too
@@ -264,13 +267,24 @@ public class YoruTitleScreen extends Screen {
 
 	/** A bundled piece of art, cropped (not squished) to fill the screen. */
 	private void photo(GuiGraphicsExtractor g, int idx) {
-		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png");
-		int iw = PHOTO_SIZE[idx][0], ih = PHOTO_SIZE[idx][1];
-		float screenAspect = width / (float) height, imgAspect = iw / (float) ih;
+		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png"),
+				PHOTO_SIZE[idx][0], PHOTO_SIZE[idx][1], 0, 0, width, height);
+	}
+
+	/** A looping bundled video clip, cropped (not squished) to fill the screen. Frames were pre-extracted (same quality as the source, just thinned to 12fps to keep the pack small). */
+	private void video(GuiGraphicsExtractor g, long now) {
+		int frame = 1 + (int) ((now - start) / 1000f * VIDEO_FPS) % VIDEO_FRAMES;
+		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/video1/f" + String.format("%03d", frame) + ".png");
+		cover(g, id, VIDEO_W, VIDEO_H, 0, 0, width, height);
+	}
+
+	/** Draws a texture region cropped (never squished) to exactly fill (x, y, w, h). */
+	private void cover(GuiGraphicsExtractor g, Identifier id, int iw, int ih, int x, int y, int w, int h) {
+		float boxAspect = w / (float) h, imgAspect = iw / (float) ih;
 		int u, v, uw, vh;
-		if (imgAspect > screenAspect) { vh = ih; uw = (int) (ih * screenAspect); u = (iw - uw) / 2; v = 0; }
-		else { uw = iw; vh = (int) (iw / screenAspect); u = 0; v = (ih - vh) / 2; }
-		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, u, v, width, height, uw, vh, iw, ih);
+		if (imgAspect > boxAspect) { vh = ih; uw = (int) (ih * boxAspect); u = (iw - uw) / 2; v = 0; }
+		else { uw = iw; vh = (int) (iw / boxAspect); u = 0; v = (ih - vh) / 2; }
+		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, uw, vh, iw, ih);
 	}
 
 	// ---------------------------------------------------------------- menu
@@ -418,13 +432,13 @@ public class YoruTitleScreen extends Screen {
 
 	/** Cropped thumbnail of a bundled photo background, for the picker row. */
 	private void thumbPhoto(GuiGraphicsExtractor g, int idx, int x, int y) {
-		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png");
-		int iw = PHOTO_SIZE[idx][0], ih = PHOTO_SIZE[idx][1];
-		float thumbAspect = THUMB_W / (float) THUMB_H, imgAspect = iw / (float) ih;
-		int u, v, uw, vh;
-		if (imgAspect > thumbAspect) { vh = ih; uw = (int) (ih * thumbAspect); u = (iw - uw) / 2; v = 0; }
-		else { uw = iw; vh = (int) (iw / thumbAspect); u = 0; v = (ih - vh) / 2; }
-		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, THUMB_W, THUMB_H, uw, vh, iw, ih);
+		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png"),
+				PHOTO_SIZE[idx][0], PHOTO_SIZE[idx][1], x, y, THUMB_W, THUMB_H);
+	}
+
+	/** Thumbnail for the video background: first frame, cropped the same way. */
+	private void thumbVideo(GuiGraphicsExtractor g, int x, int y) {
+		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/video1/f001.png"), VIDEO_W, VIDEO_H, x, y, THUMB_W, THUMB_H);
 	}
 
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
@@ -434,7 +448,8 @@ public class YoruTitleScreen extends Screen {
 			int x = 8 + i * (THUMB_W + 6);
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
 			Render.round(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, Render.alpha(0x0E0C14, 200));
-			if (i >= 5) thumbPhoto(g, i - 5, x, y);
+			if (i == 9) thumbVideo(g, x, y);
+			else if (i >= 5) thumbPhoto(g, i - 5, x, y);
 			else for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
 			if (i == 1) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.6f, 7, 0xFFFFE3C8);
 			if (i == 3) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.35f, 4, 0xFFEFF4FF);
