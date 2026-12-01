@@ -240,7 +240,7 @@ public class YoruGameTest implements FabricClientGameTest {
 				mod("Nick Hider").setEnabled(true);
 			});
 			ctx.waitTicks(20);
-			ctx.runOnClient(mc -> dev.yoru.client.modules.Friends.addDirect(mc.player.getGameProfile().getName()));
+			ctx.runOnClient(mc -> dev.yoru.client.modules.Friends.addDirect(mc.player.getGameProfile().name()));
 			ctx.waitTicks(5);
 			ctx.runOnClient(mc -> mc.gui.hud.getTabList().setVisible(true));
 			ctx.waitTicks(10);
