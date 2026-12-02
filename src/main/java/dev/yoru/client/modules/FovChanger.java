@@ -16,6 +16,9 @@ public class FovChanger extends Module {
 		INSTANCE = this;
 	}
 
+	/** The FOV this module wants applied, for Zoom to build on top of. */
+	public float target() { return fov.f(); }
+
 	private int savedFov = 70;
 	private double savedScale = 1;
 	@Override public void onEnable() { savedFov = mc.options.fov().get(); savedScale = mc.options.fovEffectScale().get(); }

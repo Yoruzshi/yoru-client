@@ -1,11 +1,12 @@
 package dev.yoru.client.modules;
 
 import dev.yoru.client.YoruClient;
+import dev.yoru.client.mixin.OptionInstanceAccessor;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
 
-/** Hold the zoom key (C by default) to zoom. FOV is eased every frame through CameraMixin. */
+/** Hold the zoom key (C by default) to zoom. Writes mc.options.fov() directly every tick: Camera.calculateFov reads that option, not Camera.getFov(). */
 public class Zoom extends Module {
 	public static Zoom INSTANCE;
 	private final Setting.Num factor = add(new Setting.Num("Zoom", 4, 1.5, 10, 0.5));
@@ -13,6 +14,7 @@ public class Zoom extends Module {
 	private final Setting.Bool scroll = add(new Setting.Bool("Scroll to zoom", true));
 	private final Setting.Bool smooth = add(new Setting.Bool("Smooth camera", false));
 	private double zoom = 1, extra = 1;
+	private int savedBase = 70;
 	private long last = System.nanoTime();
 	private boolean wasDown, savedSmooth;
 
@@ -23,8 +25,8 @@ public class Zoom extends Module {
 
 	public boolean zooming() { return isEnabled() && YoruClient.zoomKey.isDown() && mc.gui.screen() == null; }
 
-	/** Called from Camera.getFov every frame. */
-	public float apply(float fov) {
+	@Override
+	public void onTick() {
 		long now = System.nanoTime();
 		double dt = Math.min(0.1, (now - last) / 1e9);
 		last = now;
@@ -36,7 +38,10 @@ public class Zoom extends Module {
 		}
 		double target = down ? factor.value * extra : 1;
 		zoom += (target - zoom) * (1 - Math.exp(-speed.value * dt));
-		return (float) (fov / zoom);
+		// only refetch the "true" base while settled at zoom 1, so an active zoom never compounds on its own last write
+		if (Math.abs(zoom - 1) < 0.01)
+			savedBase = FovChanger.INSTANCE != null && FovChanger.INSTANCE.isEnabled() ? (int) FovChanger.INSTANCE.target() : mc.options.fov().get();
+		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue((int) Math.round(savedBase / zoom));
 	}
 
 	/** Returns true when the scroll was used for zoom. */
@@ -47,5 +52,9 @@ public class Zoom extends Module {
 	}
 
 	@Override
-	public void onDisable() { if (wasDown) { mc.options.smoothCamera = savedSmooth; wasDown = false; } }
+	public void onDisable() {
+		if (wasDown) { mc.options.smoothCamera = savedSmooth; wasDown = false; }
+		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue(savedBase);
+		zoom = 1;
+	}
 }
