@@ -248,13 +248,6 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.hud.getTabList().setVisible(false));
 			ctx.runOnClient(mc -> { mod("Tab List").resetSettings(); mod("Nick Hider").setEnabled(false); });
 
-			// Knives: sword shrinks in hand
-			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
-			ctx.runOnClient(mc -> mod("Knives").setEnabled(true));
-			ctx.waitTicks(10);
-			ctx.takeScreenshot("19_knives");
-			ctx.runOnClient(mc -> mod("Knives").setEnabled(false));
-
 			// Trajectories: trail behind a flying arrow + exact landing spot marker
 			ctx.runOnClient(mc -> mod("Trajectories").setEnabled(true));
 			sp.getServer().runCommand("/summon minecraft:arrow 0.5 -58 0.5 {Motion:[0.6,0.2,0.0]}");

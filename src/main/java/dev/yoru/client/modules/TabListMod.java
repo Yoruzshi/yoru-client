@@ -26,6 +26,7 @@ public class TabListMod extends Module {
 	@Override
 	public void onTick() {
 		if (!showSong.value || !MediaBridge.SUPPORTED) return;
+		MediaBridge.start();
 		MediaBridge.Track t = MediaBridge.track;
 		mc.gui.hud.getTabList().setFooter(t != null && t.title() != null && !t.title().isBlank()
 				? Component.literal("♪ " + t.title() + (t.artist() != null && !t.artist().isBlank() ? " - " + t.artist() : ""))
