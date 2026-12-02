@@ -21,9 +21,10 @@ public class InfoBar extends HudModule {
 	@Override
 	public void draw(GuiGraphicsExtractor g, boolean editor) {
 		StringBuilder sb = new StringBuilder();
-		if (nick.value) sep(sb).append(mc.getUser().getName());
+		boolean leak = AntiLeak.INSTANCE != null && AntiLeak.INSTANCE.isEnabled();
+		if (nick.value) sep(sb).append(leak ? "You" : mc.getUser().getName());
 		if (fps.value) sep(sb).append(mc.getFps()).append(" FPS");
-		if (server.value) sep(sb).append(mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "Singleplayer");
+		if (server.value) sep(sb).append(leak ? "•••" : mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "Singleplayer");
 		if (clock.value) sep(sb).append(LocalTime.now().format(CLOCK));
 		String s = sb.length() == 0 ? "Yoru" : sb.toString();
 		w = Hud.width(s) + 16;

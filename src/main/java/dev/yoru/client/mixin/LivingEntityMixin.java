@@ -16,6 +16,7 @@ public class LivingEntityMixin {
 	@Inject(method = "handleEntityEvent", at = @At("HEAD"))
 	private void yoru$totem(byte id, CallbackInfo ci) {
 		if (id == 35 && TotemCounter.INSTANCE != null) TotemCounter.INSTANCE.onPop((LivingEntity) (Object) this);
+		if (id == 2 && dev.yoru.client.modules.HitCounter.INSTANCE != null) dev.yoru.client.modules.HitCounter.INSTANCE.onHurt((LivingEntity) (Object) this);
 	}
 
 	@Inject(method = "getModifiedSwingDuration", at = @At("RETURN"), cancellable = true)

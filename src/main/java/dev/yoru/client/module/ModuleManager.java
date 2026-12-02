@@ -12,7 +12,8 @@ public final class ModuleManager {
 			new Fireflies(),
 			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new WeaponChams(), new CatEars(),
 			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(), new MediaWidget(), new InventoryHud(), new TabListMod(), new Friends(), new NickHider(),
-			new KillAura(), new Highlight(), new TotemCounter(), new BaseFinder(), new Knives(), new Trajectories()
+			new AntiLeak(), new TntCounter(),
+			new KillAura(), new Highlight(), new TotemCounter(), new BaseFinder(), new Knives(), new Trajectories(), new HitCounter()
 	);
 
 	private ModuleManager() {}

@@ -13,7 +13,8 @@ public class Coords extends HudModule {
 	@Override
 	public void draw(GuiGraphicsExtractor g, boolean editor) {
 		String s = "x 0  y 64  z 0";
-		if (mc.player != null) {
+		if (AntiLeak.INSTANCE != null && AntiLeak.INSTANCE.isEnabled()) s = "x •••  y •••  z •••";
+		else if (mc.player != null) {
 			s = "x " + mc.player.getBlockX() + "  y " + mc.player.getBlockY() + "  z " + mc.player.getBlockZ();
 			if (direction.value) s += "  " + mc.player.getDirection().getName().toUpperCase().charAt(0);
 		}

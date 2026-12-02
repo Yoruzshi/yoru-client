@@ -10,7 +10,7 @@ public class Theme extends Module {
 	public static Theme INSTANCE;
 
 	public final Setting.Color accent = add(new Setting.Color("Accent", 0.67f, false));
-	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent"));
+	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel"));
 	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
 
 	public Theme() {
@@ -24,7 +24,8 @@ public class Theme extends Module {
 	/** Accent color, animated when style is Gradient/RGB. offset shifts the animation per element. */
 	public int accent(int a, float offset) {
 		if (style.is("RGB")) return Render.alpha(java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 4000L) / 4000f + offset, 0.7f, 1f), a);
-		int base = accent.rainbow ? accent.rgb(a, offset) : Render.alpha(java.awt.Color.HSBtoRGB(accent.hue, 0.5f, 0.97f), a); // soft lavender-style accent
+		float sat = style.is("Neon") ? 1f : style.is("Pastel") ? 0.22f : 0.5f;
+		int base = accent.rainbow ? accent.rgb(a, offset) : Render.alpha(java.awt.Color.HSBtoRGB(accent.hue, sat, 0.97f), a); // soft lavender-style accent
 		if (style.is("Gradient")) {
 			float t = (float) (Math.sin(System.currentTimeMillis() / 600.0 + offset * 6.28) * 0.5 + 0.5);
 			return Render.lerp(base, Render.alpha(java.awt.Color.HSBtoRGB(accent.hue + 0.12f, 0.6f, 1f), a), t);
@@ -34,8 +35,11 @@ public class Theme extends Module {
 
 	public int panel() {
 		int a = style.is("Transparent") ? 70 : style.is("Solid") ? 245 : (int) (opacity.value * 255);
-		return Render.alpha(0x0C0D14, a);
+		return Render.alpha(style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : 0x0C0D14, a);
 	}
 
-	public int card() { return style.is("Solid") ? 0xF01A1A22 : Render.alpha(0xFFFFFF, style.is("Transparent") ? 10 : 16); }
+	public int card() {
+		if (style.is("Solid")) return 0xF01A1A22;
+		return Render.alpha(0xFFFFFF, style.is("Transparent") ? 10 : style.is("Neon") ? 22 : style.is("Pastel") ? 20 : 16);
+	}
 }
