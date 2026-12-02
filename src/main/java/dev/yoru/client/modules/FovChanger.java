@@ -1,5 +1,6 @@
 package dev.yoru.client.modules;
 
+import dev.yoru.client.mixin.OptionInstanceAccessor;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
@@ -15,13 +16,15 @@ public class FovChanger extends Module {
 		INSTANCE = this;
 	}
 
-	/** Camera.getFov already holds vanilla FOV x effects; swap the base for ours. */
-	public float apply(float vanilla) {
-		return vanilla / mc.options.fov().get() * fov.f();
+	private double savedFov = 70, savedScale = 1;
+	@Override public void onEnable() { savedFov = mc.options.fov().get(); savedScale = mc.options.fovEffectScale().get(); }
+	@Override public void onTick() {
+		// writes the real options directly (bypassing the 30-110 slider clamp) so it's the same value GameRenderer builds the frustum from.
+		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue((double) fov.f());
+		mc.options.fovEffectScale().set(steady.value ? 0.0 : savedScale);
 	}
-
-	private double saved = 1;
-	@Override public void onEnable() { saved = mc.options.fovEffectScale().get(); }
-	@Override public void onTick() { mc.options.fovEffectScale().set(steady.value ? 0.0 : saved); }
-	@Override public void onDisable() { mc.options.fovEffectScale().set(saved); }
+	@Override public void onDisable() {
+		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue(savedFov);
+		mc.options.fovEffectScale().set(savedScale);
+	}
 }

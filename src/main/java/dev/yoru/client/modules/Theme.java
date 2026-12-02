@@ -12,6 +12,7 @@ public class Theme extends Module {
 	public final Setting.Color accent = add(new Setting.Color("Accent", 0.67f, false));
 	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel"));
 	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
+	public final Setting.Num outlineOpacity = add(new Setting.Num("HUD outline opacity", 0.55, 0, 1, 0.05));
 
 	public Theme() {
 		super("Themes", "The look of the whole client: accent color, glass style and panel opacity.", Category.CLIENT, true);

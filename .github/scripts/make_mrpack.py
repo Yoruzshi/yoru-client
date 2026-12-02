@@ -96,4 +96,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for v in glob.glob("vendor/mods/*.jar"):
         z.write(v, f"overrides/mods/{os.path.basename(v)}")
         print(f"+ vendor mod {os.path.basename(v)}")
+    # vendor resourcepacks (PvP packs the user supplied directly): ship as-is, already .zip packs
+    for v in glob.glob("vendor/resourcepacks/*.zip"):
+        z.write(v, f"overrides/resourcepacks/{os.path.basename(v)}", zipfile.ZIP_STORED)
+        print(f"+ vendor resourcepack {os.path.basename(v)}")
 print("built", out)

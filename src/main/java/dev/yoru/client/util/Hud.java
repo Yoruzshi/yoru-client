@@ -11,7 +11,7 @@ public final class Hud {
 	public static void pill(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
 		Theme t = Theme.INSTANCE;
 		Render.round(g, x1, y1, x2, y2, 5, t.panel());
-		Render.outline(g, x1, y1, x2, y2, 5, t.accent(140, x1 / 300f));
+		Render.outline(g, x1, y1, x2, y2, 5, t.accent((int) (t.outlineOpacity.value * 255), x1 / 300f));
 	}
 
 	public static int text(GuiGraphicsExtractor g, String s, int x, int y, int color) {

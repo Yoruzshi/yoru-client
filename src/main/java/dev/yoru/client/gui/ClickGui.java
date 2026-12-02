@@ -552,12 +552,18 @@ public class ClickGui extends Screen {
 				// rainbow dot
 				drawDot(g, dx, y + 7, 5, 0, true, c.rainbow);
 				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> c.rainbow = !c.rainbow));
+				dx -= 14;
+				// white dot: saturation 0, so any hue renders white/gray
+				boolean white = !c.rainbow && c.sat < 0.05f;
+				Render.round(g, dx - 5, y + 2, dx + 5, y + 12, 5, 0xFFFFFFFF);
+				Render.outline(g, dx - 5, y + 2, dx + 5, y + 12, 5, white ? accent(255) : LINE);
+				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.sat = 0f; c.rainbow = false; }));
 				for (int i = DOTS.length - 1; i >= 0; i--) {
 					dx -= 14;
 					float hue = DOTS[i];
-					boolean sel = !c.rainbow && Math.abs(c.hue - hue) < 0.01f;
+					boolean sel = !c.rainbow && c.sat >= 0.05f && Math.abs(c.hue - hue) < 0.01f;
 					drawDot(g, dx, y + 7, 5, hue, false, sel);
-					if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.hue = hue; c.rainbow = false; }));
+					if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.hue = hue; c.rainbow = false; c.sat = 0.75f; }));
 				}
 				// fine hue bar for anything in between
 				int hx2 = dx - 12, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 60);
@@ -565,7 +571,7 @@ public class ClickGui extends Screen {
 					for (int i = hx1; i < hx2; i++) g.fill(i, y + 6, i + 1, y + 9, java.awt.Color.HSBtoRGB((i - hx1) / (float) (hx2 - hx1), 0.6f, 1f) | 0xFF000000);
 					int kx = hx1 + (int) ((hx2 - hx1) * c.hue);
 					g.fill(kx - 1, y + 3, kx + 1, y + 12, 0xFFFFFFFF);
-					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; }));
+					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; c.sat = 0.75f; }));
 				}
 			}
 			y += rowH(st);
@@ -643,7 +649,7 @@ public class ClickGui extends Screen {
 			if (sel) Render.round(g, c1 + 5, yy, c2 - 5, yy + 16, 5, 0x1AFFFFFF);
 			Render.round(g, c1 + 10, yy + 6, c1 + 14, yy + 10, 2, c.isEnabled() ? accent(255) : 0xFF44424D);
 			t(g, trim(c.name, c2 - c1 - 30), c1 + 19, yy + 4, sel ? TEXT : 0xFFB9B7C4);
-			areas.add(new Area(c1 + 5, yy, c2 - 5, yy + 16, (b, x, y) -> { if (selectedCos == c || b == 1) c.toggle(); selectedCos = c; scroll = 0; }));
+			areas.add(new Area(c1 + 5, yy, c2 - 5, yy + 16, (b, x, y) -> { c.toggle(); selectedCos = c; scroll = 0; }));
 			yy += 17;
 		}
 		// 4D models note
@@ -729,7 +735,9 @@ public class ClickGui extends Screen {
 		for (int i = areas.size() - 1; i >= 0; i--) {
 			Area a = areas.get(i);
 			if (Render.hover(v(e.x()), v(e.y()), a.x1, a.y1, a.x2, a.y2)) {
-				a.action.run(e.button(), v(e.x()), v(e.y()));
+				// a module misbehaving on toggle (bad setting, missing asset) must not crash out of the whole menu
+				try { a.action.run(e.button(), v(e.x()), v(e.y())); }
+				catch (Throwable t) { dev.yoru.client.YoruClient.LOG.warn("Yoru menu: click handler failed", t); }
 				return true;
 			}
 		}
