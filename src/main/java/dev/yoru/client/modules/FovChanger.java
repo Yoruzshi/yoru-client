@@ -16,11 +16,12 @@ public class FovChanger extends Module {
 		INSTANCE = this;
 	}
 
-	private double savedFov = 70, savedScale = 1;
+	private int savedFov = 70;
+	private double savedScale = 1;
 	@Override public void onEnable() { savedFov = mc.options.fov().get(); savedScale = mc.options.fovEffectScale().get(); }
 	@Override public void onTick() {
-		// writes the real options directly (bypassing the 30-110 slider clamp) so it's the same value GameRenderer builds the frustum from.
-		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue((double) fov.f());
+		// writes the real option directly (bypassing the 30-110 slider clamp) so it's the same value GameRenderer builds the frustum from. FOV is an Integer option.
+		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue((int) fov.f());
 		mc.options.fovEffectScale().set(steady.value ? 0.0 : savedScale);
 	}
 	@Override public void onDisable() {
