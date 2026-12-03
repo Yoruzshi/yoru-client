@@ -35,7 +35,7 @@ public class Theme extends Module {
 	}
 
 	public int panel() {
-		int a = style.is("Transparent") ? 70 : style.is("Solid") ? 245 : (int) (opacity.value * 255);
+		int a = style.is("Transparent") ? 55 : style.is("Glass") ? 100 : style.is("Solid") ? 245 : (int) (opacity.value * 255);
 		return Render.alpha(style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : 0x0C0D14, a);
 	}
 

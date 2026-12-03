@@ -227,11 +227,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] chest after landing: {}", mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)));
 			ctx.runOnClient(mc -> mod("Auto Elytra Swap").setEnabled(false));
 
-			// PvP Blocks: opens the bundled Bauloo Styles menu
-			ctx.runOnClient(mc -> mod("PvP Blocks").setEnabled(true));
+			// PvP Packs: totem + crystal picked from the bundled packs
+			ctx.runOnClient(mc -> {
+				mod("PvP Packs").settings.stream().filter(st -> st.name.equals("Totem")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1));
+				mod("PvP Packs").settings.stream().filter(st -> st.name.equals("Crystal")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1));
+			});
 			ctx.waitTicks(20);
-			ctx.takeScreenshot("17_pvp_blocks_bauloo_menu");
-			ctx.setScreen(() -> null);
+			ctx.takeScreenshot("17_pvp_packs_totem_crystal");
 
 			// Tab list: bigger, a friend highlighted, nick hider on
 			ctx.runOnClient(mc -> {

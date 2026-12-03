@@ -1,0 +1,40 @@
+package dev.yoru.client.modules;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+
+import dev.yoru.client.YoruClient;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.repository.PackRepository;
+
+/** Turns a single bundled resourcepack fully on/off by name, for simple one-click toggles like Low Fire / Low Shield. */
+final class PackToggle {
+	private PackToggle() {}
+
+	/** First pack file/folder in resourcepacks whose name contains this (case-insensitive), excluding our own generated mix. */
+	static String find(String contains) {
+		try (Stream<Path> s = Files.list(PvpPacks.packsDir())) {
+			return s.map(p -> p.getFileName().toString())
+					.filter(n -> !n.equals(PvpPacks.MIX) && n.toLowerCase().contains(contains))
+					.findFirst().orElse(null);
+		} catch (IOException e) { return null; }
+	}
+
+	static void set(String name, boolean on) {
+		if (name == null) return;
+		Minecraft mc = Minecraft.getInstance();
+		String id = "file/" + name;
+		var rp = mc.options.resourcePacks;
+		boolean had = rp.remove(id);
+		if (on) rp.add(id); // last = highest priority
+		if (!on && !had) return;
+		PackRepository repo = mc.getResourcePackRepository();
+		repo.reload();
+		mc.options.loadSelectedResourcePacks(repo);
+		mc.options.save();
+		mc.reloadResourcePacks();
+		YoruClient.LOG.info("Pack toggle: {} -> {}", name, on);
+	}
+}

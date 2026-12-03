@@ -8,7 +8,7 @@ import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
 # Modrinth slugs. Missing ones are skipped (logged), so the pack still builds.
-MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
+MODS = ["fabric-api", "iris", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow"]
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).

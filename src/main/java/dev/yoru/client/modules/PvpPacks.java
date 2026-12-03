@@ -27,52 +27,96 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 
 /**
- * Takes the sword textures from one resource pack and the pickaxe textures from another and merges them into a
- * generated pack ("yoru_pvp_mix") that sits on top of your other packs. Models and textures the item files point
- * to are followed, so 3D packs like Blades of Majestica come along whole.
+ * Your own "mini vault": pick which bundled texture pack provides your sword, pickaxe, totem and crystal
+ * independently of each other, and they're merged into a generated pack ("yoru_pvp_mix") that sits on top of
+ * your other packs. Models and textures the item files point to are followed, so 3D packs come along whole.
+ * Each picker only lists packs that actually contain that item (an anime-sky or GUI pack won't show up as a
+ * sword choice just because it happens to sit in the resourcepacks folder).
  */
 public class PvpPacks extends Module {
 	public static PvpPacks INSTANCE;
 	public static final String MIX = "yoru_pvp_mix";
 	private static final String[] TIERS = {"wooden", "stone", "copper", "iron", "golden", "diamond", "netherite"};
+	/** label -> fixed relative paths that count as "this pack has it" and get copied (sword/pickaxe build their own per tier below). */
+	private static final java.util.LinkedHashMap<String, String[]> FIXED = new java.util.LinkedHashMap<>();
+	static {
+		FIXED.put("Totem", new String[]{"assets/minecraft/textures/item/totem_of_undying.png", "assets/minecraft/models/item/totem_of_undying.json", "assets/minecraft/items/totem_of_undying.json"});
+		FIXED.put("Crystal", new String[]{"assets/minecraft/textures/entity/end_crystal/end_crystal.png"});
+	}
 	private final Setting.Mode sword = add(new Setting.Mode("Sword", 0, "Vanilla"));
 	private final Setting.Mode pickaxe = add(new Setting.Mode("Pickaxe", 0, "Vanilla"));
+	private final Setting.Mode totem = add(new Setting.Mode("Totem", 0, "Vanilla"));
+	private final Setting.Mode crystal = add(new Setting.Mode("Crystal", 0, "Vanilla"));
 	private String applied;
 	private int scan;
 
 	public PvpPacks() {
-		super("PvP Packs", "Sword from one texture pack, pickaxe from another. Blades of Majestica and other PvP packs come with the client; drop more packs in your resourcepacks folder and they show up here.", Category.VISUALS, true);
+		super("PvP Packs", "Your own mini vault: pick the sword, pickaxe, totem and crystal from your bundled packs, independently of each other.", Category.VISUALS, true);
 		INSTANCE = this;
 		refresh();
 	}
 
 	public static Path packsDir() { return FabricLoader.getInstance().getGameDir().resolve("resourcepacks"); }
 
-	/** Lists the packs in the resourcepacks folder as choices. */
-	public void refresh() {
-		List<String> names = new ArrayList<>(List.of("Vanilla"));
+	private static List<Path> packs() {
+		List<Path> out = new ArrayList<>();
 		try (Stream<Path> s = Files.list(packsDir())) {
 			s.filter(p -> !p.getFileName().toString().equals(MIX))
 					.filter(p -> p.toString().endsWith(".zip") || Files.isRegularFile(p.resolve("pack.mcmeta")))
-					.map(p -> p.getFileName().toString()).sorted().forEach(names::add);
-		} catch (IOException ignored) {} // no folder yet: only Vanilla
-		sword.setModes(names.toArray(String[]::new));
-		pickaxe.setModes(names.toArray(String[]::new));
+					.sorted().forEach(out::add);
+		} catch (IOException ignored) {}
+		return out;
+	}
+
+	private static boolean has(Path pack, String... rels) {
+		FileSystem zip = pack.toString().endsWith(".zip") ? null : null;
+		try {
+			zip = pack.toString().endsWith(".zip") ? FileSystems.newFileSystem(pack) : null;
+			Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : pack);
+			for (String r : rels) if (pk.find(r) != null) return true;
+			return false;
+		} catch (Exception e) { return false; }
+		finally { if (zip != null) try { zip.close(); } catch (IOException ignored) {} }
+	}
+
+	private static String[] tieredPaths(String kind) {
+		List<String> rels = new ArrayList<>();
+		for (String t : TIERS) {
+			rels.add("assets/minecraft/items/" + t + "_" + kind + ".json");
+			rels.add("assets/minecraft/models/item/" + t + "_" + kind + ".json");
+			rels.add("assets/minecraft/textures/item/" + t + "_" + kind + ".png");
+		}
+		return rels.toArray(String[]::new);
+	}
+
+	/** Lists only the packs that actually contain the given item, per picker, so irrelevant packs (sky, GUI, armor-only) don't show up as noise. */
+	public void refresh() {
+		List<Path> all = packs();
+		set(sword, all, tieredPaths("sword"));
+		set(pickaxe, all, tieredPaths("pickaxe"));
+		set(totem, all, FIXED.get("Totem"));
+		set(crystal, all, FIXED.get("Crystal"));
+	}
+
+	private static void set(Setting.Mode m, List<Path> all, String[] probe) {
+		List<String> names = new ArrayList<>(List.of("Vanilla"));
+		for (Path p : all) if (has(p, probe)) names.add(p.getFileName().toString());
+		m.setModes(names.toArray(String[]::new));
 	}
 
 	@Override
 	public void onTick() {
 		if (scan++ % 100 == 0) refresh();
-		String want = sword.get() + "|" + pickaxe.get();
+		String want = sword.get() + "|" + pickaxe.get() + "|" + totem.get() + "|" + crystal.get();
 		if (!want.equals(applied)) { applied = want; apply(want); }
 	}
 
 	@Override
-	public void onDisable() { applied = null; apply("Vanilla|Vanilla"); }
+	public void onDisable() { applied = null; apply("Vanilla|Vanilla|Vanilla|Vanilla"); }
 
 	private void apply(String want) {
 		Path dir = packsDir().resolve(MIX);
-		boolean any = !want.equals("Vanilla|Vanilla");
+		boolean any = !want.equals("Vanilla|Vanilla|Vanilla|Vanilla");
 		String built = read(dir.resolve("yoru.txt"));
 		boolean changed = false;
 		if (any && !want.equals(built)) {
@@ -96,21 +140,25 @@ public class PvpPacks extends Module {
 	private void build(Path dir, String want) throws IOException {
 		if (Files.exists(dir)) try (Stream<Path> s = Files.walk(dir)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
 		Files.createDirectories(dir);
-		String[] pick = want.split("\\|");
+		String[] pick = want.split("\\|", -1);
+		String[] kinds = {"sword", "pickaxe", "totem", "crystal"};
 		JsonObject meta = null;
 		int copied = 0;
-		for (int k = 0; k < 2; k++) {
+		for (int k = 0; k < pick.length; k++) {
 			if (pick[k].equals("Vanilla")) continue;
 			Path src = packsDir().resolve(pick[k]);
 			FileSystem zip = src.toString().endsWith(".zip") ? FileSystems.newFileSystem(src) : null;
 			try {
 				Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : src);
 				if (meta == null) meta = pk.meta();
-				String kind = k == 0 ? "sword" : "pickaxe";
-				for (String t : TIERS) {
-					copied += pk.copyTree("assets/minecraft/items/" + t + "_" + kind + ".json", dir);
-					copied += pk.copyTree("assets/minecraft/models/item/" + t + "_" + kind + ".json", dir);
-					copied += pk.copyTree("assets/minecraft/textures/item/" + t + "_" + kind + ".png", dir);
+				if (k < 2) {
+					for (String t : TIERS) {
+						copied += pk.copyTree("assets/minecraft/items/" + t + "_" + kinds[k] + ".json", dir);
+						copied += pk.copyTree("assets/minecraft/models/item/" + t + "_" + kinds[k] + ".json", dir);
+						copied += pk.copyTree("assets/minecraft/textures/item/" + t + "_" + kinds[k] + ".png", dir);
+					}
+				} else {
+					for (String rel : FIXED.get(k == 2 ? "Totem" : "Crystal")) copied += pk.copyTree(rel, dir);
 				}
 				pk.copyRaw("pack.png", dir);
 			} finally { if (zip != null) zip.close(); }
