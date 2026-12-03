@@ -78,7 +78,8 @@ public class JumpCircles extends Module implements World3D.Renderer {
 				}
 				case "Beam" -> {
 					Draw3D.ring(pose, buf, c.x, c.y, c.z, Math.max(0, r - th), r, 48, col, col);
-					Draw3D.cone(pose, buf, c.x, c.y, c.z, r * 0.8, (1 - p) * 1.4, 24, j -> World3D.fade(col, alpha * 0.5f), clear);
+					int beamCol = World3D.fade(col, alpha * 0.5f);
+					Draw3D.cone(pose, buf, c.x, c.y, c.z, r * 0.8, (1 - p) * 1.4, 24, j -> beamCol, clear);
 				}
 				case "Shock" -> {
 					Draw3D.ring(pose, buf, c.x, c.y, c.z, Math.max(0, r - th), r, 48, col, col);
