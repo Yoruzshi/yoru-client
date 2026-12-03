@@ -13,7 +13,7 @@ MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "imm
         "bactromod", "clear-waterlavapowdersnow"]
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
 PACKS = ["blades-of-majestica", "spunky-pvp-texture-pack", "short-pvp-swords", "fresh-weapons-and-tools",
-         "tools-and-utils", "low-on-fire", "low-shield-pack", "clean-deepslate"]
+         "low-on-fire", "low-shield-pack", "clean-deepslate"]
 UA = {"User-Agent": "Yoruzshi/yoru-client (github actions)"}
 API = "https://api.modrinth.com/v2"
 
