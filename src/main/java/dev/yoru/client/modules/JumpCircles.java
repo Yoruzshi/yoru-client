@@ -17,7 +17,7 @@ public class JumpCircles extends Module implements World3D.Renderer {
 	public static JumpCircles INSTANCE;
 	private final Setting.Color color = add(new Setting.Color("Color", 0.55f, true));
 	private final Setting.Mode trigger = add(new Setting.Mode("Trigger", 0, "Jump", "Land", "Both"));
-	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Ring", "Double", "Filled", "Glow", "Beam", "Shock"));
+	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Ring", "Double", "Filled", "Glow", "Beam", "Shock", "Logo"));
 	private final Setting.Mode anim = add(new Setting.Mode("Animation", 0, "None", "Pulse", "Heartbeat"));
 	private final Setting.Num radius = add(new Setting.Num("Radius", 1.2, 0.3, 4, 0.1));
 	private final Setting.Num thickness = add(new Setting.Num("Thickness", 0.12, 0.02, 0.6, 0.02));
@@ -86,7 +86,30 @@ public class JumpCircles extends Module implements World3D.Renderer {
 					double r2 = radius.value * (1 - ease) * 0.8;
 					Draw3D.ring(pose, buf, c.x, c.y, c.z, Math.max(0, r2 - th * 0.6), r2, 40, World3D.fade(col, 1 - alpha), World3D.fade(col, 1 - alpha));
 				}
+				case "Logo" -> {
+					Draw3D.ring(pose, buf, c.x, c.y, c.z, Math.max(0, r - th * 0.6), r, 48, col, col);
+					drawLogo(pose, buf, c.x, c.y, c.z, r * 0.65, at, col);
+				}
 				default -> Draw3D.ring(pose, buf, c.x, c.y, c.z, Math.max(0, r - th), r, 48, col, col);
+			}
+		}
+	}
+
+	/** The client's four-point star emblem (same shape as the title screen logo), laid flat on the ground. */
+	private static void drawLogo(PoseStack.Pose pose, VertexConsumer buf, double cx, double cy, double cz, double r, double spin, int col) {
+		double k = r / 13.0;
+		for (int q = 0; q < 4; q++) {
+			double ang = spin + Math.PI / 2 * q, ca = Math.cos(ang), sa = Math.sin(ang);
+			for (int i = 0; i < 13; i++) {
+				double x0 = -(13 - i) / 4.0 - 1, z0 = -i - 2, x1 = (13 - i) / 4.0 + 1, z1 = -i - 1;
+				double[][] corners = {{x0, z0}, {x1, z0}, {x1, z1}, {x0, z1}};
+				double[][] w = new double[4][2];
+				for (int n = 0; n < 4; n++) {
+					double lx = corners[n][0] * k, lz = corners[n][1] * k;
+					w[n][0] = cx + lx * ca - lz * sa;
+					w[n][1] = cz + lx * sa + lz * ca;
+				}
+				Draw3D.quad(pose, buf, w[0][0], cy, w[0][1], col, w[1][0], cy, w[1][1], col, w[2][0], cy, w[2][1], col, w[3][0], cy, w[3][1], col);
 			}
 		}
 	}
