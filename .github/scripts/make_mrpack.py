@@ -8,7 +8,7 @@ import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
 # Modrinth slugs. Missing ones are skipped (logged), so the pack still builds.
-MODS = ["fabric-api", "iris", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
+MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow"]
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
@@ -49,10 +49,6 @@ while queue:
         missing.append(f"{slug} (no {MC} build)"); continue
     v = vs[0]
     if v["project_id"] in seen: continue
-    # Iris embeds its own Sodium fork and is incompatible with the standalone Sodium mod, but other mods in
-    # MODS list "sodium" as a required dependency, which would otherwise pull the conflicting jar in here.
-    if any("sodium-" in fl["filename"].lower() for fl in v["files"]):
-        print(f"- skipping {slug} (resolves to Sodium, which Iris replaces)"); continue
     seen.add(v["project_id"])
     files.append(entry(v, "mods"))
     print(f"+ mod {slug} {v['version_number']}")
