@@ -8,9 +8,9 @@ public final class ModuleManager {
 	public static final List<Module> MODULES = List.of(
 			new Theme(), new MainMenu(), new FpsBoost(), new AutoPickup(), new AutoTrader(), new CycleTrader(), new AutoElytra(), new PvpPacks(), new LowFire(), new LowShield(), new FovChanger(),
 			new Zoom(), new Fullbright(),
-			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(),
-			new Fireflies(),
-			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new WeaponChams(), new CatEars(),
+			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(), new AncientDebrisESP(),
+			new Fireflies(), new Butterflies(),
+			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new WeaponChams(), new CatEars(), new SkeletonChams(),
 			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(), new InventoryHud(), new TabListMod(), new Friends(), new NickHider(),
 			new AntiLeak(), new TntCounter(),
 			new KillAura(), new Highlight(), new TotemCounter(), new BaseFinder(), new Trajectories(), new HitCounter()

@@ -17,7 +17,8 @@ public class BlockOverlay extends Module {
 	private final Setting.Num fill = add(new Setting.Num("Fill", 0.22, 0, 1, 0.02));
 	private final Setting.Bool outline = add(new Setting.Bool("Outline", true));
 	private final Setting.Num width = add(new Setting.Num("Outline width", 0.008, 0.002, 0.03, 0.001));
-	private final Setting.Mode anim = add(new Setting.Mode("Animation", 1, "None", "Pulse", "Breathe", "Grow"));
+	private final Setting.Mode anim = add(new Setting.Mode("Animation", 1, "None", "Pulse", "Breathe", "Grow", "Heartbeat"));
+	private final Setting.Mode shape = add(new Setting.Mode("Outline Style", 0, "Full", "Corners"));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 4, 0.1));
 	private final Setting.Bool hideVanilla = add(new Setting.Bool("Hide vanilla outline", true));
 	private final Setting.Bool smooth = add(new Setting.Bool("Smooth move", true));
@@ -42,6 +43,7 @@ public class BlockOverlay extends Module {
 			float pulse = switch (anim.get()) {
 				case "Pulse" -> (float) (0.55 + 0.45 * Math.sin(t * 4));
 				case "Breathe" -> (float) (0.3 + 0.7 * (Math.sin(t * 1.5) * 0.5 + 0.5));
+				case "Heartbeat" -> { double hb = t * 2.2 % 1; yield (float) (hb < 0.12 ? 1 : hb < 0.22 ? 0.4 : hb < 0.3 ? 1 : 0.25); }
 				default -> 1f;
 			};
 			double grow = anim.is("Grow") ? Math.min(1, (System.currentTimeMillis() - since) / (250 / speed.value)) : 1;
@@ -70,7 +72,10 @@ public class BlockOverlay extends Module {
 			ps.translate(-cam.x, -cam.y, -cam.z);
 			ctx.submitNodeCollector().submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> {
 				if (fill.value > 0) Draw3D.box(pose, buf, fb, fillC);
-				if (outline.value) Draw3D.edges(pose, buf, fb, width.value, lineC);
+				if (outline.value) {
+					if (shape.is("Corners")) Draw3D.corners(pose, buf, fb, width.value, 0.22, lineC);
+					else Draw3D.edges(pose, buf, fb, width.value, lineC);
+				}
 			});
 			ps.popPose();
 			return !hideVanilla.value;

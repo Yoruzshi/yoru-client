@@ -59,6 +59,18 @@ public final class Draw3D {
 		for (double x : new double[] {x0, x1}) for (double z : new double[] {z0, z1}) box(p, b, new AABB(x - w, y0, z - w, x + w, y1, z + w), c);
 	}
 
+	/** Corner brackets only (no full edges): a short L on each of the box's 8 corners, like a target-lock ESP. */
+	public static void corners(PoseStack.Pose p, VertexConsumer b, AABB a, double w, double len, int c) {
+		double x0 = a.minX, y0 = a.minY, z0 = a.minZ, x1 = a.maxX, y1 = a.maxY, z1 = a.maxZ;
+		double lx = Math.min(len, a.getXsize() / 2), ly = Math.min(len, a.getYsize() / 2), lz = Math.min(len, a.getZsize() / 2);
+		for (double x : new double[] {x0, x1}) for (double y : new double[] {y0, y1}) for (double z : new double[] {z0, z1}) {
+			double sx = x == x0 ? 1 : -1, sy = y == y0 ? 1 : -1, sz = z == z0 ? 1 : -1;
+			box(p, b, new AABB(Math.min(x, x + sx * lx) - w, y - w, z - w, Math.max(x, x + sx * lx) + w, y + w, z + w), c);
+			box(p, b, new AABB(x - w, Math.min(y, y + sy * ly) - w, z - w, x + w, Math.max(y, y + sy * ly) + w, z + w), c);
+			box(p, b, new AABB(x - w, y - w, Math.min(z, z + sz * lz) - w, x + w, y + w, Math.max(z, z + sz * lz) + w), c);
+		}
+	}
+
 	/** Cone between any two points (horns, ears, spikes). */
 	public static void cone(PoseStack.Pose p, VertexConsumer b, double bx, double by, double bz, double tx, double ty, double tz, double r, int segs, int cBase, int cTip) {
 		tube(p, b, new double[][] {{bx, by, bz}, {tx, ty, tz}}, new double[] {r, 0}, segs, new int[] {cBase, cTip});

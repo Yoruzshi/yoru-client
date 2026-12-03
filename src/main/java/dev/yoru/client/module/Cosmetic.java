@@ -11,7 +11,7 @@ public abstract class Cosmetic extends Module {
 
 	public final Setting.Color color;
 	public final Setting.Num saturation = add(new Setting.Num("Saturation", 0.75, 0, 1, 0.05));
-	public final Setting.Mode effect = add(new Setting.Mode("Effect", 0, "Steady", "Flow", "Breathe", "Pulse", "Wave", "Gradient", "Sparkle", "Fade", "Fire", "Ice"));
+	public final Setting.Mode effect = add(new Setting.Mode("Effect", 0, "Steady", "Flow", "Breathe", "Pulse", "Wave", "Gradient", "Sparkle", "Fade", "Fire", "Ice", "Heartbeat", "Strobe"));
 	public final Setting.Num opacity = add(new Setting.Num("Opacity", 0.85, 0.1, 1, 0.05));
 	public final Setting.Bool glow = add(new Setting.Bool("Glow", true));
 
@@ -46,6 +46,8 @@ public abstract class Cosmetic extends Module {
 			case "Fade" -> a *= 1f - along * 0.7f;
 			case "Fire" -> { h = 0.02f + along * 0.1f + (float) Math.sin(time * 8 + along * 5) * 0.015f; sat = 0.95f; }
 			case "Ice" -> { h = 0.52f + along * 0.06f; sat = 0.35f + along * 0.3f; }
+			case "Heartbeat" -> { float hb = (time * 2.2f) % 1; a *= hb < 0.12f ? 1f : hb < 0.22f ? 0.55f : hb < 0.3f ? 1f : 0.35f; }
+			case "Strobe" -> a *= ((int) (time * 10) % 2 == 0) ? 1f : 0.1f;
 			default -> {}
 		}
 		int rgb = java.awt.Color.HSBtoRGB(h, sat, bri) & 0xFFFFFF;

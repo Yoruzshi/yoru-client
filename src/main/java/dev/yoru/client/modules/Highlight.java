@@ -1,15 +1,20 @@
 package dev.yoru.client.modules;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
+import dev.yoru.client.render.Draw3D;
+import dev.yoru.client.render.World3D;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 
 /** Glowing outline on entities, visible through walls. Singleplayer only. */
-public class Highlight extends Module {
+public class Highlight extends Module implements World3D.Renderer {
 	public static Highlight INSTANCE;
 	private final Setting.Bool players = add(new Setting.Bool("Players", true));
 	private final Setting.Bool monsters = add(new Setting.Bool("Monsters", true));
@@ -17,10 +22,21 @@ public class Highlight extends Module {
 	private final Setting.Bool items = add(new Setting.Bool("Items", false));
 	private final Setting.Color color = add(new Setting.Color("Color", 0.92f, false));
 	private final Setting.Bool typeColors = add(new Setting.Bool("Color by type", true));
+	private final Setting.Bool box = add(new Setting.Bool("Box outline", false));
 
 	public Highlight() {
 		super("Highlight", "Players, mobs and items glow with an outline you can see through walls. Singleplayer only.", Category.COMBAT, false);
 		INSTANCE = this;
+	}
+
+	@Override
+	public void render3D(PoseStack.Pose pose, VertexConsumer buf, float pt) {
+		if (!box.value || mc.level == null) return;
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (!shouldGlow(e)) continue;
+			var aabb = e.getBoundingBox();
+			Draw3D.edges(pose, buf, aabb, 0.012, 0xFF000000 | color(e));
+		}
 	}
 
 	@Override

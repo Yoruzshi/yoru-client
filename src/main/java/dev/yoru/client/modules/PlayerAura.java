@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 
 /** An aura around your player: Realism (gyroscope rings, orbiting swords, rune circle), Lightning, Flame or Sakura. */
 public class PlayerAura extends Cosmetic {
-	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura"));
+	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura", "Butterfly"));
 	private final Setting.Num size = add(new Setting.Num("Size", 1.4, 0.6, 2.2, 0.05));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 3, 0.1));
 	private final Setting.Bool circle = add(new Setting.Bool("Rune circle", true));
@@ -33,6 +33,7 @@ public class PlayerAura extends Cosmetic {
 			case "Lightning" -> lightning(p, b, s, t);
 			case "Flame" -> flame(p, b, s, t);
 			case "Sakura" -> sakura(p, b, s, t);
+			case "Butterfly" -> butterflies(p, b, s, t);
 			default -> realism(p, b, s, t);
 		}
 	}
@@ -169,6 +170,29 @@ public class PlayerAura extends Cosmetic {
 			int c = Render.alpha(i % 3 == 0 ? 0xFFFFE3EC : 0xFFF08FB0, (int) (255 * Math.sin(f * Math.PI)));
 			double ux = Math.cos(tilt) * ps, uy = Math.sin(tilt) * ps * 0.6;
 			Draw3D.quad(p, b, x - ux, y - uy, z, c, x, y - ps * 0.4, z + ps * 0.5, c, x + ux, y + uy, z, Render.alpha(c, (c >>> 24) / 2), x, y + ps * 0.4, z - ps * 0.5, c);
+		}
+	}
+
+	// ---------------------------------------------------------------- Butterfly
+	private void butterflies(PoseStack.Pose p, VertexConsumer b, double s, float t) {
+		for (int i = 0; i < 10; i++) {
+			double f = i * 0.628, orbit = t * (0.5 + (i % 3) * 0.15) + f;
+			double r = (0.5 + (i % 4) * 0.12) * s, y = FEET - 0.9 * s - 0.5 * s * Math.sin(t * (0.7 + i * 0.05) + f);
+			double x = Math.cos(orbit) * r, z = Math.sin(orbit) * r;
+			double heading = orbit + Math.PI / 2;
+			wing(p, b, x, y, z, heading, 0.045 * s, Math.sin(t * 9 + f) * 0.5 + 0.5, col(i / 10f, 1, t));
+		}
+	}
+
+	/** A small pair of flapping wings at a point, facing heading (radians in the xz plane). flap: 0 closed .. 1 open. */
+	static void wing(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, double heading, double size, double flap, int c) {
+		double dx = Math.cos(heading), dz = Math.sin(heading);
+		double spread = 0.3 + 0.7 * flap;
+		double wx = -dz * size * spread, wz = dx * size * spread;
+		int edge = c & 0xFFFFFF | 0xC0000000;
+		for (int side = -1; side <= 1; side += 2) {
+			Draw3D.quad(p, b, x, y, z, c, x + dx * size * 0.5, y, z + dz * size * 0.5, edge,
+					x + wx * side + dx * size * 0.3, y - size * 0.5, z + wz * side + dz * size * 0.3, edge, x, y, z, c);
 		}
 	}
 
