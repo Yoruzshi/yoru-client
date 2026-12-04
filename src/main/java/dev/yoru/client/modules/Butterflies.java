@@ -13,6 +13,7 @@ public class Butterflies extends Module implements World3D.Renderer {
 	private final Setting.Color color = add(new Setting.Color("Color", 0.78f, true));
 	private final Setting.Num density = add(new Setting.Num("Density", 10, 2, 30, 1));
 	private final Setting.Num range = add(new Setting.Num("Range", 14, 6, 30, 1));
+	private final Setting.Num size = add(new Setting.Num("Size", 0.38, 0.20, 0.80, 0.02));
 
 	public Butterflies() { super("Butterflies", "Butterflies drift through the air around you, as an ambient atmosphere effect.", Category.WORLD, false); }
 
@@ -32,7 +33,7 @@ public class Butterflies extends Module implements World3D.Renderer {
 			double x = cx + ox, y = baseY + Math.sin(t * 0.8 + seed) * 0.4, z = cz + oz;
 			double heading = orbit + Math.PI / 2;
 			int c = World3D.fade(color.rgb(220, (float) (i * 0.1)), 1f);
-			PlayerAura.wing(pose, buf, x, y, z, heading, 0.05, Math.sin(t * 9 + seed) * 0.5 + 0.5, c);
+			PlayerAura.wing(pose, buf, x, y, z, heading, size.value, Math.sin(t * 9 + seed) * 0.5 + 0.5, c);
 		}
 	}
 
