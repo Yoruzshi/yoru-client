@@ -35,10 +35,13 @@ public class KillEffects extends Module implements World3D.Renderer {
 
 	/** Called when the local player starts an attack on a living entity. */
 	public void trackTarget(LivingEntity e) {
-		if (e == null || e == mc.player) return;
+		if (!isEnabled() || e == null || e == mc.player) return;
 		target = e;
 		hitAt = System.currentTimeMillis();
 	}
+
+	/** Compatibility entry point used by the hit-particle callback. */
+	public void target(LivingEntity e) { trackTarget(e); }
 
 	@Override
 	public void onTick() {
