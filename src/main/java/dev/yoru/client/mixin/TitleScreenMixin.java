@@ -23,7 +23,7 @@ public abstract class TitleScreenMixin {
             mc.options.save();
         }
         if (screen instanceof TitleScreen && MainMenu.INSTANCE != null && MainMenu.INSTANCE.isEnabled()) {
-            mc.setScreen(new YoruTitleScreen());
+            mc.gui.setScreen(new YoruTitleScreen());
             ci.cancel();
         }
     }
