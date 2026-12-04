@@ -25,6 +25,8 @@ import dev.yoru.client.module.Setting;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Your own "mini vault": pick which bundled texture pack provides your sword, pickaxe, totem and crystal
@@ -72,6 +74,23 @@ public class PvpPacks extends Module {
 		super("PvP Packs", "Your own mini vault: pick the sword, pickaxe, totem and crystal from your bundled packs, independently of each other.", Category.PACKS, true);
 		INSTANCE = this;
 		refresh();
+	}
+
+	/** Representative live item used by the ClickGUI to preview the selected pack's applied texture. */
+	public static ItemStack previewItem(String category) {
+		return switch (category) {
+			case "Sword" -> new ItemStack(Items.DIAMOND_SWORD);
+			case "Pickaxe" -> new ItemStack(Items.DIAMOND_PICKAXE);
+			case "Totem" -> new ItemStack(Items.TOTEM_OF_UNDYING);
+			case "Crystal" -> new ItemStack(Items.END_CRYSTAL);
+			case "Golden Apple" -> new ItemStack(Items.GOLDEN_APPLE);
+			case "Ender Pearl" -> new ItemStack(Items.ENDER_PEARL);
+			case "Obsidian" -> new ItemStack(Items.OBSIDIAN);
+			case "Armor" -> new ItemStack(Items.DIAMOND_CHESTPLATE);
+			case "Inventory" -> new ItemStack(Items.CHEST);
+			case "HUD" -> new ItemStack(Items.SHIELD);
+			default -> ItemStack.EMPTY;
+		};
 	}
 
 	public static Path packsDir() { return FabricLoader.getInstance().getGameDir().resolve("resourcepacks"); }
