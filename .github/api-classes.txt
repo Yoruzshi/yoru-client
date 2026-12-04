@@ -101,3 +101,5 @@ com.mojang.blaze3d.vertex.PoseStack
 net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 net.minecraft.client.gui.screens.multiplayer.MultiplayerScreen
 net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+net.minecraft.world.inventory.Slot
+net.minecraft.world.inventory.AbstractContainerMenu
