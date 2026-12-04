@@ -82,7 +82,7 @@ public class ClickGui extends Screen {
 	public ClickGui tab(int t) {
 		switch (t) {
 			case 1 -> view = View.SKINS;
-			case 2 -> view = View.PVP;
+			case 2 -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; view = View.CATEGORY; }
 			case 3 -> hudEditor = true;
 			case 4 -> view = View.CONFIGS;
 			case 5 -> view = View.SETTINGS;
@@ -175,7 +175,7 @@ public class ClickGui extends Screen {
 			case SKINS -> skins(g, mx, my, x0, y0, mx1, mx2);
 			case CONFIGS -> configs(g, mx, my, y0, mx1, mx2);
 			case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
-			case PVP -> header(g, mx, my, y0, mx1, mx2, "PvP Skins", "Per-texture swaps for weapons and blocks are on the way.", false);
+			case PVP -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; category(g, mx, my, x0, y0, mx1, mx2); }
 		}
 		g.pose().popMatrix();
 	}
@@ -209,7 +209,7 @@ public class ClickGui extends Screen {
 		t(g, "CLIENT", x0 + 12, y + 4, DIM);
 		y += 13;
 		y = nav(g, mx, my, x0, y, "✧", "Skins", view == View.SKINS, 0, () -> go(View.SKINS));
-		y = nav(g, mx, my, x0, y, "⚔", "PvP Skins", view == View.PVP, 0, () -> go(View.PVP));
+		y = nav(g, mx, my, x0, y, "⚔", "PvP Packs", view == View.CATEGORY && category == Category.PACKS, 0, () -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; go(View.CATEGORY); });
 		y = nav(g, mx, my, x0, y, "▣", "HUD Editor", false, 0, () -> hudEditor = true);
 		y = nav(g, mx, my, x0, y, "☰", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
 		nav(g, mx, my, x0, y, "⚙", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
