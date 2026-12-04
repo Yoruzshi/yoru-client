@@ -7,7 +7,8 @@
 import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
-# Modrinth slugs. Missing ones are skipped (logged), so the pack still builds.
+# Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
+REQUIRED_MODS = {"not-enough-animations", "fabric-api"}
 MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow"]
@@ -38,6 +39,7 @@ def entry(v, folder):
     }
 
 files, missing, seen = [], [], set()
+resolved_mods = set()
 queue = list(MODS)
 while queue:
     slug = queue.pop(0)
@@ -51,6 +53,7 @@ while queue:
     if v["project_id"] in seen: continue
     seen.add(v["project_id"])
     files.append(entry(v, "mods"))
+    if slug in MODS: resolved_mods.add(slug)
     print(f"+ mod {slug} {v['version_number']}")
     for d in v.get("dependencies", []):
         if d.get("dependency_type") == "required" and d.get("project_id") and d["project_id"] not in seen:
@@ -69,6 +72,10 @@ for slug in PACKS:
 if missing:
     print("missing:", ", ".join(missing))
     with open("missing.txt", "w") as fh: fh.write("\n".join(missing))
+
+unresolved_required = REQUIRED_MODS - resolved_mods
+if unresolved_required:
+    raise SystemExit("Refusing to publish an incomplete pack; required mods unavailable for Minecraft " + MC + ": " + ", ".join(sorted(unresolved_required)))
 
 if len(sys.argv) > 2 and sys.argv[1] == "--fetch":
     for f in files:
