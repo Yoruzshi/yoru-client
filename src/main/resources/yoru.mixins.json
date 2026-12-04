@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "dev.yoru.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["OptionInstanceAccessor", "LivingEntityMixin", "MinecraftMixin", "TitleScreenMixin", "EntityMixin", "MouseHandlerMixin", "AbstractClientPlayerMixin", "ItemStackMixin", "MerchantScreenAccessor", "BlockMixin", "PlayerTabOverlayMixin", "EntityRendererMixin", "HudMixin", "PlayerItemInHandLayerMixin", "JoinMultiplayerScreenMixin"],
+	"client": ["OptionInstanceAccessor", "LivingEntityMixin", "MinecraftMixin", "TitleScreenMixin", "TitleScreenMixin", "EntityMixin", "MouseHandlerMixin", "AbstractClientPlayerMixin", "ItemStackMixin", "MerchantScreenAccessor", "BlockMixin", "PlayerTabOverlayMixin", "EntityRendererMixin", "HudMixin", "PlayerItemInHandLayerMixin", "JoinMultiplayerScreenMixin"],
 	"injectors": { "defaultRequire": 1 }
 }
