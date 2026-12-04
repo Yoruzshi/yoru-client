@@ -25,7 +25,7 @@ public class ItemScroller extends Module {
 		if (age > 1100) return;
 		float alpha = age < 800 ? 1f : 1f - (age - 800) / 300f;
 		int a = (int) (alpha * 255);
-		int sel = mc.player.getInventory().selected;
+		int sel = mc.player.getInventory().getSelectedSlot();
 		int cell = 46, h = 20, cx = g.guiWidth() / 2, y = g.guiHeight() / 2 - 58;
 		int n = 5, x0 = cx - n * cell / 2;
 		for (int i = 0; i < n; i++) {
