@@ -541,7 +541,19 @@ public class ClickGui extends Screen {
 					if (visible) areas.add(new Area(a1, y, a1 + segW, y + 15, (btn, xx, yy) -> md.pick(idx)));
 				}
 			} else if (st instanceof Setting.Mode md) {
-				int pw = Math.max(90, w(md.get()) + 40), px = x2 - pw;
+				boolean packPicker = m == PvpPacks.INSTANCE;
+				int pw = Math.max(90, w(md.get()) + 40), px = x2 - pw - (packPicker ? 20 : 0);
+				if (packPicker) {
+					// The icon is rendered from the currently applied resource-pack stack, so it previews the real texture.
+					var preview = PvpPacks.previewItem(st.name);
+					if (!preview.isEmpty()) {
+						g.pose().pushMatrix();
+						g.pose().translate(x2 - pw - 18, y - 1);
+						g.pose().scale(0.9f);
+						g.item(preview, 0, 0);
+						g.pose().popMatrix();
+					}
+				}
 				Render.round(g, px, y, x2, y + 15, 7, 0xFF26252D);
 				Render.outline(g, px, y, x2, y + 15, 7, LINE);
 				t(g, "‹", px + 7, y + 4, SUB);
