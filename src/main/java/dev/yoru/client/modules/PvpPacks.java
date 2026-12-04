@@ -42,6 +42,12 @@ public class PvpPacks extends Module {
 	static {
 		FIXED.put("Totem", new String[]{"assets/minecraft/textures/item/totem_of_undying.png", "assets/minecraft/models/item/totem_of_undying.json", "assets/minecraft/items/totem_of_undying.json"});
 		FIXED.put("Crystal", new String[]{"assets/minecraft/textures/entity/end_crystal/end_crystal.png"});
+		FIXED.put("Golden Apple", new String[]{"assets/minecraft/textures/item/golden_apple.png", "assets/minecraft/textures/item/enchanted_golden_apple.png", "assets/minecraft/models/item/golden_apple.json", "assets/minecraft/models/item/enchanted_golden_apple.json", "assets/minecraft/items/golden_apple.json", "assets/minecraft/items/enchanted_golden_apple.json"});
+		FIXED.put("Ender Pearl", new String[]{"assets/minecraft/textures/item/ender_pearl.png", "assets/minecraft/models/item/ender_pearl.json", "assets/minecraft/items/ender_pearl.json"});
+		FIXED.put("Obsidian", new String[]{"assets/minecraft/blockstates/obsidian.json", "assets/minecraft/models/block/obsidian.json", "assets/minecraft/textures/block/obsidian.png"});
+		FIXED.put("Armor", new String[]{"assets/minecraft/textures/models/armor/leather_layer_1.png", "assets/minecraft/textures/models/armor/iron_layer_1.png", "assets/minecraft/textures/models/armor/diamond_layer_1.png", "assets/minecraft/textures/models/armor/netherite_layer_1.png", "assets/minecraft/textures/models/armor/gold_layer_1.png"});
+		FIXED.put("Inventory", new String[]{"assets/minecraft/textures/gui/sprites/container/inventory.png", "assets/minecraft/textures/gui/container/inventory.png", "assets/minecraft/textures/gui/sprites/container/slot.png"});
+		FIXED.put("HUD", new String[]{"assets/minecraft/textures/gui/sprites/hud/hotbar.png", "assets/minecraft/textures/gui/sprites/hud/hotbar_selection.png", "assets/minecraft/textures/gui/sprites/hud/crosshair.png", "assets/minecraft/textures/gui/sprites/hud/heart/full.png", "assets/minecraft/textures/gui/sprites/hud/food/full.png"});
 		FIXED.put("Sky", new String[]{"assets/minecraft/textures/environment/sun.png", "assets/minecraft/textures/environment/moon_phases.png",
 				"assets/minecraft/textures/environment/clouds.png", "assets/minecraft/textures/environment/end_sky.png"});
 	}
@@ -53,6 +59,12 @@ public class PvpPacks extends Module {
 	private final Setting.Mode pickaxe = add(new Setting.Mode("Pickaxe", 0, "Vanilla"));
 	private final Setting.Mode totem = add(new Setting.Mode("Totem", 0, "Vanilla"));
 	private final Setting.Mode crystal = add(new Setting.Mode("Crystal", 0, "Vanilla"));
+	private final Setting.Mode goldenApple = add(new Setting.Mode("Golden Apple", 0, "Vanilla"));
+	private final Setting.Mode enderPearl = add(new Setting.Mode("Ender Pearl", 0, "Vanilla"));
+	private final Setting.Mode obsidian = add(new Setting.Mode("Obsidian", 0, "Vanilla"));
+	private final Setting.Mode armor = add(new Setting.Mode("Armor", 0, "Vanilla"));
+	private final Setting.Mode inventory = add(new Setting.Mode("Inventory", 0, "Vanilla"));
+	private final Setting.Mode hud = add(new Setting.Mode("HUD", 0, "Vanilla"));
 	private String applied;
 	private int scan;
 
@@ -102,6 +114,12 @@ public class PvpPacks extends Module {
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(totem, all, FIXED.get("Totem"));
 		set(crystal, all, FIXED.get("Crystal"));
+		set(goldenApple, all, FIXED.get("Golden Apple"));
+		set(enderPearl, all, FIXED.get("Ender Pearl"));
+		set(obsidian, all, FIXED.get("Obsidian"));
+		set(armor, all, FIXED.get("Armor"));
+		set(inventory, all, FIXED.get("Inventory"));
+		set(hud, all, FIXED.get("HUD"));
 	}
 
 	static void set(Setting.Mode m, List<Path> all, String[] probe) {
@@ -113,16 +131,20 @@ public class PvpPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 100 == 0) refresh();
-		String want = sword.get() + "|" + pickaxe.get() + "|" + totem.get() + "|" + crystal.get() + "|" + skyWant;
+		String want = String.join("|", sword.get(), pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
+				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant);
 		if (!want.equals(applied)) { applied = want; apply(want); }
 	}
 
 	@Override
-	public void onDisable() { applied = null; apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla"); }
+	public void onDisable() {
+		applied = null;
+		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
+	}
 
 	private void apply(String want) {
 		Path dir = packsDir().resolve(MIX);
-		boolean any = !want.equals("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
+		boolean any = !java.util.Arrays.stream(want.split("\\|", -1)).allMatch("Vanilla"::equals);
 		String built = read(dir.resolve("yoru.txt"));
 		boolean changed = false;
 		if (any && !want.equals(built)) {
@@ -147,7 +169,7 @@ public class PvpPacks extends Module {
 		if (Files.exists(dir)) try (Stream<Path> s = Files.walk(dir)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
 		Files.createDirectories(dir);
 		String[] pick = want.split("\\|", -1);
-		String[] kinds = {"sword", "pickaxe", "totem", "crystal", "sky"};
+		String[] kinds = {"sword", "pickaxe", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
 		JsonObject meta = null;
 		int copied = 0;
 		for (int k = 0; k < pick.length; k++) {
@@ -164,7 +186,7 @@ public class PvpPacks extends Module {
 						copied += pk.copyTree("assets/minecraft/textures/item/" + t + "_" + kinds[k] + ".png", dir);
 					}
 				} else {
-					for (String rel : FIXED.get(k == 2 ? "Totem" : k == 3 ? "Crystal" : "Sky")) copied += pk.copyTree(rel, dir);
+					for (String rel : FIXED.get(kinds[k])) copied += pk.copyTree(rel, dir);
 				}
 				pk.copyRaw("pack.png", dir);
 			} finally { if (zip != null) zip.close(); }
