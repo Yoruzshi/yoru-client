@@ -55,8 +55,16 @@ jobs:
           VERSION=$(grep '^version=' gradle.properties | cut -d= -f2)-b${{ github.run_number }}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           LOADER=$(grep '^loader_version=' gradle.properties | cut -d= -f2) VERSION=$VERSION python3 .github/scripts/make_mrpack.py
-      - name: publish release
+      - name: upload mrpack artifact
         if: steps.gametest.outcome == 'success'
+        uses: actions/upload-artifact@v5
+        with:
+          name: Yoru-Client-${{ env.VERSION }}
+          path: Yoru-Client-${{ env.VERSION }}.mrpack
+          if-no-files-found: error
+          retention-days: 30
+      - name: publish release
+        if: steps.gametest.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
