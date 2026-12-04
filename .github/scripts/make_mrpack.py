@@ -8,7 +8,7 @@ import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
 # Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
-REQUIRED_MODS = {"not-enough-animations", "fabric-api"}
+REQUIRED_MODS = {"hotbar-keybinds", "not-enough-animations", "fabric-api"}
 MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow"]
