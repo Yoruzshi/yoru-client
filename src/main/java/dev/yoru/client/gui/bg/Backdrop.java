@@ -1,6 +1,6 @@
 package dev.yoru.client.gui.bg;
 
-import dev.yoru.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import dev.yoru.client.util.Render;
 import net.minecraft.client.Minecraft;
 
