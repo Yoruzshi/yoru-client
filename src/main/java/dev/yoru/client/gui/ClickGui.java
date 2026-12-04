@@ -41,8 +41,13 @@ public class ClickGui extends Screen {
 	private static final int W = 520, H = 310, SIDE = 118;
 	private static final Style UI = font("ui"), BOLD = font("ui_bold"), BIG = font("ui_big");
 	// palette
-	private static final int BG = 0xF0131217, SIDEBAR = 0x40000000, CARD = 0xFF1B1A20, CARD_HI = 0xFF222128, LINE = 0x14FFFFFF,
-			TEXT = 0xFFECECF1, SUB = 0xFF8D8B98, DIM = 0xFF5C5A68;
+	private static final int LINE = 0x14FFFFFF, TEXT = 0xFFECECF1, SUB = 0xFF8D8B98, DIM = 0xFF5C5A68;
+
+	// Read the active client theme at draw time so Glass/Solid/Gradient/Transparent changes apply immediately.
+	private static int bgColor() { return Theme.INSTANCE.panel(); }
+	private static int sidebarColor() { return Render.alpha(0x000000, Theme.INSTANCE.style.is("Transparent") ? 28 : Theme.INSTANCE.style.is("Solid") ? 150 : 72); }
+	private static int cardColor() { return Render.lerp(Theme.INSTANCE.panel(), 0xFF393743, Theme.INSTANCE.style.is("Transparent") ? 0.18f : 0.34f); }
+	private static int cardHover() { return Render.lerp(cardColor(), accent(255), 0.16f); }
 	private static final float[] DOTS = {0.92f, 0.78f, 0.67f, 0.58f, 0.36f, 0.12f, 0.0f};
 
 	private View view = View.HOME;
