@@ -1,0 +1,30 @@
+package dev.yoru.client.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import dev.yoru.client.gui.YoruTitleScreen;
+import dev.yoru.client.modules.MainMenu;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.NarratorStatus;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+
+/** Replace vanilla title before it renders and silence narration before screen announcements. */
+@Mixin(Minecraft.class)
+public abstract class TitleScreenMixin {
+    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+    private void yoru$replaceVanillaTitleAndDisableNarrator(Screen screen, CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mc.options != null && mc.options.narrator().get() != NarratorStatus.OFF) {
+            mc.options.narrator().set(NarratorStatus.OFF);
+            mc.options.save();
+        }
+        if (screen instanceof TitleScreen && MainMenu.INSTANCE != null && MainMenu.INSTANCE.isEnabled()) {
+            mc.setScreen(new YoruTitleScreen());
+            ci.cancel();
+        }
+    }
+}
