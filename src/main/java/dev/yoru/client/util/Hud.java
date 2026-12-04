@@ -1,6 +1,6 @@
 package dev.yoru.client.util;
 
-import dev.yoru.client.modules.Theme;
+import dev.yoru.client.modules.HudTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -9,7 +9,8 @@ public final class Hud {
 	private Hud() {}
 
 	public static void pill(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
-		Theme t = Theme.INSTANCE;
+		HudTheme t = HudTheme.INSTANCE;
+		if (t == null) { Render.round(g, x1, y1, x2, y2, 5, 0xA010131B); return; }
 		Render.round(g, x1, y1, x2, y2, 5, t.panel());
 		Render.outline(g, x1, y1, x2, y2, 5, t.accent((int) (t.outlineOpacity.value * 255), x1 / 300f));
 	}
