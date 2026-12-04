@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.TitleScreen;
 
 /** Smoke test run in CI: boots the real client, opens our screens, turns modules on, saves screenshots. */
 public class YoruGameTest implements FabricClientGameTest {
@@ -262,6 +263,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		}
+		// Fabric's client gametest runner requires the vanilla TitleScreen sentinel after tests.
+		// The actual client still boots into YoruTitleScreen via the screen interception mixin.
+		ctx.setScreen(TitleScreen::new);
+		ctx.waitTicks(2);
 	}
 
 	private static void setMode(String module, String setting, int idx) {
