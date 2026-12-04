@@ -170,7 +170,7 @@ public class ClickGui extends Screen {
 		g.pose().pushMatrix();
 		g.pose().scale(s);
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
-		Render.round(g, x0, y0, x0 + W, y0 + H, 12, BG);
+		Render.round(g, x0, y0, x0 + W, y0 + H, 12, bgColor());
 		Render.outline(g, x0, y0, x0 + W, y0 + H, 12, 0x1CFFFFFF);
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
@@ -196,7 +196,7 @@ public class ClickGui extends Screen {
 
 	// ---------------------------------------------------------------- sidebar
 	private void sidebar(GuiGraphicsExtractor g, int mx, int my, int x0, int y0) {
-		Render.round(g, x0 + 1, y0 + 1, x0 + SIDE, y0 + H - 1, 11, SIDEBAR);
+		Render.round(g, x0 + 1, y0 + 1, x0 + SIDE, y0 + H - 1, 11, sidebarColor());
 		// logo
 		int lx = x0 + 12, ly = y0 + 12;
 		Render.round(g, lx, ly, lx + 18, ly + 18, 5, accent(255));
@@ -263,7 +263,7 @@ public class ClickGui extends Screen {
 		t(g, sub, x1, y0 + 30, SUB);
 		if (searchBox) {
 			int sx = x2 - 132, sy = y0 + 12;
-			Render.round(g, sx, sy, x2, sy + 18, 6, CARD);
+			Render.round(g, sx, sy, x2, sy + 18, 6, cardColor());
 			Render.outline(g, sx, sy, x2, sy + 18, 6, search.isEmpty() ? LINE : accent(150));
 			g.text(font, "⌕", sx + 7, sy + 5, SUB, false);
 			t(g, search.isEmpty() ? "Search for a module" : search + (System.currentTimeMillis() / 500 % 2 == 0 ? "|" : ""), sx + 18, sy + 5, search.isEmpty() ? DIM : TEXT);
@@ -272,7 +272,7 @@ public class ClickGui extends Screen {
 	}
 
 	private void card(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
-		Render.round(g, x1, y1, x2, y2, 8, CARD);
+		Render.round(g, x1, y1, x2, y2, 8, cardColor());
 		Render.outline(g, x1, y1, x2, y2, 8, LINE);
 	}
 
@@ -285,7 +285,7 @@ public class ClickGui extends Screen {
 
 		// profile banner
 		int by2 = y + 50;
-		Render.round(g, x1, y, x2, by2, 9, Render.lerp(CARD, accent(255), 0.22f));
+		Render.round(g, x1, y, x2, by2, 9, Render.lerp(cardColor(), accent(255), 0.22f));
 		Render.outline(g, x1, y, x2, by2, 9, accent(90));
 		avatar(g, x1 + 10, y + 10, 30);
 		tb(g, minecraft.getUser().getName(), x1 + 48, y + 9, TEXT);
@@ -387,7 +387,7 @@ public class ClickGui extends Screen {
 
 	private void bottomCard(GuiGraphicsExtractor g, int mx, int my, int x1, int y1, int x2, int y2, String head, String title, String sub, String action, Runnable r) {
 		boolean hov = Render.hover(mx, my, x1, y1, x2, y2);
-		Render.round(g, x1, y1, x2, y2, 8, hov ? CARD_HI : CARD);
+		Render.round(g, x1, y1, x2, y2, 8, hov ? cardHover() : cardColor());
 		Render.outline(g, x1, y1, x2, y2, 8, LINE);
 		t(g, head, x1 + 10, y1 + 8, DIM);
 		tb(g, title, x1 + 10, y1 + 20, TEXT);
@@ -446,7 +446,7 @@ public class ClickGui extends Screen {
 		boolean vis = y2 > clipTop && y1 < clipBottom;
 		if (!vis) return y2;
 		boolean hov = Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y1 + 36, clipBottom));
-		Render.round(g, x1, y1, x2, y2, 8, exp ? Render.lerp(CARD, accent(255), 0.08f) : hov ? CARD_HI : CARD);
+		Render.round(g, x1, y1, x2, y2, 8, exp ? Render.lerp(cardColor(), accent(255), 0.08f) : hov ? cardHover() : cardColor());
 		Render.outline(g, x1, y1, x2, y2, 8, exp ? accent(140) : m.isEnabled() ? accent(60) : LINE);
 		var icon = Icons.of(m);
 		int tx = x1 + 10;
@@ -589,7 +589,7 @@ public class ClickGui extends Screen {
 
 	private void drawDot(GuiGraphicsExtractor g, int cx, int cy, int r, float hue, boolean rainbow, boolean sel) {
 		if (sel) Render.round(g, cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2, r + 2, 0xFFFFFFFF);
-		if (sel) Render.round(g, cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, r + 1, BG);
+		if (sel) Render.round(g, cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, r + 1, bgColor());
 		if (rainbow) {
 			for (int i = 0; i < r * 2; i++) {
 				int c = java.awt.Color.HSBtoRGB(i / (float) (r * 2), 0.6f, 1f) | 0xFF000000;
