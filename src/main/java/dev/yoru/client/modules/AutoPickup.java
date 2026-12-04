@@ -14,7 +14,7 @@ public class AutoPickup extends Module {
 	public static AutoPickup INSTANCE;
 
 	public AutoPickup() {
-		super("Auto Pickup", "Blocks you break go straight into your inventory. If it is full they drop like normal. Singleplayer worlds only.", Category.WORLD, false);
+		super("Auto Pickup", "Blocks you break go straight into your inventory. If it is full they drop like normal. Singleplayer worlds only.", Category.COMBAT, false);
 		INSTANCE = this;
 	}
 

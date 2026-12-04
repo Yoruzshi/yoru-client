@@ -38,7 +38,7 @@ public class CycleTrader extends Module {
 	private int timer, tries, rolls;
 
 	public CycleTrader() {
-		super("Cycle Trader", "Rerolls a librarian until it sells the book you want: look at its lectern (with a spare lectern in your hotbar) and turn this on. Singleplayer worlds only.", Category.WORLD, false);
+		super("Cycle Trader", "Rerolls a librarian until it sells the book you want: look at its lectern (with a spare lectern in your hotbar) and turn this on. Singleplayer worlds only.", Category.COMBAT, false);
 	}
 
 	@Override public boolean singleplayerOnly() { return true; }

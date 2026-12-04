@@ -16,7 +16,7 @@ public class AutoTrader extends Module {
 	private int wait, tries;
 
 	public AutoTrader() {
-		super("Auto Trader", "Pick a trade once and it keeps buying until your items or the villager's stock run out. Singleplayer worlds only.", Category.WORLD, false);
+		super("Auto Trader", "Pick a trade once and it keeps buying until your items or the villager's stock run out. Singleplayer worlds only.", Category.COMBAT, false);
 	}
 
 	@Override public boolean singleplayerOnly() { return true; }

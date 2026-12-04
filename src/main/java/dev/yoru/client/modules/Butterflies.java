@@ -14,7 +14,7 @@ public class Butterflies extends Module implements World3D.Renderer {
 	private final Setting.Num density = add(new Setting.Num("Density", 10, 2, 30, 1));
 	private final Setting.Num range = add(new Setting.Num("Range", 14, 6, 30, 1));
 
-	public Butterflies() { super("Butterflies", "Butterflies drift through the air around you, as an ambient atmosphere effect.", Category.SKY, false); }
+	public Butterflies() { super("Butterflies", "Butterflies drift through the air around you, as an ambient atmosphere effect.", Category.WORLD, false); }
 
 	@Override
 	public void render3D(PoseStack.Pose pose, VertexConsumer buf, float pt) {

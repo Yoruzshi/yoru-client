@@ -15,7 +15,7 @@ public class AutoElytra extends Module {
 	private int lastPress = -100, ground, age;
 
 	public AutoElytra() {
-		super("Auto Elytra Swap", "Jump twice to put on the elytra and start flying; land and your chestplate goes back on. Singleplayer worlds only.", Category.WORLD, false);
+		super("Auto Elytra Swap", "Jump twice to put on the elytra and start flying; land and your chestplate goes back on. Singleplayer worlds only.", Category.COMBAT, false);
 	}
 
 	@Override public boolean singleplayerOnly() { return true; }

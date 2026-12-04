@@ -404,11 +404,6 @@ public class ClickGui extends Screen {
 		String title = search.isEmpty() ? category.title : "Search";
 		String sub = (search.isEmpty() ? blurb(category) : "Results for “" + search + "”") + " · " + on + " of " + list.size() + " active";
 		int top = header(g, mx, my, y0, x1, x2, title, sub, true);
-		if (category == Category.COMBAT && search.isEmpty()) {
-			Render.round(g, x1, top, x2, top + 15, 5, 0x26FF4A5A);
-			t(g, "⚠ Singleplayer only: these turn off by themselves on servers.", x1 + 8, top + 4, 0xFFFF9AA4);
-			top += 20;
-		}
 		int bottom = y0 + H - 10;
 		g.enableScissor(x1 - 2, top, x2 + 2, bottom);
 		int colW = (x2 - x1 - 8) / 2;
@@ -431,8 +426,9 @@ public class ClickGui extends Screen {
 			case SKY -> "Sky, weather and atmosphere";
 			case COSMETICS -> "Things you wear";
 			case HUD -> "Info on your screen";
-			case COMBAT -> "Singleplayer combat tools";
+			case COMBAT -> "Combat tools";
 			case CLIENT -> "How the client looks and works";
+			case PACKS -> "Resource packs and asset pickers";
 		};
 	}
 

@@ -42,7 +42,13 @@ public class PvpPacks extends Module {
 	static {
 		FIXED.put("Totem", new String[]{"assets/minecraft/textures/item/totem_of_undying.png", "assets/minecraft/models/item/totem_of_undying.json", "assets/minecraft/items/totem_of_undying.json"});
 		FIXED.put("Crystal", new String[]{"assets/minecraft/textures/entity/end_crystal/end_crystal.png"});
+		FIXED.put("Sky", new String[]{"assets/minecraft/textures/environment/sun.png", "assets/minecraft/textures/environment/moon_phases.png",
+				"assets/minecraft/textures/environment/clouds.png", "assets/minecraft/textures/environment/end_sky.png"});
 	}
+	/** Set by the separate Sky module (Category.SKY), merged into the same overlay pack as everything else here. */
+	private static volatile String skyWant = "Vanilla";
+	public static void setSky(String name) { skyWant = name; }
+	public static final String[] SKY_PROBE = FIXED.get("Sky");
 	private final Setting.Mode sword = add(new Setting.Mode("Sword", 0, "Vanilla"));
 	private final Setting.Mode pickaxe = add(new Setting.Mode("Pickaxe", 0, "Vanilla"));
 	private final Setting.Mode totem = add(new Setting.Mode("Totem", 0, "Vanilla"));
@@ -51,14 +57,14 @@ public class PvpPacks extends Module {
 	private int scan;
 
 	public PvpPacks() {
-		super("PvP Packs", "Your own mini vault: pick the sword, pickaxe, totem and crystal from your bundled packs, independently of each other.", Category.VISUALS, true);
+		super("PvP Packs", "Your own mini vault: pick the sword, pickaxe, totem and crystal from your bundled packs, independently of each other.", Category.PACKS, true);
 		INSTANCE = this;
 		refresh();
 	}
 
 	public static Path packsDir() { return FabricLoader.getInstance().getGameDir().resolve("resourcepacks"); }
 
-	private static List<Path> packs() {
+	static List<Path> packs() {
 		List<Path> out = new ArrayList<>();
 		try (Stream<Path> s = Files.list(packsDir())) {
 			s.filter(p -> !p.getFileName().toString().equals(MIX))
@@ -68,7 +74,7 @@ public class PvpPacks extends Module {
 		return out;
 	}
 
-	private static boolean has(Path pack, String... rels) {
+	static boolean has(Path pack, String... rels) {
 		FileSystem zip = pack.toString().endsWith(".zip") ? null : null;
 		try {
 			zip = pack.toString().endsWith(".zip") ? FileSystems.newFileSystem(pack) : null;
@@ -98,7 +104,7 @@ public class PvpPacks extends Module {
 		set(crystal, all, FIXED.get("Crystal"));
 	}
 
-	private static void set(Setting.Mode m, List<Path> all, String[] probe) {
+	static void set(Setting.Mode m, List<Path> all, String[] probe) {
 		List<String> names = new ArrayList<>(List.of("Vanilla"));
 		for (Path p : all) if (has(p, probe)) names.add(p.getFileName().toString());
 		m.setModes(names.toArray(String[]::new));
@@ -107,16 +113,16 @@ public class PvpPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 100 == 0) refresh();
-		String want = sword.get() + "|" + pickaxe.get() + "|" + totem.get() + "|" + crystal.get();
+		String want = sword.get() + "|" + pickaxe.get() + "|" + totem.get() + "|" + crystal.get() + "|" + skyWant;
 		if (!want.equals(applied)) { applied = want; apply(want); }
 	}
 
 	@Override
-	public void onDisable() { applied = null; apply("Vanilla|Vanilla|Vanilla|Vanilla"); }
+	public void onDisable() { applied = null; apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla"); }
 
 	private void apply(String want) {
 		Path dir = packsDir().resolve(MIX);
-		boolean any = !want.equals("Vanilla|Vanilla|Vanilla|Vanilla");
+		boolean any = !want.equals("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
 		String built = read(dir.resolve("yoru.txt"));
 		boolean changed = false;
 		if (any && !want.equals(built)) {
@@ -141,7 +147,7 @@ public class PvpPacks extends Module {
 		if (Files.exists(dir)) try (Stream<Path> s = Files.walk(dir)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
 		Files.createDirectories(dir);
 		String[] pick = want.split("\\|", -1);
-		String[] kinds = {"sword", "pickaxe", "totem", "crystal"};
+		String[] kinds = {"sword", "pickaxe", "totem", "crystal", "sky"};
 		JsonObject meta = null;
 		int copied = 0;
 		for (int k = 0; k < pick.length; k++) {
@@ -158,7 +164,7 @@ public class PvpPacks extends Module {
 						copied += pk.copyTree("assets/minecraft/textures/item/" + t + "_" + kinds[k] + ".png", dir);
 					}
 				} else {
-					for (String rel : FIXED.get(k == 2 ? "Totem" : "Crystal")) copied += pk.copyTree(rel, dir);
+					for (String rel : FIXED.get(k == 2 ? "Totem" : k == 3 ? "Crystal" : "Sky")) copied += pk.copyTree(rel, dir);
 				}
 				pk.copyRaw("pack.png", dir);
 			} finally { if (zip != null) zip.close(); }
