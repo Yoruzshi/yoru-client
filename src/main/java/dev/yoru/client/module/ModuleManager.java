@@ -6,7 +6,7 @@ import dev.yoru.client.modules.*;
 
 public final class ModuleManager {
 	public static final List<Module> MODULES = List.of(
-			new Theme(), new MainMenu(), new FpsBoost(), new AutoPickup(), new AutoTrader(), new CycleTrader(), new AutoElytra(), new PvpPacks(), new SkyPacks(), new LowFire(), new LowShield(), new FovChanger(),
+			new Theme(), new HudTheme(), new MainMenu(), new FpsBoost(), new AutoPickup(), new AutoTrader(), new CycleTrader(), new AutoElytra(), new PvpPacks(), new SkyPacks(), new LowFire(), new LowShield(), new FovChanger(),
 			new Zoom(), new Fullbright(), new FancyViewModel(),
 			new NoVignette(), new ParticleLimiter(), new ToggleKeys(), new SnapLook(), new LowHealthWarning(), new Hitboxes(), new ItemScroller(),
 			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(), new AncientDebrisESP(),
