@@ -52,6 +52,9 @@ public class YoruClient implements ClientModInitializer {
 			if (Crosshair.INSTANCE.isEnabled()) Crosshair.INSTANCE.draw(g);
 			else vanilla.extractRenderState(g, delta);
 		});
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "lowhealth"), (g, delta) -> {
+			if (dev.yoru.client.modules.LowHealthWarning.INSTANCE != null) dev.yoru.client.modules.LowHealthWarning.INSTANCE.draw(g);
+		});
 		World3D.init();
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
 			if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new CosmeticLayer(avatar));
