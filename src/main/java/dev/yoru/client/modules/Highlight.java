@@ -47,7 +47,7 @@ public class Highlight extends Module implements World3D.Renderer {
 		if (!isEnabled() || e == mc.player) return false;
 		if (e instanceof Player) return players.value;
 		if (e instanceof ItemEntity) return items.value;
-		if (e instanceof net.minecraft.world.entity.EndCrystal) return endCrystals.value;
+		if (e instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal) return endCrystals.value;
 		MobCategory c = e.getType().getCategory();
 		if (c == MobCategory.MONSTER) return monsters.value;
 		if (c != MobCategory.MISC) return animals.value;
@@ -58,7 +58,7 @@ public class Highlight extends Module implements World3D.Renderer {
 		if (typeColors.value) {
 			if (e instanceof Player) return 0x55AAFF;
 			if (e instanceof ItemEntity) return 0xFFD84A;
-			if (e instanceof net.minecraft.world.entity.EndCrystal) return 0xFF55FF;
+			if (e instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal) return 0xFF55FF;
 			if (e.getType().getCategory() == MobCategory.MONSTER) return 0xFF4A5A;
 			return 0x6CFF7A;
 		}
