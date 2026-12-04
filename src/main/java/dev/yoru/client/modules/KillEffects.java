@@ -33,14 +33,25 @@ public class KillEffects extends Module implements World3D.Renderer {
 		INSTANCE = this;
 	}
 
-	void target(LivingEntity e) { target = e; hitAt = System.currentTimeMillis(); }
+	/** Called when the local player starts an attack on a living entity. */
+	public void trackTarget(LivingEntity e) {
+		if (e == null || e == mc.player) return;
+		target = e;
+		hitAt = System.currentTimeMillis();
+	}
 
 	@Override
 	public void onTick() {
-		if (target == null || mc.level == null) return;
-		if (System.currentTimeMillis() - hitAt > 4000) { target = null; return; }
-		if (target.isDeadOrDying() || target.isRemoved()) { play(target.getX(), target.getY(), target.getZ(), target.getBbHeight()); target = null; }
-		long now = System.currentTimeMillis(); impacts.removeIf(i -> now - i.start() > 1800);
+		long now = System.currentTimeMillis();
+		if (target != null) {
+			if (mc.level == null || mc.player == null || now - hitAt > 4000) {
+				target = null;
+			} else if (target.isDeadOrDying() || target.isRemoved()) {
+				play(target.getX(), target.getY(), target.getZ(), target.getBbHeight());
+				target = null;
+			}
+		}
+		impacts.removeIf(i -> now - i.start() > 1800);
 	}
 
 	/** Public so the HUD/test can preview it. */
