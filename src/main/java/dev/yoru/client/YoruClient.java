@@ -54,7 +54,6 @@ public class YoruClient implements ClientModInitializer {
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "lowhealth"), (g, delta) -> {
 			if (dev.yoru.client.modules.LowHealthWarning.INSTANCE != null) dev.yoru.client.modules.LowHealthWarning.INSTANCE.draw(g);
-			if (dev.yoru.client.modules.ItemScroller.INSTANCE != null) dev.yoru.client.modules.ItemScroller.INSTANCE.draw(g);
 		});
 		World3D.init();
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
