@@ -17,6 +17,7 @@ import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
 import dev.yoru.client.module.Setting;
 import dev.yoru.client.modules.Theme;
+import dev.yoru.client.modules.PvpPacks;
 import dev.yoru.client.util.Render;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
