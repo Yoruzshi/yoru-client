@@ -387,15 +387,16 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
-	/** The 🌸 logo: a sakura flower turning slowly. */
+	/** Yoru's 🌑 moon mark: a dark full moon with a softly animated accent rim and crater details. */
 	private void flower(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
-		if (alpha < 0.05f || !sprites()) return;
-		g.pose().pushMatrix();
-		g.pose().translate(cx, cy);
-		g.pose().rotate((float) (now / 6000.0));
-		g.pose().scale(alpha);
-		BgTextures.draw(g, "sprites", "flower", -r, -r, r * 2, r * 2);
-		g.pose().popMatrix();
+		if (alpha < 0.05f) return;
+		int a = Math.max(0, Math.min(255, (int) (255 * alpha)));
+		float pulse = 1f + 0.035f * (float) Math.sin(now / 900.0);
+		int outer = (int) (r * pulse);
+		disc(g, cx, cy, outer, Theme.INSTANCE.accent(a, 0));
+		disc(g, cx, cy, Math.max(1, outer - 2), Render.alpha(0x090B14, a));
+		ellipse(g, cx - r * .27f, cy - r * .22f, r * .16f, r * .11f, Render.alpha(0x343747, (int) (a * .62f)));
+		ellipse(g, cx + r * .25f, cy + r * .18f, r * .10f, r * .08f, Render.alpha(0x343747, (int) (a * .48f)));
 	}
 
 	/** Four-point star logo made of tapered bars, gently turning. */
