@@ -4,7 +4,7 @@
   python3 make_mrpack.py            -> writes the .mrpack (needs build/libs jar)
   python3 make_mrpack.py --fetch D  -> downloads the same mods to D/mods and packs to D/resourcepacks (for CI tests)
 """
-import hashlib, json, os, sys, urllib.request, zipfile, glob, urllib.parse
+import hashlib, io, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.3"
 # Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
@@ -21,6 +21,54 @@ API = "https://api.modrinth.com/v2"
 def get(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         return r.read()
+
+def sanitize_pack_bytes(data, label):
+    """Validate a resource-pack archive and repair 1.21+ pack format ranges."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as src:
+            bad = src.testzip()
+            if bad:
+                raise zipfile.BadZipFile(f"CRC failure in {bad}")
+            entries = [(info.filename, src.read(info)) for info in src.infolist() if not info.is_dir()]
+        repaired = []
+        for name, content in entries:
+            if name.rsplit("/", 1)[-1] == "pack.mcmeta":
+                meta = json.loads(content.decode("utf-8-sig"))
+                pack = meta.get("pack")
+                if isinstance(pack, dict):
+                    fmt = pack.get("pack_format")
+                    if isinstance(fmt, int) and fmt > 64:
+                        pack.setdefault("min_format", fmt)
+                        pack.setdefault("max_format", fmt)
+                        content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
+            repaired.append((name, content))
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+            for name, content in repaired:
+                dst.writestr(name, content)
+        return out.getvalue()
+    except Exception as e:
+        print(f"! skipping invalid resource pack {label}: {e}")
+        return None
+
+
+def sanitize_dir(root):
+    folder = os.path.join(root, "resourcepacks")
+    if not os.path.isdir(folder):
+        return
+    for name in os.listdir(folder):
+        path = os.path.join(folder, name)
+        if not os.path.isfile(path) or not name.lower().endswith(".zip"):
+            continue
+        with open(path, "rb") as fh:
+            cleaned = sanitize_pack_bytes(fh.read(), name)
+        if cleaned is None:
+            os.remove(path)
+        else:
+            with open(path, "wb") as fh:
+                fh.write(cleaned)
+
+
 
 def versions(project, loader=True, mc=True):
     q = {}
@@ -77,22 +125,32 @@ unresolved_required = REQUIRED_MODS - resolved_mods
 if unresolved_required:
     raise SystemExit("Refusing to publish an incomplete pack; required mods unavailable for Minecraft " + MC + ": " + ", ".join(sorted(unresolved_required)))
 
+if len(sys.argv) > 2 and sys.argv[1] == "--sanitize":
+    sanitize_dir(sys.argv[2])
+    sys.exit(0)
+
 if len(sys.argv) > 2 and sys.argv[1] == "--fetch":
     for f in files:
         out = os.path.join(sys.argv[2], f["path"])
         os.makedirs(os.path.dirname(out), exist_ok=True)
         data = get(f["downloads"][0])
         assert hashlib.sha1(data).hexdigest() == f["hashes"]["sha1"], f["path"]
+        if f["path"].startswith("resourcepacks/"):
+            data = sanitize_pack_bytes(data, f["path"])
+            if data is None:
+                continue
         with open(out, "wb") as fh: fh.write(data)
         print("fetched", f["path"])
     sys.exit(0)
 
 loader = os.environ.get("LOADER", "0.20.1")
 version = os.environ.get("VERSION", "dev")
+pack_entries = [f for f in files if f["path"].startswith("resourcepacks/")]
 index = {
     "formatVersion": 1, "game": "minecraft", "versionId": version,
     "name": "Yoru Client", "summary": "Yoru Client for Minecraft 26.3",
-    "files": files, "dependencies": {"minecraft": MC, "fabric-loader": loader},
+    "files": [f for f in files if not f["path"].startswith("resourcepacks/")],
+    "dependencies": {"minecraft": MC, "fabric-loader": loader},
 }
 jar = [p for p in glob.glob("build/libs/yoru-client-*.jar") if not p.endswith("-sources.jar")][0]
 out = f"Yoru-Client-{version}.mrpack"
@@ -103,8 +161,18 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for v in glob.glob("vendor/mods/*.jar"):
         z.write(v, f"overrides/mods/{os.path.basename(v)}")
         print(f"+ vendor mod {os.path.basename(v)}")
-    # vendor resourcepacks (PvP packs the user supplied directly): ship as-is, already .zip packs
+    # Modrinth resourcepacks are vendored after validation/metadata repair so broken archives never enter the instance.
+    for f in pack_entries:
+        data = get(f["downloads"][0])
+        assert hashlib.sha1(data).hexdigest() == f["hashes"]["sha1"], f["path"]
+        cleaned = sanitize_pack_bytes(data, f["path"])
+        if cleaned is not None:
+            z.writestr(f"overrides/{f['path']}", cleaned, zipfile.ZIP_DEFLATED)
+    # User-supplied resourcepacks are also validated; malformed ZIPs are skipped rather than breaking pack discovery.
     for v in glob.glob("vendor/resourcepacks/*.zip"):
-        z.write(v, f"overrides/resourcepacks/{os.path.basename(v)}", zipfile.ZIP_STORED)
+        with open(v, "rb") as fh:
+            cleaned = sanitize_pack_bytes(fh.read(), os.path.basename(v))
+        if cleaned is not None:
+            z.writestr(f"overrides/resourcepacks/{os.path.basename(v)}", cleaned, zipfile.ZIP_DEFLATED)
         print(f"+ vendor resourcepack {os.path.basename(v)}")
 print("built", out)
