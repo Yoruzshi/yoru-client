@@ -1,0 +1,12 @@
+Compiled from "ClientAsset.java"
+public final class net.minecraft.core.ClientAsset$DownloadedTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
+  private final net.minecraft.resources.Identifier texturePath;
+  private final java.lang.String url;
+  public net.minecraft.core.ClientAsset$DownloadedTexture(net.minecraft.resources.Identifier, java.lang.String);
+  public net.minecraft.resources.Identifier id();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.Identifier texturePath();
+  public java.lang.String url();
+}

@@ -1,0 +1,23 @@
+Compiled from "ThrownEnderpearl.java"
+public class net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile {
+  private long ticketTimer;
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  protected net.minecraft.world.item.Item getDefaultItem();
+  protected void setOwner(net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.Entity>);
+  private void deregisterFromCurrentOwner();
+  private void registerToCurrentOwner();
+  public net.minecraft.world.entity.Entity getOwner();
+  private static net.minecraft.world.entity.Entity findOwnerIncludingDeadPlayer(net.minecraft.server.level.ServerLevel, java.util.UUID);
+  protected void onHitEntity(net.minecraft.world.phys.EntityHitResult);
+  protected void onHit(net.minecraft.world.phys.HitResult);
+  private static boolean isAllowedToTeleportOwner(net.minecraft.world.entity.Entity, net.minecraft.world.level.Level);
+  public void tick();
+  private void playSound(net.minecraft.world.level.Level, net.minecraft.world.phys.Vec3);
+  public net.minecraft.world.entity.Entity teleport(net.minecraft.world.level.portal.TeleportTransition);
+  public boolean canTeleport(net.minecraft.world.level.Level, net.minecraft.world.level.Level);
+  protected void onInsideBlock(net.minecraft.world.level.block.state.BlockState);
+  public void onRemoval(net.minecraft.world.entity.Entity$RemovalReason);
+  public void onAboveBubbleColumn(boolean, net.minecraft.core.BlockPos);
+  public void onInsideBubbleColumn(boolean);
+}

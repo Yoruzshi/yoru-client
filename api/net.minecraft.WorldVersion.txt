@@ -1,0 +1,10 @@
+Compiled from "WorldVersion.java"
+public interface net.minecraft.WorldVersion {
+  public abstract net.minecraft.world.level.storage.DataVersion dataVersion();
+  public abstract java.lang.String id();
+  public abstract java.lang.String name();
+  public abstract int protocolVersion();
+  public abstract net.minecraft.server.packs.metadata.pack.PackFormat packVersion(net.minecraft.server.packs.PackType);
+  public abstract java.util.Date buildTime();
+  public abstract boolean stable();
+}

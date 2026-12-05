@@ -1,0 +1,43 @@
+Compiled from "MerchantMenu.java"
+public class net.minecraft.world.inventory.MerchantMenu extends net.minecraft.world.inventory.AbstractContainerMenu {
+  protected static final int PAYMENT1_SLOT;
+  protected static final int PAYMENT2_SLOT;
+  protected static final int RESULT_SLOT;
+  private static final int INV_SLOT_START;
+  private static final int INV_SLOT_END;
+  private static final int USE_ROW_SLOT_START;
+  private static final int USE_ROW_SLOT_END;
+  private static final int SELLSLOT1_X;
+  private static final int SELLSLOT2_X;
+  private static final int BUYSLOT_X;
+  private static final int ROW_Y;
+  private final net.minecraft.world.item.trading.Merchant trader;
+  private final net.minecraft.world.inventory.MerchantContainer tradeContainer;
+  private int merchantLevel;
+  private boolean showProgressBar;
+  private boolean canRestock;
+  public net.minecraft.world.inventory.MerchantMenu(int, net.minecraft.world.entity.player.Inventory);
+  public net.minecraft.world.inventory.MerchantMenu(int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.item.trading.Merchant);
+  public void setShowProgressBar(boolean);
+  public void slotsChanged(net.minecraft.world.Container);
+  public void updateSellItem();
+  public void setSelectionHint(int);
+  public boolean stillValid(net.minecraft.world.entity.player.Player);
+  public int getTraderXp();
+  public int getFutureTraderXp();
+  public void setXp(int);
+  public int getTraderLevel();
+  public void setMerchantLevel(int);
+  public void setCanRestock(boolean);
+  public boolean canRestock();
+  public boolean canTakeItemForPickAll(net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.Slot);
+  public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player, int);
+  private void playTradeSound();
+  public void removed(net.minecraft.world.entity.player.Player);
+  public void tryMoveItems(int);
+  private void moveFromInventoryToPaymentSlot(int, net.minecraft.world.item.trading.ItemCost);
+  public void setOffers(net.minecraft.world.item.trading.MerchantOffers);
+  public net.minecraft.world.item.trading.MerchantOffers getOffers();
+  public boolean showProgressBar();
+  private void lambda$tryMoveItems$0(net.minecraft.world.item.trading.ItemCost);
+}

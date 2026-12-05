@@ -1,0 +1,20 @@
+Compiled from "PackCompatibility.java"
+public final class net.minecraft.server.packs.repository.PackCompatibility extends java.lang.Enum<net.minecraft.server.packs.repository.PackCompatibility> {
+  public static final net.minecraft.server.packs.repository.PackCompatibility TOO_OLD;
+  public static final net.minecraft.server.packs.repository.PackCompatibility TOO_NEW;
+  public static final net.minecraft.server.packs.repository.PackCompatibility UNKNOWN;
+  public static final net.minecraft.server.packs.repository.PackCompatibility COMPATIBLE;
+  public static final int UNKNOWN_VERSION;
+  private final net.minecraft.network.chat.Component description;
+  private final net.minecraft.network.chat.Component confirmation;
+  private static final net.minecraft.server.packs.repository.PackCompatibility[] $VALUES;
+  public static net.minecraft.server.packs.repository.PackCompatibility[] values();
+  public static net.minecraft.server.packs.repository.PackCompatibility valueOf(java.lang.String);
+  private net.minecraft.server.packs.repository.PackCompatibility(java.lang.String);
+  public boolean isCompatible();
+  public static net.minecraft.server.packs.repository.PackCompatibility forVersion(net.minecraft.util.InclusiveRange<net.minecraft.server.packs.metadata.pack.PackFormat>, net.minecraft.server.packs.metadata.pack.PackFormat);
+  public net.minecraft.network.chat.Component getDescription();
+  public net.minecraft.network.chat.Component getConfirmation();
+  private static net.minecraft.server.packs.repository.PackCompatibility[] $values();
+  static {};
+}

@@ -1,0 +1,29 @@
+Compiled from "RenderTarget.java"
+public abstract class com.mojang.blaze3d.pipeline.RenderTarget {
+  private static int UNNAMED_RENDER_TARGETS;
+  public int width;
+  public int height;
+  protected final java.lang.String label;
+  protected final com.mojang.renderpearl.api.GpuFormat colorFormat;
+  protected final com.mojang.renderpearl.api.GpuFormat depthFormat;
+  protected com.mojang.renderpearl.api.textures.GpuTexture colorTexture;
+  protected com.mojang.renderpearl.api.textures.GpuTextureView colorTextureView;
+  protected com.mojang.renderpearl.api.textures.GpuTexture depthTexture;
+  protected com.mojang.renderpearl.api.textures.GpuTextureView depthTextureView;
+  public com.mojang.blaze3d.pipeline.RenderTarget(java.lang.String, com.mojang.renderpearl.api.GpuFormat, com.mojang.renderpearl.api.GpuFormat);
+  public void resize(int, int);
+  public void destroyBuffers();
+  public void copyDepthFrom(com.mojang.blaze3d.pipeline.RenderTarget);
+  public void copyColorFrom(com.mojang.blaze3d.pipeline.RenderTarget);
+  public void createBuffers(int, int);
+  public void blitAndBlendToTexture(com.mojang.renderpearl.api.textures.GpuTextureView, com.mojang.renderpearl.api.textures.GpuTextureView);
+  public com.mojang.renderpearl.api.textures.GpuTexture getColorTexture();
+  public com.mojang.renderpearl.api.textures.GpuTextureView getColorTextureView();
+  public com.mojang.renderpearl.api.textures.GpuTexture getDepthTexture();
+  public com.mojang.renderpearl.api.textures.GpuTextureView getDepthTextureView();
+  public boolean hasDepth();
+  private static java.lang.String lambda$blitAndBlendToTexture$0();
+  private java.lang.String lambda$createBuffers$1();
+  private java.lang.String lambda$createBuffers$0();
+  static {};
+}

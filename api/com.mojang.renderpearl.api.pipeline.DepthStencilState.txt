@@ -1,0 +1,18 @@
+Compiled from "DepthStencilState.java"
+public final class com.mojang.renderpearl.api.pipeline.DepthStencilState extends java.lang.Record {
+  private final com.mojang.renderpearl.api.pipeline.CompareOp depthTest;
+  private final boolean writeDepth;
+  private final float depthBiasScaleFactor;
+  private final float depthBiasConstant;
+  public static final com.mojang.renderpearl.api.pipeline.DepthStencilState DEFAULT;
+  public com.mojang.renderpearl.api.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp, boolean);
+  public com.mojang.renderpearl.api.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp, boolean, float, float);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.mojang.renderpearl.api.pipeline.CompareOp depthTest();
+  public boolean writeDepth();
+  public float depthBiasScaleFactor();
+  public float depthBiasConstant();
+  static {};
+}

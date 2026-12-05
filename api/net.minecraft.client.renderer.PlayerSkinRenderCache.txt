@@ -1,0 +1,18 @@
+Compiled from "PlayerSkinRenderCache.java"
+public class net.minecraft.client.renderer.PlayerSkinRenderCache {
+  public static final net.minecraft.client.renderer.rendertype.RenderType DEFAULT_PLAYER_SKIN_RENDER_TYPE;
+  public static final java.time.Duration CACHE_DURATION;
+  private final com.google.common.cache.LoadingCache<net.minecraft.world.item.component.ResolvableProfile, java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo>>> renderInfoCache;
+  private final com.google.common.cache.LoadingCache<net.minecraft.world.item.component.ResolvableProfile, net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo> defaultSkinCache;
+  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
+  private final net.minecraft.client.resources.SkinManager skinManager;
+  private final net.minecraft.server.players.ProfileResolver profileResolver;
+  public net.minecraft.client.renderer.PlayerSkinRenderCache(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.client.resources.SkinManager, net.minecraft.server.players.ProfileResolver);
+  public net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo getOrDefault(net.minecraft.world.item.component.ResolvableProfile);
+  public java.util.function.Supplier<net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo> createLookup(net.minecraft.world.item.component.ResolvableProfile);
+  public java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo>> lookup(net.minecraft.world.item.component.ResolvableProfile);
+  private static net.minecraft.client.renderer.rendertype.RenderType playerSkinRenderType(net.minecraft.world.entity.player.PlayerSkin);
+  private static net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo lambda$createLookup$1(java.util.concurrent.CompletableFuture, net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo);
+  private static net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo lambda$createLookup$0(net.minecraft.client.renderer.PlayerSkinRenderCache$RenderInfo);
+  static {};
+}

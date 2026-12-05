@@ -1,0 +1,5 @@
+Compiled from "ItemEntityRenderState.java"
+public class net.minecraft.client.renderer.entity.state.ItemEntityRenderState extends net.minecraft.client.renderer.entity.state.ItemClusterRenderState {
+  public float bobOffset;
+  public net.minecraft.client.renderer.entity.state.ItemEntityRenderState();
+}

@@ -1,0 +1,25 @@
+Compiled from "Projection.java"
+public class net.minecraft.client.renderer.Projection {
+  private com.mojang.blaze3d.ProjectionType projectionType;
+  private float zNear;
+  private float zFar;
+  private float perspectiveFov;
+  private float width;
+  private float height;
+  private boolean orthoInvertY;
+  private boolean isMatrixDirty;
+  private final org.joml.Matrix4f matrix;
+  private long matrixVersion;
+  public net.minecraft.client.renderer.Projection();
+  public void setupPerspective(float, float, float, float, float);
+  public void setupOrtho(float, float, float, float, boolean);
+  public void setSize(float, float);
+  public org.joml.Matrix4f getMatrix(org.joml.Matrix4f);
+  public long getMatrixVersion();
+  public float zNear();
+  public float zFar();
+  public float width();
+  public float height();
+  public float fov();
+  public boolean invertY();
+}

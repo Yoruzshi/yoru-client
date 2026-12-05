@@ -1,0 +1,17 @@
+Compiled from "CloudStatus.java"
+public final class net.minecraft.client.CloudStatus extends java.lang.Enum<net.minecraft.client.CloudStatus> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.client.CloudStatus OFF;
+  public static final net.minecraft.client.CloudStatus FAST;
+  public static final net.minecraft.client.CloudStatus FANCY;
+  public static final com.mojang.serialization.Codec<net.minecraft.client.CloudStatus> CODEC;
+  private final java.lang.String legacyName;
+  private final net.minecraft.network.chat.Component caption;
+  private static final net.minecraft.client.CloudStatus[] $VALUES;
+  public static net.minecraft.client.CloudStatus[] values();
+  public static net.minecraft.client.CloudStatus valueOf(java.lang.String);
+  private net.minecraft.client.CloudStatus(java.lang.String, java.lang.String);
+  public net.minecraft.network.chat.Component caption();
+  public java.lang.String getSerializedName();
+  private static net.minecraft.client.CloudStatus[] $values();
+  static {};
+}
