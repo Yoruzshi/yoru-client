@@ -141,7 +141,17 @@ public class PvpPacks extends Module {
 		if (source == null || !Files.isRegularFile(source) || !source.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) return;
 		Path destination = null;
 		try {
-			// Validate ZIP integrity and require a readable root pack.mcmeta before copying.
+			// Read every entry to force ZIP CRC checks before importing a potentially damaged archive.
+			try (var archive = new java.util.zip.ZipFile(source.toFile())) {
+				var entries = archive.entries();
+				while (entries.hasMoreElements()) {
+					var entry = entries.nextElement();
+					if (!entry.isDirectory()) try (var in = archive.getInputStream(entry)) {
+						in.transferTo(java.io.OutputStream.nullOutputStream());
+					}
+				}
+			}
+			// Require a readable root pack.mcmeta before copying.
 			try (FileSystem zip = FileSystems.newFileSystem(source)) {
 				Path metaPath = zip.getPath("/pack.mcmeta");
 				if (!Files.isRegularFile(metaPath)) throw new IOException("Missing pack.mcmeta");
