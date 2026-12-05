@@ -189,7 +189,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("14_neon_chams");
 			ctx.runOnClient(mc -> {
 				mod("Neon Chams").setEnabled(false);
-				var skeleton = mod("Skeleton");
+				var skeleton = (dev.yoru.client.module.Cosmetic) mod("Skeleton");
 				skeleton.color.hue = 0.58f;
 				skeleton.color.sat = 0.9f;
 				skeleton.color.brightness = 1.0f;
