@@ -277,12 +277,15 @@ public class YoruTitleScreen extends Screen {
 	private void geassMark(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
 		if (alpha <= .015f) return;
 		float pulse = 1f + .018f * (float)Math.sin(now / 420.0);
-		float w = Math.max(2f, r * 1.9f * pulse * Math.max(.22f, alpha));
+		float w = Math.max(2f, r * 1.9f * pulse);
 		float h = w * 378f / 600f;
 		int iw = (int)w, ih = (int)h;
 		int glowW = (int)(w * 1.42f), glowH = (int)(h * 1.42f);
-		g.blit(GEASS_GLOW, (int)(cx - glowW * .5f), (int)(cy - glowH * .5f), glowW, glowH, 0f, 0f, 600f, 378f);
-		g.blit(GEASS_EYE, (int)(cx - iw * .5f), (int)(cy - ih * .5f), iw, ih, 0f, 0f, 600f, 378f);
+		int tint = (Math.max(0, Math.min(255, (int)(255 * alpha))) << 24) | 0x00FFFFFF;
+		g.blit(RenderPipelines.GUI_TEXTURED, GEASS_GLOW, (int)(cx - glowW * .5f), (int)(cy - glowH * .5f),
+				0f, 0f, glowW, glowH, 600, 378, 600, 378, tint);
+		g.blit(RenderPipelines.GUI_TEXTURED, GEASS_EYE, (int)(cx - iw * .5f), (int)(cy - ih * .5f),
+				0f, 0f, iw, ih, 600, 378, 600, 378, tint);
 	}
 
 	private void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, float thickness, int color) {
