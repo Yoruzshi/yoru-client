@@ -21,6 +21,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: build
         run: chmod +x ./gradlew && ./gradlew build --stacktrace
+      - name: dump 26.3 API signatures (for development)
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/shots/api
+          JAR=$(find .gradle/loom-cache -name 'minecraft-merged-*26.3.jar' | head -1)
+          unzip -Z1 "$JAR" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' > /tmp/shots/api/classes.txt
+          while read c; do javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true; done < .github/api-classes.txt
       - name: client smoke test (boots the game, takes screenshots)
         id: gametest
         continue-on-error: true

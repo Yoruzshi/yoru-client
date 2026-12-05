@@ -103,3 +103,6 @@ net.minecraft.client.gui.screens.multiplayer.MultiplayerScreen
 net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 net.minecraft.world.inventory.Slot
 net.minecraft.world.inventory.AbstractContainerMenu
+net.minecraft.client.renderer.PostChain
+com.mojang.blaze3d.pipeline.RenderTarget
+net.minecraft.client.Options
