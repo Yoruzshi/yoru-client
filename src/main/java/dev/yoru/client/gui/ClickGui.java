@@ -456,7 +456,7 @@ public class ClickGui extends Screen {
 			case HUD -> "Info on your screen";
 			case COMBAT -> "Combat tools";
 			case CLIENT -> "How the client looks and works";
-			case PACKS -> "Resource packs and asset pickers";
+			case PACKS -> "Import and mix resource packs by category";
 		};
 	}
 
