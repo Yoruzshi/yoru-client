@@ -551,6 +551,7 @@ public class ClickGui extends Screen {
 	/** Height of one setting row; tile pickers need a grid below their name. */
 	private int rowH(Setting st) {
 		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + ((md.modes.length + 3) / 4) * (TILE + 14) + 4;
+		if (st instanceof Setting.Color) return 78;
 		return 20;
 	}
 
@@ -622,30 +623,27 @@ public class ClickGui extends Screen {
 				if (visible) areas.add(new Area(px, y, x2, y + 15, (btn, xx, yy) -> md.cycle(btn == 1 || xx < mid ? -1 : 1)));
 			} else if (st instanceof Setting.Color c) {
 				int dx = x2 - 6;
-				// rainbow dot
 				drawDot(g, dx, y + 7, 5, 0, true, c.rainbow);
 				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> c.rainbow = !c.rainbow));
 				dx -= 14;
-				// white dot: saturation 0, so any hue renders white/gray
 				boolean white = !c.rainbow && c.sat < 0.05f;
 				Render.round(g, dx - 5, y + 2, dx + 5, y + 12, 5, 0xFFFFFFFF);
 				Render.outline(g, dx - 5, y + 2, dx + 5, y + 12, 5, white ? accent(255) : LINE);
-				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.sat = 0f; c.rainbow = false; }));
-				for (int i = DOTS.length - 1; i >= 0; i--) {
-					dx -= 14;
-					float hue = DOTS[i];
-					boolean sel = !c.rainbow && c.sat >= 0.05f && Math.abs(c.hue - hue) < 0.01f;
-					drawDot(g, dx, y + 7, 5, hue, false, sel);
-					if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.hue = hue; c.rainbow = false; c.sat = 0.75f; }));
+				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.sat = 0f; c.brightness = 1f; c.rainbow = false; }));
+				int px = x1, py = y + 20, cols = 10, rows = 8, cw = Math.max(7, Math.min(12, (x2 - x1) / cols)), ch = 6;
+				for (int row = 0; row < rows; row++) for (int col = 0; col < cols; col++) {
+					float hue = col / (float) cols, value = 1f - row * 0.13f;
+					int color = java.awt.Color.HSBtoRGB(hue, 0.95f, value) | 0xFF000000;
+					int cx = px + col * cw, cy = py + row * ch;
+					g.fill(cx, cy, cx + cw - 1, cy + ch - 1, color);
+					boolean selected = !c.rainbow && Math.abs(c.hue - hue) < 0.055f && Math.abs(c.brightness - value) < 0.07f && c.sat > 0.05f;
+					if (selected) Render.outline(g, cx, cy, cx + cw - 1, cy + ch - 1, 0, 0xFFFFFFFF);
 				}
-				// full-spectrum palette strip for anything in between
-				int hx2 = dx - 12, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 96);
-				if (hx2 - hx1 > 16) {
-					for (int i = hx1; i < hx2; i++) g.fill(i, y + 4, i + 1, y + 11, java.awt.Color.HSBtoRGB((i - hx1) / (float) (hx2 - hx1), 0.85f, 1f) | 0xFF000000);
-					int kx = hx1 + (int) ((hx2 - hx1) * c.hue);
-					g.fill(kx - 1, y + 2, kx + 1, y + 13, 0xFFFFFFFF);
-					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; c.sat = 0.75f; }));
-				}
+				if (visible) areas.add(new Area(px, py, px + cols * cw, py + rows * ch, (btn, xx, yy) -> {
+					int col = Math.max(0, Math.min(cols - 1, (xx - px) / cw));
+					int row = Math.max(0, Math.min(rows - 1, (yy - py) / ch));
+					c.hue = col / (float) cols; c.brightness = 1f - row * 0.13f; c.sat = 0.95f; c.rainbow = false;
+				}));
 			}
 			y += rowH(st);
 		}
