@@ -75,20 +75,23 @@ public abstract class Setting {
 		public final boolean defRainbow;
 		public float hue;
 		public boolean rainbow;
-		public float sat = 0.75f; // 0 = white/gray regardless of hue, lets the picker reach white
+		public float sat = 0.75f; // 0 = white/gray regardless of hue
+		public float brightness = 1f; // 0 = black, 1 = full brightness, lets the picker reach white
 		public Color(String name, float hue, boolean rainbow) { super(name); defHue = hue; defRainbow = rainbow; this.hue = hue; this.rainbow = rainbow; }
 		public int rgb(int alpha, float offset) {
 			float h = rainbow ? (System.currentTimeMillis() % 4000L) / 4000f + offset : hue;
-			return (alpha << 24) | (java.awt.Color.HSBtoRGB(h, sat, 1f) & 0xFFFFFF);
+			return (alpha << 24) | (java.awt.Color.HSBtoRGB(h, sat, brightness) & 0xFFFFFF);
 		}
-		public JsonElement save() { return new JsonPrimitive(hue + (rainbow ? ":rgb" : "") + ":s=" + sat); }
+		public JsonElement save() { return new JsonPrimitive(hue + (rainbow ? ":rgb" : "") + ":s=" + sat + ":v=" + brightness); }
 		public void load(JsonElement e) {
 			String s = e.getAsString();
 			rainbow = s.contains(":rgb");
 			int si = s.indexOf(":s=");
-			sat = si >= 0 ? Float.parseFloat(s.substring(si + 3)) : 0.75f;
+			int vi = s.indexOf(":v=");
+			sat = si >= 0 ? Float.parseFloat(s.substring(si + 3, vi >= 0 ? vi : s.length())) : 0.75f;
+			brightness = vi >= 0 ? Float.parseFloat(s.substring(vi + 3)) : 1f;
 			hue = Float.parseFloat(s.replace(":rgb", "").split(":s=")[0]);
 		}
-		public void reset() { hue = defHue; rainbow = defRainbow; sat = 0.75f; }
+		public void reset() { hue = defHue; rainbow = defRainbow; sat = 0.75f; brightness = 1f; }
 	}
 }
