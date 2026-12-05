@@ -28,6 +28,13 @@ jobs:
           JAR=$(find .gradle/loom-cache -name 'minecraft-merged-*26.3.jar' | head -1)
           unzip -Z1 "$JAR" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' > /tmp/shots/api/classes.txt
           while read c; do javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true; done < .github/api-classes.txt
+      - name: upload mapped API signatures
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: minecraft-26.3-api-signatures
+          path: /tmp/shots/api/
+          if-no-files-found: warn
       - name: client smoke test (boots the game, takes screenshots)
         id: gametest
         continue-on-error: true
