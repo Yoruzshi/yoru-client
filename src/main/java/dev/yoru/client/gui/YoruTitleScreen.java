@@ -605,7 +605,7 @@ public class YoruTitleScreen extends Screen {
 		if (picker) {
 			int y = pby - THUMB_H - 58;
 			int controlX = 8 + 112;
-			int controlY = y + THUMB_H + 14;
+			int controlY = y + THUMB_H + 17;
 			for (int i = 0; i < 2; i++) {
 				int bx = controlX + i * 58, by = controlY - 3;
 				if (Render.hover(e.x(), e.y(), bx, by, bx + 52, by + 20)) {
