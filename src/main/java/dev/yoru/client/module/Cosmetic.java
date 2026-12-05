@@ -34,7 +34,7 @@ public abstract class Cosmetic extends Module {
 	/** Color at a position along the shape (0..1), with effect + opacity applied. */
 	protected int col(float along, float alphaMul, float time) {
 		float h = color.rainbow ? (System.currentTimeMillis() % 4000L) / 4000f + along * 0.3f : color.hue;
-		float sat = saturation.f(), bri = color.brightness;
+		float sat = Math.max(0f, Math.min(1f, color.sat * (saturation.f() / 0.75f))), bri = color.brightness;
 		float a = opacity.f() >= 0.99f && alphaMul >= 0.99f ? 1f : opacity.f() * alphaMul; // 100% = fully solid
 		switch (effect.get()) {
 			case "Flow" -> h += along * 0.15f + time * 0.08f;
