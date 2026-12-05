@@ -3,6 +3,7 @@ package dev.yoru.client.gui;
 import dev.yoru.client.YoruClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderPipelines;
 
 /** Shared Geass loading presentation used by resource reloads and world loading. */
 public final class YoruLoadingRenderer {
@@ -31,17 +32,22 @@ public final class YoruLoadingRenderer {
 
     public static void drawEye(GuiGraphicsExtractor g, long now, float sizeFactor, boolean showLabel) {
         int w = g.guiWidth(), h = g.guiHeight();
+        float fade = Math.max(0f, Math.min(1f, sizeFactor));
         float pulse = 1f + .025f * (float)Math.sin(now / 360.0);
         int eyeW = Math.max(32, Math.min((int)(w * .22f), 190));
-        eyeW = (int)(eyeW * pulse * sizeFactor);
+        eyeW = (int)(eyeW * pulse);
         int eyeH = Math.max(20, eyeW * 378 / 600);
         int glowW = (int)(eyeW * 1.55f), glowH = (int)(eyeH * 1.55f);
         int cx = w / 2, cy = (int)(h * .39f);
-        g.blit(GLOW, cx - glowW / 2, cy - glowH / 2, glowW, glowH, 0f, 0f, 600f, 378f);
-        g.blit(EYE, cx - eyeW / 2, cy - eyeH / 2, eyeW, eyeH, 0f, 0f, 600f, 378f);
+        int tint = ((int)(255 * fade) << 24) | 0x00FFFFFF;
+        g.blit(RenderPipelines.GUI_TEXTURED, GLOW, cx - glowW / 2, cy - glowH / 2,
+                0f, 0f, glowW, glowH, 600, 378, 600, 378, tint);
+        g.blit(RenderPipelines.GUI_TEXTURED, EYE, cx - eyeW / 2, cy - eyeH / 2,
+                0f, 0f, eyeW, eyeH, 600, 378, 600, 378, tint);
         if (showLabel) {
+            int labelColor = ((int)(255 * fade) << 24) | 0x00FF567A;
             g.centeredText(net.minecraft.client.Minecraft.getInstance().font, "YORU CLIENT",
-                    cx, cy + eyeH / 2 + 26, 0xFFFF567A);
+                    cx, cy + eyeH / 2 + 26, labelColor);
         }
     }
 }
