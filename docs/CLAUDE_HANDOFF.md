@@ -58,3 +58,11 @@ When the user explicitly approves the finished build, provide only the final rea
 - Therefore the user's requirement "no Mojang intro anywhere" remains OPEN. Do not mark it done based only on the title-screen replacement.
 - Next implementation step for Claude: inspect the exact Minecraft 26.3 mapped classes and lifecycle for the initial loading overlay and resource reload overlay, then replace their visible branding with Yoru artwork or suppress the branding while retaining progress/error feedback. Verify cold launch, joining a world/server, and resource-pack reload with screenshots.
 - Keep the original loading/progress and failure states functional; never hide a crash or resource reload failure behind a decorative screen.
+
+
+### Minecraft 26.3 loading-overlay target identified
+- The mapped 26.3 class is `net.minecraft.client.gui.screens.LoadingOverlay` (extends `Overlay`).
+- Its render entrypoint is `extractRenderState(GuiGraphicsExtractor, int, int, float)`; it owns `MOJANG_STUDIOS_LOGO_LOCATION`, `BRAND_BACKGROUND`, and the progress-bar renderer.
+- This overlay is used for resource reloads; the initial startup resource load also goes through the client loading lifecycle. Treat this as the primary class to investigate for both startup and F3+T/pack reload branding.
+- Recommended safe implementation: replace only the logo/background rendering inside `extractRenderState` with Yoru visuals while preserving the original progress calculation, fade timing, `tick()`, completion callback, and exception/recovery behavior. Avoid cancelling the overlay or bypassing its reload lifecycle.
+- Verify whether any pre-window/pre-overlay splash is separate in this exact 26.3 build; do not assume this one mixin covers every frame before the title screen.
