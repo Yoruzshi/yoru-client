@@ -37,8 +37,8 @@ public final class YoruLoadingRenderer {
         int eyeH = Math.max(20, eyeW * 378 / 600);
         int glowW = (int)(eyeW * 1.55f), glowH = (int)(eyeH * 1.55f);
         int cx = w / 2, cy = (int)(h * .39f);
-        g.blit(GLOW, cx - glowW / 2, cy - glowH / 2, glowW, glowH, 0f, 0f, 1f, 1f);
-        g.blit(EYE, cx - eyeW / 2, cy - eyeH / 2, eyeW, eyeH, 0f, 0f, 1f, 1f);
+        g.blit(GLOW, cx - glowW / 2, cy - glowH / 2, glowW, glowH, 0f, 0f, 600f, 378f);
+        g.blit(EYE, cx - eyeW / 2, cy - eyeH / 2, eyeW, eyeH, 0f, 0f, 600f, 378f);
         if (showLabel) {
             g.centeredText(net.minecraft.client.Minecraft.getInstance().font, "YORU CLIENT",
                     cx, cy + eyeH / 2 + 26, 0xFFFF567A);
