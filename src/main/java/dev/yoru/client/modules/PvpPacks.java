@@ -147,6 +147,20 @@ public class PvpPacks extends Module {
 				if (!Files.isRegularFile(metaPath)) throw new IOException("Missing pack.mcmeta");
 				JsonObject meta = JsonParser.parseString(Files.readString(metaPath)).getAsJsonObject();
 				if (!meta.has("pack") || !meta.get("pack").isJsonObject()) throw new IOException("Invalid pack metadata");
+			}
+			Files.createDirectories(packsDir());
+			String filename = source.getFileName().toString().replaceAll("[^A-Za-z0-9._ -]", "_");
+			destination = packsDir().resolve(filename);
+			int suffix = 2;
+			while (Files.exists(destination)) {
+				String base = filename.substring(0, filename.length() - 4);
+				destination = packsDir().resolve(base + " (" + suffix++ + ").zip");
+			}
+			Files.copy(source, destination);
+			// Repair metadata in the imported copy only; never modify the user's original ZIP.
+			try (FileSystem zip = FileSystems.newFileSystem(destination)) {
+				Path metaPath = zip.getPath("/pack.mcmeta");
+				JsonObject meta = JsonParser.parseString(Files.readString(metaPath)).getAsJsonObject();
 				JsonObject pack = meta.getAsJsonObject("pack");
 				if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
 						&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
@@ -158,15 +172,6 @@ public class PvpPacks extends Module {
 					}
 				}
 			}
-			Files.createDirectories(packsDir());
-			String filename = source.getFileName().toString().replaceAll("[^A-Za-z0-9._ -]", "_");
-			destination = packsDir().resolve(filename);
-			int suffix = 2;
-			while (Files.exists(destination)) {
-				String base = filename.substring(0, filename.length() - 4);
-				destination = packsDir().resolve(base + " (" + suffix++ + ").zip");
-			}
-			Files.copy(source, destination);
 			refresh();
 			YoruClient.LOG.info("PvP Packs: imported {}", destination.getFileName());
 		} catch (Exception e) {
