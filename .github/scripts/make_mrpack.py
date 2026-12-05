@@ -23,7 +23,7 @@ def get(url):
         return r.read()
 
 def sanitize_pack_bytes(data, label):
-    """Validate a resource-pack archive and repair 1.21+ pack format ranges."""
+    """Validate a resource-pack archive and normalize legacy/modern format metadata."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as src:
             bad = src.testzip()
@@ -44,28 +44,37 @@ def sanitize_pack_bytes(data, label):
                     if isinstance(supported, list) and supported:
                         low, high = supported[0], supported[-1]
                     elif isinstance(supported, dict):
-                        low = supported.get("min_inclusive")
-                        high = supported.get("max_inclusive")
+                        low, high = supported.get("min_inclusive"), supported.get("max_inclusive")
                     elif isinstance(supported, (int, float)) and not isinstance(supported, bool):
                         low = high = supported
-                    if low is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
-                        low = int(fmt)
-                    if high is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
-                        high = int(fmt)
-                    if isinstance(low, (int, float)) and float(low).is_integer():
-                        low = int(low)
-                    if isinstance(high, (int, float)) and float(high).is_integer():
-                        high = int(high)
                     changed = False
-                    if low is not None and "min_format" not in pack:
-                        pack["min_format"] = low
-                        changed = True
-                    if high is not None and "max_format" not in pack:
-                        pack["max_format"] = high
-                        changed = True
-                    if isinstance(low, (int, float)) and low >= 65 and "supported_formats" in pack:
-                        pack.pop("supported_formats", None)
-                        changed = True
+                    if isinstance(fmt, (int, float)) and not isinstance(fmt, bool) and fmt <= 64:
+                        # Formats 1..64 require the supported_formats range.
+                        try:
+                            low = min(int(fmt), int(low)) if low is not None else int(fmt)
+                        except (TypeError, ValueError):
+                            low = int(fmt)
+                        desired = [max(0, low), 64]
+                        if pack.get("supported_formats") != desired:
+                            pack["supported_formats"] = desired
+                            changed = True
+                        if "min_format" in pack:
+                            pack.pop("min_format", None)
+                            changed = True
+                        if "max_format" in pack:
+                            pack.pop("max_format", None)
+                            changed = True
+                    else:
+                        # Modern formats (65+) use min_format/max_format instead.
+                        if "supported_formats" in pack:
+                            pack.pop("supported_formats", None)
+                            changed = True
+                        if "min_format" not in pack:
+                            pack["min_format"] = low if low is not None else fmt
+                            changed = True
+                        if "max_format" not in pack:
+                            pack["max_format"] = high if high is not None else fmt
+                            changed = True
                     if changed:
                         content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
             repaired.append((name, content))
