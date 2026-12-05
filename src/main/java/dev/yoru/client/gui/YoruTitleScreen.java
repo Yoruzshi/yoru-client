@@ -37,6 +37,8 @@ public class YoruTitleScreen extends Screen {
 	private static final int[][] PHOTO_SIZE = {{1434, 736}, {1136, 640}, {1307, 736}, {1308, 736}};
 	private static final int VIDEO_W = 736, VIDEO_H = 414, VIDEO_FRAMES = 96, VIDEO_FPS = 12;
 	private static final int BW = 190, BH = 22;
+	private static final Identifier GEASS_EYE = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/geass_eye.png");
+	private static final Identifier GEASS_GLOW = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/geass_eye_glow.png");
 
 	/** The intro plays once per game launch. */
 	private static boolean introDone;
@@ -271,49 +273,16 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
-	/** Renders the recognizable Geass crest silhouette; the pulsing glow is separate from its outline. */
+	/** Draws the sourced Geass silhouette; only its red glow and scale are animated. */
 	private void geassMark(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
-		if (alpha <= .01f) return;
+		if (alpha <= .015f) return;
 		float pulse = 1f + .018f * (float)Math.sin(now / 420.0);
-		float w = r * pulse;
-		int a = Math.max(0, Math.min(255, (int)(255 * alpha)));
-		// The crest is a single continuous horned-U silhouette, not an eye or iris.
-		float[][] shape = {
-			{-0.94f,-0.65f}, {-0.31f,-0.29f}, {-0.22f,-0.22f}, {-0.20f,-0.13f},
-			{-0.23f,-0.03f}, {-0.22f,0.10f}, {-0.17f,0.21f}, {-0.08f,0.28f},
-			{0.00f,0.32f}, {0.08f,0.28f}, {0.17f,0.21f}, {0.22f,0.10f},
-			{0.23f,-0.03f}, {0.20f,-0.13f}, {0.22f,-0.22f}, {0.31f,-0.29f},
-			{0.94f,-0.65f}, {0.43f,-0.27f}, {0.36f,-0.18f}, {0.37f,-0.06f},
-			{0.34f,0.12f}, {0.23f,0.27f}, {0.10f,0.37f}, {0.00f,0.65f},
-			{-0.10f,0.37f}, {-0.23f,0.27f}, {-0.34f,0.12f}, {-0.37f,-0.06f},
-			{-0.36f,-0.18f}, {-0.43f,-0.27f}
-		};
-		fillGeassPolygon(g, cx, cy, w * 1.055f, shape, Render.alpha(0xFFFF174F, (int)(a * .16f)));
-		fillGeassPolygon(g, cx, cy, w, shape, Render.alpha(0xFFFF245D, a));
-		// A restrained inner highlight follows the lower curve without changing the crest silhouette.
-		line(g, cx - w * .13f, cy + w * .34f, cx, cy + w * .53f, Math.max(1.5f, w * .035f), Render.alpha(0xFFFFB0C7, (int)(a * .7f)));
-		line(g, cx, cy + w * .53f, cx + w * .13f, cy + w * .34f, Math.max(1.5f, w * .035f), Render.alpha(0xFFFFB0C7, (int)(a * .7f)));
-	}
-
-	/** Scanline-fill a normalized polygon so the crest remains crisp at every GUI scale. */
-	private void fillGeassPolygon(GuiGraphicsExtractor g, float cx, float cy, float scale, float[][] points, int color) {
-		for (int y = -((int)(scale * .66f)); y <= (int)(scale * .66f); y++) {
-			float py = y / scale;
-			float[] hits = new float[points.length];
-			int count = 0;
-			for (int i = 0; i < points.length; i++) {
-				float[] p1 = points[i], p2 = points[(i + 1) % points.length];
-				if ((p1[1] <= py && p2[1] > py) || (p2[1] <= py && p1[1] > py)) {
-					hits[count++] = p1[0] + (py - p1[1]) * (p2[0] - p1[0]) / (p2[1] - p1[1]);
-				}
-			}
-			java.util.Arrays.sort(hits, 0, count);
-			for (int i = 0; i + 1 < count; i += 2) {
-				int x1 = (int)Math.floor(cx + hits[i] * scale);
-				int x2 = (int)Math.ceil(cx + hits[i + 1] * scale);
-				g.fill(x1, (int)cy + y, Math.max(x1 + 1, x2), (int)cy + y + 1, color);
-			}
-		}
+		float w = Math.max(2f, r * 1.9f * pulse * Math.max(.22f, alpha));
+		float h = w * 378f / 600f;
+		int iw = (int)w, ih = (int)h;
+		int glowW = (int)(w * 1.42f), glowH = (int)(h * 1.42f);
+		g.blit(GEASS_GLOW, (int)(cx - glowW * .5f), (int)(cy - glowH * .5f), glowW, glowH, 0f, 0f, 1f, 1f);
+		g.blit(GEASS_EYE, (int)(cx - iw * .5f), (int)(cy - ih * .5f), iw, ih, 0f, 0f, 1f, 1f);
 	}
 
 	private void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, float thickness, int color) {
