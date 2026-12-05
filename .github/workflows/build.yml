@@ -45,6 +45,7 @@ jobs:
           rm -f /tmp/pack/mods/fabric-api-*.jar  # the dev run already has Fabric API
           cp vendor/mods/*.jar /tmp/pack/mods/ 2>/dev/null || true
           cp vendor/resourcepacks/*.zip /tmp/pack/resourcepacks/ 2>/dev/null || true
+          python3 .github/scripts/make_mrpack.py --sanitize /tmp/pack
           ls /tmp/pack/mods /tmp/pack/resourcepacks
           YORU_PACKS=/tmp/pack/resourcepacks ./gradlew runClientGameTest -PpackMods=/tmp/pack/mods --stacktrace
       - name: upload screenshots and logs
