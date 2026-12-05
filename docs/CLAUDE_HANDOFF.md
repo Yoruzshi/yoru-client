@@ -110,3 +110,8 @@ The user approved one shared Yoru loading presentation inspired by the specific 
 - Existing `YoruTitleScreen` menu renders its own backgrounds and widgets; the title transition is currently a short overlay and can be skipped on click. This does not cover connecting to a server, opening a world, or resource reloads.
 - The universal screen needs a shared presentation layer with context/status text and real progress input, adapted to `LoadingOverlay` and `LevelLoadingScreen` without replacing their lifecycle/tick/close/error behavior.
 - Before adding mixins, inspect the exact 26.3 mapped render call sites and confirm whether the brand/logo can be replaced at a narrow render invocation. Never cancel the full render method merely to remove Mojang artwork.
+
+## Release safety gate (2026-12-05)
+- The GitHub Actions workflow must never publish an official GitHub Release automatically on a push or pull request.
+- Official release publication is now gated behind a manual `workflow_dispatch` run with the boolean input `publish_release` explicitly set to `true`. Default is `false`.
+- CI may still build and package artifacts for validation, but do not publish or hand a final `.mrpack` to the user until the user explicitly approves the final build.
