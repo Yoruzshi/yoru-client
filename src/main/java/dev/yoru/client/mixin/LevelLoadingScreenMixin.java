@@ -25,7 +25,7 @@ public abstract class LevelLoadingScreenMixin {
             float partialTick, CallbackInfo ci) {
         long now = System.currentTimeMillis();
         YoruLoadingRenderer.drawBackground(graphics, now);
-        YoruLoadingRenderer.drawEye(graphics, now, 1f);
+        YoruLoadingRenderer.drawEye(graphics, now, 1f, false);
         ci.cancel();
     }
 
