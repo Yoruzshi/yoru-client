@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.yoru.client.modules.Highlight;
 import dev.yoru.client.modules.KillEffects;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.NarratorStatus;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
@@ -17,6 +18,15 @@ import net.minecraft.world.phys.HitResult;
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
 	@Shadow public HitResult hitResult;
+
+	@Inject(method = "tick", at = @At("HEAD"))
+	private void yoru$forceNarratorOff(CallbackInfoReturnable<Void> cir) {
+		Minecraft mc = (Minecraft) (Object) this;
+		if (mc.options != null && mc.options.narrator().get() != NarratorStatus.OFF) {
+			mc.options.narrator().set(NarratorStatus.OFF);
+			mc.options.save();
+		}
+	}
 
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
 	private void yoru$glow(Entity e, CallbackInfoReturnable<Boolean> cir) {
