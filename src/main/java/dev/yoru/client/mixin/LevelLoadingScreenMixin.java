@@ -3,9 +3,12 @@ package dev.yoru.client.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 
@@ -23,6 +26,12 @@ public abstract class LevelLoadingScreenMixin {
     @Inject(method = "onClose", at = @At("HEAD"))
     private void yoru$keepWorldReadySilent(CallbackInfo ci) {
         silenceNarrator();
+    }
+
+    @Redirect(method = "onClose", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/GameNarrator;saySystemNow(Lnet/minecraft/network/chat/Component;)V"))
+    private void yoru$blockReadyAnnouncement(GameNarrator narrator, Component message) {
+        // Do not announce "ready to play" through the narrator, even if another mod toggles it.
     }
 
     private static void silenceNarrator() {
