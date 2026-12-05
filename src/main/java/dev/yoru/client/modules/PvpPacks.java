@@ -76,7 +76,7 @@ public class PvpPacks extends Module {
 	private int scan;
 
 	public PvpPacks() {
-		super("PvP Packs", "Your own mini vault: pick the sword, pickaxe, totem and crystal from your bundled packs, independently of each other.", Category.PACKS, true);
+		super("Baulo", "Built-in Yoru resource-pack manager: import ZIPs and mix textures by category without a separate Baulo mod.", Category.PACKS, true);
 		INSTANCE = this;
 		refresh();
 	}
