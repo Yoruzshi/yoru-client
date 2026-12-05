@@ -33,13 +33,14 @@ public class Theme extends Module {
 		return base;
 	}
 
+	/** "Glass" is a look (clean edges, soft sheen), not literal see-through glass - it stays opaque like Solid. */
 	public int panel() {
-		int a = style.is("Transparent") ? 55 : style.is("Glass") ? 100 : style.is("Solid") ? 245 : (int) (opacity.value * 255);
+		int a = style.is("Transparent") ? 55 : style.is("Glass") || style.is("Solid") ? 245 : (int) (opacity.value * 255);
 		return Render.alpha(style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : 0x0C0D14, a);
 	}
 
 	public int card() {
-		if (style.is("Solid")) return 0xF01A1A22;
+		if (style.is("Glass") || style.is("Solid")) return 0xF01A1A22;
 		return Render.alpha(0xFFFFFF, style.is("Transparent") ? 10 : style.is("Neon") ? 22 : style.is("Pastel") ? 20 : 16);
 	}
 }
