@@ -66,3 +66,34 @@ When the user explicitly approves the finished build, provide only the final rea
 - This overlay is used for resource reloads; the initial startup resource load also goes through the client loading lifecycle. Treat this as the primary class to investigate for both startup and F3+T/pack reload branding.
 - Recommended safe implementation: replace only the logo/background rendering inside `extractRenderState` with Yoru visuals while preserving the original progress calculation, fade timing, `tick()`, completion callback, and exception/recovery behavior. Avoid cancelling the overlay or bypassing its reload lifecycle.
 - Verify whether any pre-window/pre-overlay splash is separate in this exact 26.3 build; do not assume this one mixin covers every frame before the title screen.
+
+## Approved universal Geass loading experience (2026-12-05)
+The user approved one shared Yoru loading presentation inspired by the specific Code Geass eye/Geass awakening reference. This is a product requirement, not yet an implemented feature.
+
+### Required coverage
+- Cold launch / startup: replace visible Mojang branding wherever the client can control it; the cinematic opening should resolve directly into the existing Yoru main menu without a second scene.
+- Joining multiplayer servers and singleplayer worlds: use the same eye animation and visual identity while retaining real connection/world progress.
+- Applying, switching, or reloading resource packs (including F3+T): use the same presentation while retaining the actual resource reload lifecycle, progress, completion, and error handling.
+- Other client reloads that genuinely block interaction may reuse the same presentation; do not show it for trivial instant settings changes.
+
+### Visual and behavior rules
+- Reuse one shared renderer/animation and one approved eye asset/reference; do not invent a substitute logo or use a generic moon/Yoru mark.
+- Keep the same eye reveal, dark cinematic treatment, energy/glow and Yoru identity in each context. Adapt only the status label (e.g. Starting, Connecting, Loading world, Applying textures) and the real progress value when that lifecycle exposes one.
+- Never fake progress, freeze the client, cancel the underlying load, swallow errors, or leave a permanent overlay after completion.
+- Narrator/audio announcements must remain disabled; do not let loading completion call a narrator announcement.
+- The exact approved anime eye asset is not currently present in the repository assets; do not draw a replacement. Integrate the user-approved asset when supplied/available.
+
+### Minecraft 26.3 implementation audit
+- LoadingOverlay is the resource reload/loading overlay and owns the reload lifecycle, fade, completion callback, and error/recovery behavior. Replace only its visible branding/render layer while preserving those mechanisms.
+- LevelLoadingScreen is a separate Screen used for level/world loading. Its extractRenderState draws the terrain/chunk status and progress; tick smooths server progress and closes when the level is ready. It must be covered separately or routed through the same shared presentation without cancelling its tick/close lifecycle.
+- LevelLoadingScreen.onClose() calls minecraft.getNarrator().saySystemNow(READY_TO_PLAY_TEXT). Verify that narrator is truly suppressed here, not merely hidden from the options UI.
+- LevelLoadingScreen.extractBackground varies by reason (Nether portal, End portal, other). The user requested a common Geass loading presentation for joining/loading; preserve the actual transition semantics and avoid breaking portal behavior.
+- The early startup splash may be a distinct pre-window/pre-overlay path. Verify cold launch from process start; a LoadingOverlay mixin alone is not proof that every Mojang frame is gone.
+
+### Required verification before calling it complete
+1. Cold launch from a fresh game process: no Mojang splash/logo; Geass/Yoru presentation leads into the current title scene.
+2. Join a multiplayer server and create/open a singleplayer world: same presentation, real progress, no narrator.
+3. Apply a resource pack, switch packs, and run F3+T: same presentation, real reload progress, completion and error recovery.
+4. Test Nether/End portal transitions and confirm they are not accidentally stuck behind a blocking overlay.
+5. Capture screenshots/video for each path and inspect them; CI compilation alone is not visual verification.
+6. Do not ship an intermediate .mrpack; user wants only the final approved package.
