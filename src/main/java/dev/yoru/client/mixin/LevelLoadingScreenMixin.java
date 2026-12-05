@@ -10,7 +10,9 @@ import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.NarratorStatus;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import dev.yoru.client.gui.YoruLoadingRenderer;
 
 /**
  * Keep the vanilla world-loading screen silent as well. Its progress narration
@@ -18,6 +20,15 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
  */
 @Mixin(LevelLoadingScreen.class)
 public abstract class LevelLoadingScreenMixin {
+    @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
+    private void yoru$replaceWorldLoadingBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
+            float partialTick, CallbackInfo ci) {
+        long now = System.currentTimeMillis();
+        YoruLoadingRenderer.drawBackground(graphics, now);
+        YoruLoadingRenderer.drawEye(graphics, now, 1f);
+        ci.cancel();
+    }
+
     @Inject(method = "tick", at = @At("HEAD"))
     private void yoru$keepWorldLoadingSilent(CallbackInfo ci) {
         silenceNarrator();
