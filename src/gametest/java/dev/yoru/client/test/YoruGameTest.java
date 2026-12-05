@@ -27,6 +27,12 @@ public class YoruGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(YoruTitleScreen.class);
 		ctx.waitTicks(8);
+		ctx.runOnClient(mc -> {
+			if (mc.options.narrator().get() != net.minecraft.client.NarratorStatus.OFF)
+				throw new AssertionError("Yoru must keep the narrator disabled");
+			if (mc.options.narratorHotkey().get())
+				throw new AssertionError("Yoru must keep the narrator hotkey disabled");
+		});
 		ctx.takeScreenshot("00_loading_fade");
 		ctx.runOnClient(mc -> YoruTitleScreen.skipIntro());
 		String[] bgs = {"night", "sakura", "aurora", "ocean", "mist", "photo1", "photo2", "photo3", "photo4", "video1"};
