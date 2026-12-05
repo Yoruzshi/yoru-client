@@ -60,7 +60,7 @@ tasks.register("generateGeassTextures") {
 			int brightness = Math.max((pixel >>> 16) & 255, Math.max((pixel >>> 8) & 255, pixel & 255))
 			int a = brightness <= 12 ? 0 : (brightness * sourceAlpha / 255)
 			alpha[y][x] = a
-			symbol.setRGB(x, y, (a << 24) | 0xFFFF2457)
+			symbol.setRGB(x, y, (a << 24) | 0x00FF2457)
 		}
 
 		// Soft red halo made from the same untouched silhouette.
@@ -82,7 +82,7 @@ tasks.register("generateGeassTextures") {
 				if (yy >= 0 && yy < h) { sum += horizontal[yy][x]; count++ }
 			}
 			int a = count == 0 ? 0 : Math.min(120, (int)((sum / count) * 0.62))
-			glow.setRGB(x, y, (a << 24) | 0xFFFF174F)
+			glow.setRGB(x, y, (a << 24) | 0x00FF174F)
 		}
 
 		def outDir = geassGeneratedResources.get().dir("assets/yoru/textures/gui").asFile
