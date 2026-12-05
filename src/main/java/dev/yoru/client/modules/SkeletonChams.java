@@ -16,11 +16,11 @@ import net.minecraft.world.phys.AABB;
  */
 public class SkeletonChams extends Cosmetic {
 	private final Setting.Num skinFade = add(new Setting.Num("Skin fade", 0.0, 0, 0.4, 0.02));
-	// ModelPart geometry is expressed in pixels (1/16 block), not block units.
+	// Design coordinates are in blocks; line() converts them to ModelPart pixels.
 	private static final double[][] BOX = {
-			{-4, -8, -4, 4, 0, 4}, {-4, 0, -2, 4, 12, 2},
-			{-3, -2, -2, 1, 10, 2}, {-1, -2, -2, 3, 10, 2},
-			{-2, 0, -2, 2, 12, 2}, {-2, 0, -2, 2, 12, 2}};
+			{-0.25, -0.5, -0.25, 0.25, 0, 0.25}, {-0.25, 0, -0.125, 0.25, 0.75, 0.125},
+			{-0.1875, -0.125, -0.125, 0.0625, 0.625, 0.125}, {-0.0625, -0.125, -0.125, 0.1875, 0.625, 0.125},
+			{-0.125, 0, -0.125, 0.125, 0.75, 0.125}, {-0.125, 0, -0.125, 0.125, 0.75, 0.125}};
 
 	public SkeletonChams() {
 		super("Skeleton", "Anatomical skeleton drawn over the player skin, with an optional soft glow and selectable color.", 0.0f, 0.0f);
@@ -67,7 +67,7 @@ public class SkeletonChams extends Cosmetic {
 		double cx = (x[0] + x[3]) / 2, cy = (x[1] + x[4]) / 2;
 		if (skinFade.value > 0) {
 			int shell = ((int)(skinFade.value * 255) << 24) | 0xFFFFFF;
-			Draw3D.box(p, b, new AABB(x[0], x[1], x[2], x[3], x[4], x[5]), shell);
+			Draw3D.box(p, b, new AABB(x[0]*16, x[1]*16, x[2]*16, x[3]*16, x[4]*16, x[5]*16), shell);
 		}
 		if (part == 0) {
 			// Rounded cranium, jaw and two eye sockets on the front of the head.
