@@ -213,6 +213,17 @@ public class PvpPacks extends Module {
 		if (meta == null) meta = new JsonObject();
 		JsonObject pack = meta.has("pack") ? meta.getAsJsonObject("pack") : new JsonObject();
 		pack.addProperty("description", "Yoru PvP mix: " + want.replace("|", " + "));
+		// Resource-pack formats above 64 require an explicit supported range.
+		// Some bundled packs declare a newer pack_format but omit these fields;
+		// keep the generated overlay valid instead of emitting broken metadata.
+		if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
+				&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
+			int format = pack.get("pack_format").getAsInt();
+			if (format > 64) {
+				if (!pack.has("min_format")) pack.addProperty("min_format", format);
+				if (!pack.has("max_format")) pack.addProperty("max_format", format);
+			}
+		}
 		meta = new JsonObject();
 		meta.add("pack", pack); // overlays dropped: their files were already merged into the base folders
 		Files.writeString(dir.resolve("pack.mcmeta"), meta.toString());
