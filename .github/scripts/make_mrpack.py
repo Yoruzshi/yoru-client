@@ -39,9 +39,25 @@ def sanitize_pack_bytes(data, label):
                 pack = meta.get("pack")
                 if isinstance(pack, dict):
                     fmt = pack.get("pack_format")
-                    if isinstance(fmt, int) and fmt > 64:
-                        pack.setdefault("min_format", fmt)
-                        pack.setdefault("max_format", fmt)
+                    supported = pack.get("supported_formats")
+                    low = high = None
+                    if isinstance(supported, list) and supported:
+                        low, high = supported[0], supported[-1]
+                    elif isinstance(supported, dict):
+                        low = supported.get("min_inclusive")
+                        high = supported.get("max_inclusive")
+                    if low is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
+                        low = int(fmt)
+                    if high is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
+                        high = int(fmt)
+                    changed = False
+                    if low is not None and "min_format" not in pack:
+                        pack["min_format"] = low
+                        changed = True
+                    if high is not None and "max_format" not in pack:
+                        pack["max_format"] = high
+                        changed = True
+                    if changed:
                         content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
             repaired.append((name, content))
         out = io.BytesIO()
