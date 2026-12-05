@@ -13,6 +13,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import java.awt.FileDialog;
+import java.awt.Frame;
+import java.io.File;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -67,6 +70,8 @@ public class PvpPacks extends Module {
 	private final Setting.Mode armor = add(new Setting.Mode("Armor", 0, "Vanilla"));
 	private final Setting.Mode inventory = add(new Setting.Mode("Inventory", 0, "Vanilla"));
 	private final Setting.Mode hud = add(new Setting.Mode("HUD", 0, "Vanilla"));
+	private final Setting.Bool importPack = add(new Setting.Bool("Import resource pack", false));
+	private volatile boolean importDialogOpen;
 	private String applied;
 	private int scan;
 
@@ -103,6 +108,71 @@ public class PvpPacks extends Module {
 					.sorted().forEach(out::add);
 		} catch (IOException ignored) {}
 		return out;
+	}
+
+	/** Opens a native file picker so packs can be imported without leaving Yoru. */
+	private void openImportDialog() {
+		importDialogOpen = true;
+		try {
+			java.awt.EventQueue.invokeLater(() -> {
+				try {
+					FileDialog dialog = new FileDialog((Frame) null, "Import a Yoru resource pack", FileDialog.LOAD);
+					dialog.setFilenameFilter((dir, name) -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".zip"));
+					dialog.setVisible(true);
+					String chosen = dialog.getFile();
+					String folder = dialog.getDirectory();
+					if (chosen != null && folder != null) {
+						Path source = new File(folder, chosen).toPath();
+						mc.execute(() -> importPack(source));
+					}
+				} catch (Throwable e) {
+					YoruClient.LOG.warn("PvP Packs: resource-pack picker failed", e);
+				} finally {
+					importDialogOpen = false;
+				}
+			});
+		} catch (Throwable e) {
+			importDialogOpen = false;
+			YoruClient.LOG.warn("PvP Packs: could not open resource-pack picker", e);
+		}
+	}
+
+	private void importPack(Path source) {
+		if (source == null || !Files.isRegularFile(source) || !source.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) return;
+		Path destination = null;
+		try {
+			// Validate ZIP integrity and require a readable root pack.mcmeta before copying.
+			try (FileSystem zip = FileSystems.newFileSystem(source)) {
+				Path metaPath = zip.getPath("/pack.mcmeta");
+				if (!Files.isRegularFile(metaPath)) throw new IOException("Missing pack.mcmeta");
+				JsonObject meta = JsonParser.parseString(Files.readString(metaPath)).getAsJsonObject();
+				if (!meta.has("pack") || !meta.get("pack").isJsonObject()) throw new IOException("Invalid pack metadata");
+				JsonObject pack = meta.getAsJsonObject("pack");
+				if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
+						&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
+					int format = pack.get("pack_format").getAsInt();
+					if (format > 64) {
+						if (!pack.has("min_format")) pack.addProperty("min_format", format);
+						if (!pack.has("max_format")) pack.addProperty("max_format", format);
+						Files.writeString(metaPath, meta.toString(), StandardCharsets.UTF_8);
+					}
+				}
+			}
+			Files.createDirectories(packsDir());
+			String filename = source.getFileName().toString().replaceAll("[^A-Za-z0-9._ -]", "_");
+			destination = packsDir().resolve(filename);
+			int suffix = 2;
+			while (Files.exists(destination)) {
+				String base = filename.substring(0, filename.length() - 4);
+				destination = packsDir().resolve(base + " (" + suffix++ + ").zip");
+			}
+			Files.copy(source, destination);
+			refresh();
+			YoruClient.LOG.info("PvP Packs: imported {}", destination.getFileName());
+		} catch (Exception e) {
+			if (destination != null) try { Files.deleteIfExists(destination); } catch (IOException ignored) {}
+			YoruClient.LOG.warn("PvP Packs: could not import {}", source.getFileName(), e);
+		}
 	}
 
 	static boolean has(Path pack, String... rels) {
@@ -149,6 +219,10 @@ public class PvpPacks extends Module {
 
 	@Override
 	public void onTick() {
+		if (importPack.value && !importDialogOpen) {
+			importPack.value = false;
+			openImportDialog();
+		}
 		if (scan++ % 100 == 0) refresh();
 		String want = String.join("|", sword.get(), pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
 				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant);
