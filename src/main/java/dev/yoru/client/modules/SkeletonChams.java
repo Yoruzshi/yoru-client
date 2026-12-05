@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
  */
 public class SkeletonChams extends Cosmetic {
 	private final Setting.Num skinFade = add(new Setting.Num("Skin fade", 0.0, 0, 0.4, 0.02));
-	// Design coordinates are in blocks; line() converts them to ModelPart pixels.
+	// All geometry uses the same block-space units as the other Cosmetic renderers.
 	private static final double[][] BOX = {
 			{-0.25, -0.5, -0.25, 0.25, 0, 0.25}, {-0.25, 0, -0.125, 0.25, 0.75, 0.125},
 			{-0.1875, -0.125, -0.125, 0.0625, 0.625, 0.125}, {-0.0625, -0.125, -0.125, 0.1875, 0.625, 0.125},
@@ -41,11 +41,11 @@ public class SkeletonChams extends Cosmetic {
 		java.util.Arrays.fill(r, modelRadius); java.util.Arrays.fill(colors, color);
 		if (glow.value) {
 			double[] glowR = new double[pts.length]; int[] glowC = new int[pts.length];
-			java.util.Arrays.fill(glowR, modelRadius * 2.8);
+			java.util.Arrays.fill(glowR, radius * 2.8);
 			java.util.Arrays.fill(glowC, Render.alpha(color, 42));
-			Draw3D.tube(p, b, modelPts, glowR, 8, glowC);
+			Draw3D.tube(p, b, pts, glowR, 8, glowC);
 		}
-		Draw3D.tube(p, b, modelPts, r, 8, colors);
+		Draw3D.tube(p, b, pts, r, 8, colors);
 	}
 
 	private void loop(PoseStack.Pose p, VertexConsumer b, double cx, double cy, double cz,
@@ -102,8 +102,7 @@ public class SkeletonChams extends Cosmetic {
 	}
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
-		x *= 16; y *= 16; z *= 16;
-		double r = 0.56; // 0.035 block = 0.56 model pixels
+		double r = 0.035; // joint radius in block-space
 		if (glow.value) {
 			int halo = Render.alpha(color, 42);
 			Draw3D.box(p, b, new AABB(x-r*1.8,y-r*1.8,z-r*1.8,x+r*1.8,y+r*1.8,z+r*1.8), halo);
