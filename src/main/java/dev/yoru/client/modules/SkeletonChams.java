@@ -102,6 +102,7 @@ public class SkeletonChams extends Cosmetic {
 	}
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
+		x *= 16; y *= 16; z *= 16;
 		double r = 0.56; // 0.035 block = 0.56 model pixels
 		if (glow.value) {
 			int halo = Render.alpha(color, 42);
