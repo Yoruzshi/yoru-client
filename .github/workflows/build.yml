@@ -37,7 +37,12 @@ jobs:
           mkdir -p /tmp/shots/api
           JAR=$(find .gradle/loom-cache -name 'minecraft-merged-*26.3.jar' | head -1)
           unzip -Z1 "$JAR" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' > /tmp/shots/api/classes.txt
-          while read c; do javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true; done < .github/api-classes.txt
+          for c in net.minecraft.client.gui.screens.LoadingOverlay net.minecraft.client.gui.screens.LevelLoadingScreen net.minecraft.client.gui.screens.Overlay net.minecraft.client.resources.SplashManager net.minecraft.client.Narrator net.minecraft.client.NarratorStatus net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.Gui; do
+            javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true
+          done
+          for c in net.minecraft.client.gui.screens.LoadingOverlay net.minecraft.client.gui.screens.LevelLoadingScreen net.minecraft.client.gui.Gui; do
+            javap -c -p -cp "$JAR" "$c" > "/tmp/shots/api/$c-bytecode.txt" 2>&1 || true
+          done
       - name: upload mapped API signatures
         if: always()
         uses: actions/upload-artifact@v5
