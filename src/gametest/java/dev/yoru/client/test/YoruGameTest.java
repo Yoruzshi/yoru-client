@@ -197,7 +197,21 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(12);
 			ctx.takeScreenshot("14_skeleton_blue");
-			ctx.runOnClient(mc -> { mod("Skeleton").setEnabled(false); mod("Neon Chams").setEnabled(true); });
+			ctx.runOnClient(mc -> { mod("Skeleton").setEnabled(false); mod("Neon Chams").setEnabled(false); });
+
+			// Visual regression coverage for all ten distinct 3D kill effects.
+			String[] killEffects = {"Soul Reaper", "Blood Burst", "Sakura Bloom", "Glacial Shatter", "Spectre Spiral",
+					"Flame Pillar", "Shockwave", "Void Collapse", "Celestial Sigil", "Dragon Burst"};
+			for (int i = 0; i < killEffects.length; i++) {
+				final int idx = i;
+				ctx.runOnClient(mc -> {
+					mod("Kill Effects").setEnabled(true);
+					setMode("Kill Effects", "Effect", idx);
+					dev.yoru.client.modules.KillEffects.INSTANCE.play(mc.player.getX(), mc.player.getY(), mc.player.getZ() - 2.0, 1.8);
+				});
+				ctx.waitTicks(5);
+				ctx.takeScreenshot("21_kill_effect_" + killEffects[i].toLowerCase().replace(' ', '_'));
+			}
 			ctx.runOnClient(mc -> { mod("Neon Chams").setEnabled(false); mc.options.setCameraType(CameraType.FIRST_PERSON); });
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("14_weapon_chams");
