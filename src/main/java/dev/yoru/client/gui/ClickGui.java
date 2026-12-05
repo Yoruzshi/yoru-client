@@ -160,9 +160,13 @@ public class ClickGui extends Screen {
 	private static int accent(int a) { return Theme.INSTANCE.accent(a, 0); }
 
 	// ---------------------------------------------------------------- frame
+	private float frameDelta = 1f;
+	private final java.util.Map<Module, Float> expandAnim = new java.util.HashMap<>();
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		open = Math.min(1f, open + delta * 0.15f);
+		frameDelta = delta;
 		areas.clear();
 		sampleFps();
 		if (hudEditor) { hudEditor(g, mx, my); return; }
@@ -464,12 +468,16 @@ public class ClickGui extends Screen {
 	private int moduleCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int clipTop, int clipBottom) {
 		boolean exp = m == expanded;
 		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
-		int y2 = y1 + 36 + (exp ? settingsHeight(m) + 6 : 0);
+		float t = expandAnim.getOrDefault(m, 0f);
+		t += ((exp ? 1f : 0f) - t) * Math.min(1f, frameDelta * 0.35f);
+		if (Math.abs((exp ? 1f : 0f) - t) < 0.004f) t = exp ? 1f : 0f;
+		expandAnim.put(m, t);
+		int y2 = y1 + 36 + (int) (t * (settingsHeight(m) + 6));
 		boolean vis = y2 > clipTop && y1 < clipBottom;
 		if (!vis) return y2;
 		boolean hov = Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y1 + 36, clipBottom));
-		Render.round(g, x1, y1, x2, y2, 8, exp ? Render.lerp(cardColor(), accent(255), 0.08f) : hov ? cardHover() : cardColor());
-		Render.outline(g, x1, y1, x2, y2, 8, exp ? accent(140) : m.isEnabled() ? accent(60) : LINE);
+		Render.round(g, x1, y1, x2, y2, 8, Render.lerp(hov && t < 0.5f ? cardHover() : cardColor(), accent(255), 0.08f * t));
+		Render.outline(g, x1, y1, x2, y2, 8, Render.lerp(m.isEnabled() ? accent(60) : LINE, accent(140), t));
 		var icon = Icons.of(m);
 		int tx = x1 + 10;
 		if (!icon.isEmpty()) {
@@ -482,7 +490,7 @@ public class ClickGui extends Screen {
 		}
 		tb(g, trim(m.name, x2 - tx - 50), tx, y1 + 8, TEXT);
 		t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
-		if (hasSettings) g.text(font, exp ? "˄" : "˅", x2 - 44, y1 + 15, exp ? TEXT : DIM, false);
+		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, y1 + 15, t > 0.5f ? TEXT : DIM, false);
 		toggle(g, x2 - 32, y1 + 12, m.isEnabled());
 		int hy1 = Math.max(y1, clipTop), hy2 = Math.min(y1 + 36, clipBottom);
 		if (hy2 > hy1) {
@@ -491,7 +499,7 @@ public class ClickGui extends Screen {
 			}));
 			areas.add(new Area(x2 - 36, hy1, x2, hy2, (b, xx, yy) -> m.toggle()));
 		}
-		if (exp) {
+		if (t > 0.02f) {
 			g.fill(x1 + 10, y1 + 36, x2 - 10, y1 + 37, LINE);
 			List<String> story = wrap(m.description, x2 - x1 - 24, 3);
 			int sy = y1 + 42;
