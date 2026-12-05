@@ -272,24 +272,46 @@ public class YoruTitleScreen extends Screen {
 	}
 
 	/** Draw a luminous, original Geass-inspired eye mark using simple GUI geometry. */
+	/** Draw a recognizable crimson Geass eye emblem (not the provisional V crest). */
 	private void geassMark(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
 		if (alpha <= .01f) return;
-		float pulse = 1f + .035f * (float)Math.sin(now / 360.0);
+		float pulse = 1f + .025f * (float)Math.sin(now / 360.0);
 		float k = r * pulse;
 		int a = Math.max(0, Math.min(255, (int)(255 * alpha)));
-		int glow = Render.alpha(0xFFFF174F, (int)(a * .22f));
+		int glow = Render.alpha(0xFFFF174F, (int)(a * .24f));
 		int red = Render.alpha(0xFFFF174F, a);
-		int hot = Render.alpha(0xFFFF8FB5, (int)(a * .8f));
-		// Soft halo, then the sharp symmetrical crest.
-		line(g, cx - k * 1.02f, cy - k * .30f, cx, cy + k * .43f, Math.max(2, k * .19f), glow);
-		line(g, cx + k * 1.02f, cy - k * .30f, cx, cy + k * .43f, Math.max(2, k * .19f), glow);
-		line(g, cx - k * 1.02f, cy - k * .30f, cx - k * .34f, cy + k * .12f, Math.max(1.5f, k * .10f), red);
-		line(g, cx - k * .34f, cy + k * .12f, cx, cy + k * .43f, Math.max(1.5f, k * .10f), red);
-		line(g, cx + k * 1.02f, cy - k * .30f, cx + k * .34f, cy + k * .12f, Math.max(1.5f, k * .10f), red);
-		line(g, cx + k * .34f, cy + k * .12f, cx, cy + k * .43f, Math.max(1.5f, k * .10f), red);
-		line(g, cx - k * .34f, cy + k * .12f, cx, cy + k * .02f, Math.max(1.2f, k * .075f), hot);
-		line(g, cx + k * .34f, cy + k * .12f, cx, cy + k * .02f, Math.max(1.2f, k * .075f), hot);
-		line(g, cx, cy + k * .43f, cx, cy + k * .78f, Math.max(1.2f, k * .075f), red);
+		int hot = Render.alpha(0xFFFFA9C2, (int)(a * .82f));
+		// Almond-shaped eye: two tapered arcs, with a distinct lower lid.
+		float[][] upper = {
+			{-1.00f, 0.02f}, {-0.72f, -0.25f}, {-0.36f, -0.39f},
+			{0.00f, -0.43f}, {0.36f, -0.39f}, {0.72f, -0.25f}, {1.00f, 0.02f}
+		};
+		float[][] lower = {
+			{-1.00f, 0.02f}, {-0.68f, 0.25f}, {-0.32f, 0.38f},
+			{0.00f, 0.41f}, {0.32f, 0.38f}, {0.68f, 0.25f}, {1.00f, 0.02f}
+		};
+		for (int i = 0; i < upper.length - 1; i++) {
+			line(g, cx + upper[i][0] * k, cy + upper[i][1] * k,
+				cx + upper[i + 1][0] * k, cy + upper[i + 1][1] * k, Math.max(3, k * .12f), glow);
+			line(g, cx + lower[i][0] * k, cy + lower[i][1] * k,
+				cx + lower[i + 1][0] * k, cy + lower[i + 1][1] * k, Math.max(3, k * .10f), glow);
+			line(g, cx + upper[i][0] * k, cy + upper[i][1] * k,
+				cx + upper[i + 1][0] * k, cy + upper[i + 1][1] * k, Math.max(1.5f, k * .055f), red);
+			line(g, cx + lower[i][0] * k, cy + lower[i][1] * k,
+				cx + lower[i + 1][0] * k, cy + lower[i + 1][1] * k, Math.max(1.5f, k * .05f), red);
+		}
+		// Geass iris and pupil make the mark read clearly as an eye at menu scale.
+		disc(g, cx, cy, k * .255f, Render.alpha(0xFF4A071E, a));
+		disc(g, cx, cy, k * .205f, red);
+		disc(g, cx, cy, k * .125f, Render.alpha(0xFF17030D, a));
+		g.fill((int)(cx - k * .035f), (int)(cy - k * .17f),
+			(int)(cx + k * .035f), (int)(cy + k * .17f), hot);
+		// Three short outer lashes give the eye its sharp Geass-like silhouette.
+		line(g, cx + k * .70f, cy - k * .24f, cx + k * .91f, cy - k * .55f, Math.max(1.5f, k * .065f), red);
+		line(g, cx + k * .84f, cy - k * .09f, cx + k * 1.10f, cy - k * .22f, Math.max(1.5f, k * .06f), red);
+		line(g, cx + k * .68f, cy + k * .19f, cx + k * .93f, cy + k * .40f, Math.max(1.5f, k * .055f), red);
+		// A small highlight keeps the iris luminous against the eclipse.
+		disc(g, cx - k * .075f, cy - k * .075f, k * .035f, hot);
 	}
 
 	private void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, float thickness, int color) {
