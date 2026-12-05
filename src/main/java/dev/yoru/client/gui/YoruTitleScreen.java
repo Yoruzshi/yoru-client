@@ -556,7 +556,7 @@ public class YoruTitleScreen extends Screen {
 	}
 
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
-		int y = pby - THUMB_H - 22;
+		int y = pby - THUMB_H - 58;
 		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}};
 		for (int i = 0; i < BG_NAMES.length; i++) {
 			int x = 8 + i * (THUMB_W + 6);
