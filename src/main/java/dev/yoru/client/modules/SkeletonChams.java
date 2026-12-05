@@ -9,48 +9,91 @@ import dev.yoru.client.render.Draw3D;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.phys.AABB;
 
-/** Bone-white skeleton visible inside your player model, like an x-ray of yourself. */
+/**
+ * Anatomical neon skeleton overlay: skull, eye sockets, spine, rib cage, pelvis,
+ * paired long bones and bright joints. Geometry follows each player-model part.
+ */
 public class SkeletonChams extends Cosmetic {
-	private final Setting.Num skinFade = add(new Setting.Num("Skin fade", 0.06, 0, 0.4, 0.02));
-	// bone box per limb, in that limb's own local space (blocks): head, body, right arm, left arm, right leg, left leg
+	private final Setting.Num skinFade = add(new Setting.Num("Skin fade", 0.0, 0, 0.4, 0.02));
 	private static final double[][] BOX = {
 			{-0.25, -0.5, -0.25, 0.25, 0, 0.25}, {-0.25, 0, -0.125, 0.25, 0.75, 0.125},
 			{-0.1875, -0.125, -0.125, 0.0625, 0.625, 0.125}, {-0.0625, -0.125, -0.125, 0.1875, 0.625, 0.125},
 			{-0.125, 0, -0.125, 0.125, 0.75, 0.125}, {-0.125, 0, -0.125, 0.125, 0.75, 0.125}};
 
 	public SkeletonChams() {
-		super("Skeleton", "Shows the bones of your Minecraft character inside the model, as if it were an x-ray.", 0.13f, 0.02f);
+		super("Skeleton", "Glowing anatomical skeleton with skull, ribs, spine, pelvis and articulated limbs.", 0.91f, 0.62f);
 		opacity.value = 1;
 	}
 
 	@Override public Part part() { return Part.LIMBS; }
 	@Override public void geometry(PoseStack.Pose p, VertexConsumer b, AvatarRenderState s) {}
 
+	private void line(PoseStack.Pose p, VertexConsumer b, double[][] pts, double radius, int color) {
+		double[] r = new double[pts.length]; int[] colors = new int[pts.length];
+		java.util.Arrays.fill(r, radius); java.util.Arrays.fill(colors, color);
+		Draw3D.tube(p, b, pts, r, 8, colors);
+	}
+
+	private void loop(PoseStack.Pose p, VertexConsumer b, double cx, double cy, double cz,
+			double rx, double ry, double radius, int color) {
+		double[][] pts = new double[17][3];
+		for (int i = 0; i < 17; i++) {
+			double a = Math.PI * 2 * i / 16.0;
+			pts[i] = new double[] {cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, cz};
+		}
+		line(p, b, pts, radius, color);
+	}
+
 	@Override
 	public void limbGeometry(int part, PoseStack.Pose p, VertexConsumer b, AvatarRenderState st) {
 		float t = time(st);
+		int pink = col(part / 6f, 1, t);
+		int core = RenderCore(pink);
 		double[] x = BOX[part];
-		double cx = (x[0] + x[3]) / 2, cz = (x[2] + x[5]) / 2, top = x[1], bot = x[4];
-		int bone = col(part / 6f, 1, t);
-		// a faint translucent "skin" shell so the bone reads as inside the body, not floating in air
+		double cx = (x[0] + x[3]) / 2, cy = (x[1] + x[4]) / 2;
 		if (skinFade.value > 0) {
-			AABB skin = new AABB(x[0], x[1], x[2], x[3], x[4], x[5]);
-			Draw3D.box(p, b, skin, ((int) (skinFade.value * 255) << 24) | 0xFFFFFF);
+			int shell = ((int)(skinFade.value * 255) << 24) | 0xFFFFFF;
+			Draw3D.box(p, b, new AABB(x[0], x[1], x[2], x[3], x[4], x[5]), shell);
 		}
-		// the long bone running the limb's length
-		double w = (part == 1 ? 0.05 : 0.035);
-		Draw3D.tube(p, b, new double[][] {{cx, top + w, cz}, {cx, bot - w, cz}}, new double[] {w, w}, 6, new int[] {bone, bone});
-		// round joint caps at each end
-		Draw3D.box(p, b, new AABB(cx - w * 1.4, top, cz - w * 1.4, cx + w * 1.4, top + w * 2, cz + w * 1.4), bone);
-		Draw3D.box(p, b, new AABB(cx - w * 1.4, bot - w * 2, cz - w * 1.4, cx + w * 1.4, bot, cz + w * 1.4), bone);
-		if (part == 1) { // simple ribcage hint on the body
-			for (int i = 0; i < 3; i++) {
-				double ry = top + 0.15 + i * 0.12;
-				Draw3D.edges(p, b, new AABB(x[0] + 0.02, ry, x[2] + 0.01, x[3] - 0.02, ry + 0.03, x[5] - 0.01), 0.012, bone);
+		if (part == 0) {
+			// Rounded cranium, jaw and two eye sockets on the front of the head.
+			loop(p, b, 0, -0.27, -0.145, 0.155, 0.17, 0.018, pink);
+			loop(p, b, 0, -0.08, -0.15, 0.105, 0.055, 0.014, core);
+			loop(p, b, -0.075, -0.27, -0.17, 0.045, 0.05, 0.012, core);
+			loop(p, b, 0.075, -0.27, -0.17, 0.045, 0.05, 0.012, core);
+			line(p, b, new double[][] {{-0.09,-0.04,-0.16},{-0.05,-0.015,-0.17},{0,-0.005,-0.17},{0.05,-0.015,-0.17},{0.09,-0.04,-0.16}}, 0.012, pink);
+			return;
+		}
+		if (part == 1) {
+			// Sternum and spine.
+			line(p, b, new double[][] {{0,0.08,-0.15},{0,0.23,-0.16},{0,0.4,-0.16},{0,0.57,-0.15},{0,0.72,-0.13}}, 0.018, pink);
+			// Five paired curved ribs around the chest.
+			for (int i = 0; i < 5; i++) {
+				double y = 0.13 + i * 0.105, w = 0.09 + i * 0.018;
+				line(p, b, new double[][] {{0,y,-0.16},{-w*0.45,y-0.025,-0.17},{-w,y+0.015,-0.15},{-w*1.12,y+0.07,-0.13}}, 0.012, pink);
+				line(p, b, new double[][] {{0,y,-0.16},{w*0.45,y-0.025,-0.17},{w,y+0.015,-0.15},{w*1.12,y+0.07,-0.13}}, 0.012, pink);
 			}
+			// Lower rib arch and pelvis.
+			loop(p, b, 0, 0.69, -0.14, 0.17, 0.075, 0.014, pink);
+			line(p, b, new double[][] {{-0.16,0.64,-0.14},{-0.12,0.76,-0.15},{0,0.79,-0.16},{0.12,0.76,-0.15},{0.16,0.64,-0.14}}, 0.018, pink);
+			return;
 		}
-		if (part == 0) { // a jaw-line hint on the head
-			Draw3D.edges(p, b, new AABB(x[0] + 0.05, x[4] - 0.14, x[2] + 0.1, x[3] - 0.05, x[4] - 0.02, x[5] - 0.1), 0.012, bone);
-		}
+		// Paired long bones and bright joints for arms and legs.
+		double z = -0.15, width = part < 4 ? 0.025 : 0.035;
+		line(p, b, new double[][] {{cx-width, x[1]+0.08,z},{cx-width*0.7,cy,z-0.01},{cx-width*0.5,x[4]-0.08,z}}, 0.012, pink);
+		line(p, b, new double[][] {{cx+width, x[1]+0.08,z},{cx+width*0.7,cy,z-0.01},{cx+width*0.5,x[4]-0.08,z}}, 0.012, pink);
+		joint(p,b,cx,x[1]+0.04,z,pink);
+		joint(p,b,cx,cy,z,pink);
+		joint(p,b,cx,x[4]-0.04,z,pink);
+	}
+
+	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
+		double r = 0.035;
+		Draw3D.box(p, b, new AABB(x-r,y-r,z-r,x+r,y+r,z+r), color);
+		Draw3D.edges(p, b, new AABB(x-r*1.25,y-r*1.25,z-r*1.25,x+r*1.25,y+r*1.25,z+r*1.25), 0.006, color);
+	}
+
+	private static int RenderCore(int color) {
+		return dev.yoru.client.util.Render.lerp(color, 0xFFFFFFFF, 0.45f);
 	}
 }
