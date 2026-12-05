@@ -1,6 +1,7 @@
 package dev.yoru.client.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,6 +20,7 @@ public abstract class TitleScreenMixin {
     private static volatile boolean allowVanillaTitleForGameTest;
 
     /** Lets Fabric's client gametest runner observe its required vanilla title sentinel. */
+    @Unique
     public static void allowVanillaTitleForGameTest(boolean allow) {
         allowVanillaTitleForGameTest = allow;
     }
