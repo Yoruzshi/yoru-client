@@ -26,6 +26,10 @@ public final class YoruLoadingRenderer {
     }
 
     public static void drawEye(GuiGraphicsExtractor g, long now, float sizeFactor) {
+        drawEye(g, now, sizeFactor, true);
+    }
+
+    public static void drawEye(GuiGraphicsExtractor g, long now, float sizeFactor, boolean showLabel) {
         int w = g.guiWidth(), h = g.guiHeight();
         float pulse = 1f + .025f * (float)Math.sin(now / 360.0);
         int eyeW = Math.max(32, Math.min((int)(w * .22f), 190));
@@ -35,7 +39,9 @@ public final class YoruLoadingRenderer {
         int cx = w / 2, cy = (int)(h * .39f);
         g.blit(GLOW, cx - glowW / 2, cy - glowH / 2, glowW, glowH, 0f, 0f, 1f, 1f);
         g.blit(EYE, cx - eyeW / 2, cy - eyeH / 2, eyeW, eyeH, 0f, 0f, 1f, 1f);
-        g.centeredText(net.minecraft.client.Minecraft.getInstance().font, "YORU CLIENT",
-                cx, cy + eyeH / 2 + 26, 0xFFFF567A);
+        if (showLabel) {
+            g.centeredText(net.minecraft.client.Minecraft.getInstance().font, "YORU CLIENT",
+                    cx, cy + eyeH / 2 + 26, 0xFFFF567A);
+        }
     }
 }
