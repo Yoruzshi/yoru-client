@@ -23,7 +23,7 @@ public abstract class TitleScreenMixin {
             mc.options.narrator().set(NarratorStatus.OFF);
             mc.options.save();
         }
-        if (screen instanceof TitleScreen && MainMenu.INSTANCE != null && MainMenu.INSTANCE.isEnabled()) {
+        if (screen instanceof TitleScreen && !dev.yoru.client.GameTestHooks.allowVanillaTitleForGameTest && MainMenu.INSTANCE != null && MainMenu.INSTANCE.isEnabled()) {
             mc.gui.setScreen(new YoruTitleScreen());
             ci.cancel();
         }
