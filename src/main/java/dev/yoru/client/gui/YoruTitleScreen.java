@@ -32,7 +32,7 @@ public class YoruTitleScreen extends Screen {
 	public static final Style TITLE_STYLE = style("title"), UI = style("ui"), BOLD = style("ui_bold");
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
 	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist",
-			"Photo 1", "Photo 2", "Photo 3", "Photo 4", "Video 1"};
+			"Photo 1", "Photo 2", "Photo 3", "Photo 4", "Video 1", "Geass Eclipse"};
 	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4"};
 	private static final int[][] PHOTO_SIZE = {{1434, 736}, {1136, 640}, {1307, 736}, {1308, 736}};
 	private static final int VIDEO_W = 736, VIDEO_H = 414, VIDEO_FRAMES = 96, VIDEO_FPS = 12;
@@ -84,6 +84,7 @@ public class YoruTitleScreen extends Screen {
 			case 2 -> aurora(g, now);
 			case 3 -> ocean(g, now);
 			case 4 -> mist(g, now);
+			case 10 -> geassEclipse(g, now);
 			default -> {
 				if (bg() == 9) video(g, now);
 				else if (bg() >= 5) photo(g, bg() - 5);
@@ -218,6 +219,88 @@ public class YoruTitleScreen extends Screen {
 		}
 	}
 
+	/** Geass Eclipse: a moving crimson-violet celestial eye above a dark Minecraft-like horizon. */
+	private void geassEclipse(GuiGraphicsExtractor g, long now) {
+		float t = (now - start) / 1000f;
+		gradient(g, 0xFF080313, 0xFF4A0730, 0, height);
+		float cx = width * .5f, cy = height * .34f, r = Math.min(width * .19f, height * .27f);
+		// Nebula rays and the eye's circular aura.
+		for (int i = 0; i < 44; i++) {
+			float a = (float)(i * Math.PI * 2 / 44.0 + t * .018);
+			float len = r * (1.35f + .08f * (float)Math.sin(t * 1.3 + i));
+			line(g, cx + (float)Math.cos(a) * r * .48f, cy + (float)Math.sin(a) * r * .48f,
+				cx + (float)Math.cos(a) * len, cy + (float)Math.sin(a) * len, 1.2f,
+				Render.alpha(i % 2 == 0 ? 0xFFFF174F : 0xFF9D27D5, 70));
+		}
+		for (int ring = 0; ring < 3; ring++) {
+			float rr = r * (1.08f + ring * .11f) + (float)Math.sin(t * 1.5 + ring) * 3;
+			for (int i = 0; i < 100; i++) {
+				if (i % (ring + 4) == 0) continue;
+				float a = (float)(i * Math.PI * 2 / 100.0);
+				g.fill((int)(cx + Math.cos(a) * rr), (int)(cy + Math.sin(a) * rr),
+					(int)(cx + Math.cos(a) * rr) + 2, (int)(cy + Math.sin(a) * rr) + 2,
+					Render.alpha(0xFFFF245B, 80 - ring * 15));
+			}
+		}
+		// Animated cloud bands.
+		for (int row = 0; row < 34; row++) {
+			float y = height * (.48f + row * .012f);
+			int alpha = 18 + (int)(22 * (.5 + .5 * Math.sin(t * .7 + row)));
+			for (int x = 0; x < width; x += 4) {
+				float wave = (float)Math.sin(x * .012 + t * (.35 + row * .004) + row * .7) * (5 + row * .35f);
+				int yy = (int)(y + wave);
+				g.fill(x, yy, x + 5, yy + 2, Render.alpha(row % 3 == 0 ? 0xFFFF174F : 0xFF9D28C8, alpha));
+			}
+		}
+		// Dark eclipse core with the glowing Geass crest.
+		disc(g, cx, cy, r * .48f, 0xE9080311);
+		geassMark(g, cx, cy + r * .03f, r * .68f, now, .98f);
+		// Silhouette and red horizon glow.
+		for (int x = 0; x < width; x += 3) {
+			float ridge = height * .79f + (float)Math.sin(x * .009 + t * .08) * height * .025f
+				+ (float)Math.sin(x * .027) * height * .012f;
+			g.fill(x, (int)ridge, x + 4, height, 0xFF090711);
+		}
+		g.fill(0, (int)(height * .79f), width, (int)(height * .795f), Render.alpha(0xFFFF174F, 120));
+		if (MainMenu.INSTANCE.particles.value) {
+			for (int i = 0; i < 55; i++) {
+				float x = (float)((i * 173L + (long)(t * (12 + i % 9) * 13)) % Math.max(1, width));
+				float y = height * (.45f + (i * .071f % .48f)) - (t * (7 + i % 8) % (height * .5f));
+				g.fill((int)x, (int)y, (int)x + 2, (int)y + 2, Render.alpha(i % 2 == 0 ? 0xFFFF315F : 0xFFCE54FF, 130));
+			}
+		}
+	}
+
+	/** Draw a luminous, original Geass-inspired eye mark using simple GUI geometry. */
+	private void geassMark(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
+		if (alpha <= .01f) return;
+		float pulse = 1f + .035f * (float)Math.sin(now / 360.0);
+		float k = r * pulse;
+		int a = Math.max(0, Math.min(255, (int)(255 * alpha)));
+		int glow = Render.alpha(0xFFFF174F, (int)(a * .22f));
+		int red = Render.alpha(0xFFFF174F, a);
+		int hot = Render.alpha(0xFFFF8FB5, (int)(a * .8f));
+		// Soft halo, then the sharp symmetrical crest.
+		line(g, cx - k * 1.02f, cy - k * .30f, cx, cy + k * .43f, Math.max(2, k * .19f), glow);
+		line(g, cx + k * 1.02f, cy - k * .30f, cx, cy + k * .43f, Math.max(2, k * .19f), glow);
+		line(g, cx - k * 1.02f, cy - k * .30f, cx - k * .34f, cy + k * .12f, Math.max(1.5f, k * .10f), red);
+		line(g, cx - k * .34f, cy + k * .12f, cx, cy + k * .43f, Math.max(1.5f, k * .10f), red);
+		line(g, cx + k * 1.02f, cy - k * .30f, cx + k * .34f, cy + k * .12f, Math.max(1.5f, k * .10f), red);
+		line(g, cx + k * .34f, cy + k * .12f, cx, cy + k * .43f, Math.max(1.5f, k * .10f), red);
+		line(g, cx - k * .34f, cy + k * .12f, cx, cy + k * .02f, Math.max(1.2f, k * .075f), hot);
+		line(g, cx + k * .34f, cy + k * .12f, cx, cy + k * .02f, Math.max(1.2f, k * .075f), hot);
+		line(g, cx, cy + k * .43f, cx, cy + k * .78f, Math.max(1.2f, k * .075f), red);
+	}
+
+	private void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, float thickness, int color) {
+		float dx = x2 - x1, dy = y2 - y1, len = (float)Math.sqrt(dx * dx + dy * dy);
+		g.pose().pushMatrix();
+		g.pose().translate((x1 + x2) * .5f, (y1 + y2) * .5f);
+		g.pose().rotate((float)Math.atan2(dy, dx));
+		g.fill(-len * .5f, -thickness * .5f, len * .5f, thickness * .5f, color);
+		g.pose().popMatrix();
+	}
+
 	/** Foggy pine valley: fog banks drift between the ridges. */
 	private void mist(GuiGraphicsExtractor g, long now) {
 		if (!painted(g, "mist", ScenePainters::mist, 0xFF6E7681, 0xFFB7BEC6)) return;
@@ -329,7 +412,7 @@ public class YoruTitleScreen extends Screen {
 
 		// logo + name
 		int x = menuX() + (int) ((1 - ease) * -20), ly = itemY(0) - 46;
-		flower(g, x + 14, ly + 11, 14, now, ease);
+		geassMark(g, x + 14, ly + 11, 13, now, ease);
 		g.text(font, Component.literal("Yoru Client").withStyle(BIG), x + 36, ly + 3, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))), false);
 		g.text(font, Component.literal("Minecraft 26.3 \u00b7 Welcome back, " + minecraft.getUser().getName()).withStyle(UI), x + 37, ly + 20, Render.alpha(0xC8C6D2, Math.max(5, (int) (220 * ease))), false);
 
@@ -425,7 +508,7 @@ public class YoruTitleScreen extends Screen {
 		float a = Math.max(0, Math.min(1, 1 - (t - dur * 0.35f) / (dur * 0.65f)));
 		g.fill(0, 0, width, height, Render.alpha(0x07060C, (int) (255 * a)));
 		if (mode.equals("Sakura bloom")) petals(g, now);
-		flower(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, a);
+		geassMark(g, width / 2f, height / 2f - 10, 23 + 8 * (1 - a), now, a);
 		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), width / 2, height / 2 + 16, Render.alpha(0xFFFFFF, (int) (255 * a)));
 	}
 
@@ -449,7 +532,8 @@ public class YoruTitleScreen extends Screen {
 			int x = 8 + i * (THUMB_W + 6);
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
 			Render.round(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, Render.alpha(0x0E0C14, 200));
-			if (i == 9) thumbVideo(g, x, y);
+			if (i == 10) { g.fill(x, y, x + THUMB_W, y + THUMB_H, 0xFF18051C); geassMark(g, x + THUMB_W / 2f, y + THUMB_H / 2f, 8, System.currentTimeMillis(), 1); }
+			else if (i == 9) thumbVideo(g, x, y);
 			else if (i >= 5) thumbPhoto(g, i - 5, x, y);
 			else for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
 			if (i == 1) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.6f, 7, 0xFFFFE3C8);
