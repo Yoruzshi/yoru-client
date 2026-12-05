@@ -62,6 +62,10 @@ def sanitize_pack_bytes(data, label):
                     if isinstance(low, (int, float)) and low >= 65 and "supported_formats" in pack:
                         pack.pop("supported_formats", None)
                         changed = True
+                    if isinstance(low, (int, float)) and float(low).is_integer():
+                        low = int(low)
+                    if isinstance(high, (int, float)) and float(high).is_integer():
+                        high = int(high)
                     if changed:
                         content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
             repaired.append((name, content))
