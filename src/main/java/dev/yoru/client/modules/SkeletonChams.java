@@ -16,10 +16,11 @@ import net.minecraft.world.phys.AABB;
  */
 public class SkeletonChams extends Cosmetic {
 	private final Setting.Num skinFade = add(new Setting.Num("Skin fade", 0.0, 0, 0.4, 0.02));
+	// ModelPart geometry is expressed in pixels (1/16 block), not block units.
 	private static final double[][] BOX = {
-			{-0.25, -0.5, -0.25, 0.25, 0, 0.25}, {-0.25, 0, -0.125, 0.25, 0.75, 0.125},
-			{-0.1875, -0.125, -0.125, 0.0625, 0.625, 0.125}, {-0.0625, -0.125, -0.125, 0.1875, 0.625, 0.125},
-			{-0.125, 0, -0.125, 0.125, 0.75, 0.125}, {-0.125, 0, -0.125, 0.125, 0.75, 0.125}};
+			{-4, -8, -4, 4, 0, 4}, {-4, 0, -2, 4, 12, 2},
+			{-3, -2, -2, 1, 10, 2}, {-1, -2, -2, 3, 10, 2},
+			{-2, 0, -2, 2, 12, 2}, {-2, 0, -2, 2, 12, 2}};
 
 	public SkeletonChams() {
 		super("Skeleton", "Anatomical skeleton drawn over the player skin, with an optional soft glow and selectable color.", 0.0f, 0.0f);
@@ -32,15 +33,19 @@ public class SkeletonChams extends Cosmetic {
 	@Override public void geometry(PoseStack.Pose p, VertexConsumer b, AvatarRenderState s) {}
 
 	private void line(PoseStack.Pose p, VertexConsumer b, double[][] pts, double radius, int color) {
+		// CosmeticLayer transforms ModelPart in model-pixel coordinates; convert block-space design points.
+		double[][] modelPts = new double[pts.length][3];
+		for (int i = 0; i < pts.length; i++) for (int axis = 0; axis < 3; axis++) modelPts[i][axis] = pts[i][axis] * 16.0;
+		double modelRadius = radius * 16.0;
 		double[] r = new double[pts.length]; int[] colors = new int[pts.length];
-		java.util.Arrays.fill(r, radius); java.util.Arrays.fill(colors, color);
+		java.util.Arrays.fill(r, modelRadius); java.util.Arrays.fill(colors, color);
 		if (glow.value) {
 			double[] glowR = new double[pts.length]; int[] glowC = new int[pts.length];
-			java.util.Arrays.fill(glowR, radius * 2.8);
+			java.util.Arrays.fill(glowR, modelRadius * 2.8);
 			java.util.Arrays.fill(glowC, Render.alpha(color, 42));
-			Draw3D.tube(p, b, pts, glowR, 8, glowC);
+			Draw3D.tube(p, b, modelPts, glowR, 8, glowC);
 		}
-		Draw3D.tube(p, b, pts, r, 8, colors);
+		Draw3D.tube(p, b, modelPts, r, 8, colors);
 	}
 
 	private void loop(PoseStack.Pose p, VertexConsumer b, double cx, double cy, double cz,
@@ -97,7 +102,7 @@ public class SkeletonChams extends Cosmetic {
 	}
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
-		double r = 0.035;
+		double r = 0.56; // 0.035 block = 0.56 model pixels
 		if (glow.value) {
 			int halo = Render.alpha(color, 42);
 			Draw3D.box(p, b, new AABB(x-r*1.8,y-r*1.8,z-r*1.8,x+r*1.8,y+r*1.8,z+r*1.8), halo);
