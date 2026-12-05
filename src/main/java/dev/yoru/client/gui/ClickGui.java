@@ -640,8 +640,8 @@ public class ClickGui extends Screen {
 					if (selected) Render.outline(g, cx, cy, cx + cw - 1, cy + ch - 1, 0, 0xFFFFFFFF);
 				}
 				if (visible) areas.add(new Area(px, py, px + cols * cw, py + rows * ch, (btn, xx, yy) -> {
-					int col = Math.max(0, Math.min(cols - 1, (xx - px) / cw));
-					int row = Math.max(0, Math.min(rows - 1, (yy - py) / ch));
+					int col = Math.max(0, Math.min(cols - 1, (int) ((xx - px) / cw)));
+					int row = Math.max(0, Math.min(rows - 1, (int) ((yy - py) / ch)));
 					c.hue = col / (float) cols; c.brightness = 1f - row * 0.13f; c.sat = 0.95f; c.rainbow = false;
 				}));
 			}
