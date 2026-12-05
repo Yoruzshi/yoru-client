@@ -46,6 +46,8 @@ def sanitize_pack_bytes(data, label):
                     elif isinstance(supported, dict):
                         low = supported.get("min_inclusive")
                         high = supported.get("max_inclusive")
+                    elif isinstance(supported, (int, float)) and not isinstance(supported, bool):
+                        low = high = supported
                     if low is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
                         low = int(fmt)
                     if high is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
@@ -56,6 +58,9 @@ def sanitize_pack_bytes(data, label):
                         changed = True
                     if high is not None and "max_format" not in pack:
                         pack["max_format"] = high
+                        changed = True
+                    if isinstance(low, (int, float)) and low >= 65 and "supported_formats" in pack:
+                        pack.pop("supported_formats", None)
                         changed = True
                     if changed:
                         content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
