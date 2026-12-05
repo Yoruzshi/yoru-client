@@ -50,3 +50,11 @@ When the user explicitly approves the finished build, provide only the final rea
 - After the accessibility options list is built, it hides and disables both the Narrator mode control and the Narrator Hotkey control.
 - Other accessibility options remain untouched. The existing client tick safeguard still forces narrator mode OFF.
 - CI must verify this mixin against the exact Minecraft 26.3 mappings before treating it as complete.
+
+
+## Startup / loading branding audit
+- The current title-screen mixin only swaps the vanilla `TitleScreen` after Minecraft calls the screen setter. It does not target the early startup splash/loading overlay.
+- No Yoru mixin or resource override targeting the early splash/loading renderer was found in the current source tree.
+- Therefore the user's requirement "no Mojang intro anywhere" remains OPEN. Do not mark it done based only on the title-screen replacement.
+- Next implementation step for Claude: inspect the exact Minecraft 26.3 mapped classes and lifecycle for the initial loading overlay and resource reload overlay, then replace their visible branding with Yoru artwork or suppress the branding while retaining progress/error feedback. Verify cold launch, joining a world/server, and resource-pack reload with screenshots.
+- Keep the original loading/progress and failure states functional; never hide a crash or resource reload failure behind a decorative screen.
