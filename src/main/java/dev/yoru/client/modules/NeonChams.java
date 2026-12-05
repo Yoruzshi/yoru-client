@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 /** A glowing neon shell over your own player model with lightning crawling across it. */
 public class NeonChams extends Cosmetic {
 	private final Setting.Bool lightning = add(new Setting.Bool("Lightning", true));
-	private final Setting.Num fill = add(new Setting.Num("Fill", 0.3, 0, 1, 0.05));
+	private final Setting.Num fill = add(new Setting.Num("Fill", 1.0, 0, 1, 0.05));
 	// part boxes in each part's own space (blocks): head, body, right arm, left arm, right leg, left leg
 	private static final double[][] BOX = {
 			{-0.25, -0.5, -0.25, 0.25, 0, 0.25}, {-0.25, 0, -0.125, 0.25, 0.75, 0.125},
