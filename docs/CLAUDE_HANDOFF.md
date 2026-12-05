@@ -38,3 +38,8 @@ When the user explicitly approves the finished build, provide only the final rea
 - This does **not** prove the Narrator entry is hidden from Accessibility Options. A UI-level removal/filter still needs implementation and verification.
 - `TitleScreenMixin` replaces vanilla `TitleScreen` with `YoruTitleScreen` when the Yoru Main Menu module is enabled. This only covers the title screen; it does **not** prove the earliest Mojang/Fabric loading splash or other loading overlays are removed.
 - Do not claim Mojang branding is fully removed until startup, world join, and resource-pack reload paths have each been checked in a real client smoke test/screenshot.
+
+
+## Responsive background picker update
+- The Left/Right character placement controls are kept inside the background picker, now on a second row beneath the background thumbnails. This avoids extending the picker beyond the right edge on narrower window sizes.
+- Click hitboxes use the same row coordinates as the rendered controls. Selection remains saved through `Config.save()`.
