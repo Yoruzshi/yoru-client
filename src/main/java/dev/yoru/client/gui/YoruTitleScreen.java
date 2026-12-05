@@ -572,12 +572,13 @@ public class YoruTitleScreen extends Screen {
 			g.centeredText(font, Component.literal(BG_NAMES[i]).withStyle(UI), x + THUMB_W / 2, y + THUMB_H + 3, 0xFFFFFFFF);
 		}
 		// Character placement controls live inside the background picker.
-		int controlX = 8 + BG_NAMES.length * (THUMB_W + 6) + 8;
-		int controlY = y + 5;
-		g.text(font, Component.literal("Character").withStyle(UI), controlX, controlY, 0xFFFFFFFF, false);
+		// Keep the side selector on its own row so the picker fits narrow windows.
+		int controlX = 8;
+		int controlY = y + THUMB_H + 17;
+		g.text(font, Component.literal("Character position").withStyle(UI), controlX, controlY, 0xFFFFFFFF, false);
 		String[] sides = {"Left", "Right"};
 		for (int i = 0; i < sides.length; i++) {
-			int bx = controlX + i * 58, by = controlY + 13;
+			int bx = controlX + 112 + i * 58, by = controlY - 3;
 			boolean selected = MainMenu.INSTANCE.characterSide.is(sides[i]);
 			boolean hovered = Render.hover(mx, my, bx, by, bx + 52, by + 20);
 			Render.round(g, bx, by, bx + 52, by + 20, 6, selected ? Theme.INSTANCE.accent(220, 0) : Render.alpha(0xFFFFFF, hovered ? 45 : 22));
@@ -602,12 +603,12 @@ public class YoruTitleScreen extends Screen {
 		if (!introDone) { finishIntro(); return true; }
 		int pby = height - 26;
 		if (picker) {
-			int y = pby - THUMB_H - 22;
-			int controlX = 8 + BG_NAMES.length * (THUMB_W + 6) + 8;
-			int controlY = y + 18;
+			int y = pby - THUMB_H - 58;
+			int controlX = 8 + 112;
+			int controlY = y + THUMB_H + 14;
 			for (int i = 0; i < 2; i++) {
-				int bx = controlX + i * 58;
-				if (Render.hover(e.x(), e.y(), bx, controlY, bx + 52, controlY + 20)) {
+				int bx = controlX + i * 58, by = controlY - 3;
+				if (Render.hover(e.x(), e.y(), bx, by, bx + 52, by + 20)) {
 					MainMenu.INSTANCE.characterSide.index = i;
 					setSkinPosition();
 					Config.save();
