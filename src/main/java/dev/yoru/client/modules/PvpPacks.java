@@ -111,40 +111,45 @@ public class PvpPacks extends Module {
 	}
 
 	private static boolean ensureFormatRange(JsonObject pack) {
-		JsonElement supported = pack.get("supported_formats");
-		JsonElement low = null, high = null;
-		if (supported != null && !supported.isJsonNull()) {
-			if (supported.isJsonArray() && supported.getAsJsonArray().size() > 0) {
-				var range = supported.getAsJsonArray();
-				low = range.get(0);
-				high = range.get(range.size() - 1);
-			} else if (supported.isJsonObject()) {
-				JsonObject range = supported.getAsJsonObject();
-				low = range.get("min_inclusive");
-				high = range.get("max_inclusive");
-			} else if (supported.isJsonPrimitive() && supported.getAsJsonPrimitive().isNumber()) {
-				low = supported;
-				high = supported;
-			}
-		}
 		JsonElement format = pack.get("pack_format");
-		if (format != null && format.isJsonPrimitive() && format.getAsJsonPrimitive().isNumber()) {
+		if (format == null || !format.isJsonPrimitive() || !format.getAsJsonPrimitive().isNumber()) return false;
+		int main = format.getAsInt();
+		boolean changed = false;
+		if (main <= 64) {
+			// Legacy pack formats use supported_formats, not min_format/max_format.
+			int low = main;
+			JsonElement supported = pack.get("supported_formats");
+			if (supported != null && !supported.isJsonNull()) {
+				try {
+					if (supported.isJsonArray() && supported.getAsJsonArray().size() > 0)
+						low = Math.min(main, supported.getAsJsonArray().get(0).getAsInt());
+					else if (supported.isJsonObject() && supported.getAsJsonObject().has("min_inclusive"))
+						low = Math.min(main, supported.getAsJsonObject().get("min_inclusive").getAsInt());
+					else if (supported.isJsonPrimitive() && supported.getAsJsonPrimitive().isNumber())
+						low = Math.min(main, supported.getAsInt());
+				} catch (RuntimeException ignored) { low = main; }
+			}
+			com.google.gson.JsonArray range = new com.google.gson.JsonArray();
+			range.add(Math.max(0, low));
+			range.add(64);
+			if (!range.equals(pack.get("supported_formats"))) { pack.add("supported_formats", range); changed = true; }
+			if (pack.has("min_format")) { pack.remove("min_format"); changed = true; }
+			if (pack.has("max_format")) { pack.remove("max_format"); changed = true; }
+		} else {
+			JsonElement supported = pack.get("supported_formats");
+			JsonElement low = null, high = null;
+			if (supported != null && !supported.isJsonNull()) {
+				if (supported.isJsonArray() && supported.getAsJsonArray().size() > 0) {
+					var range = supported.getAsJsonArray(); low = range.get(0); high = range.get(range.size() - 1);
+				} else if (supported.isJsonObject()) {
+					JsonObject range = supported.getAsJsonObject(); low = range.get("min_inclusive"); high = range.get("max_inclusive");
+				}
+			}
 			if (low == null || low.isJsonNull()) low = format;
 			if (high == null || high.isJsonNull()) high = format;
-		}
-		boolean changed = false;
-		if (low != null && !low.isJsonNull() && !pack.has("min_format")) {
-			pack.add("min_format", low.deepCopy());
-			changed = true;
-		}
-		if (high != null && !high.isJsonNull() && !pack.has("max_format")) {
-			pack.add("max_format", high.deepCopy());
-			changed = true;
-		}
-		if (low != null && low.isJsonPrimitive() && low.getAsJsonPrimitive().isNumber()
-				&& low.getAsDouble() >= 65 && pack.has("supported_formats")) {
-			pack.remove("supported_formats");
-			changed = true;
+			if (!pack.has("min_format")) { pack.add("min_format", low.deepCopy()); changed = true; }
+			if (!pack.has("max_format")) { pack.add("max_format", high.deepCopy()); changed = true; }
+			if (pack.has("supported_formats")) { pack.remove("supported_formats"); changed = true; }
 		}
 		return changed;
 	}
