@@ -81,7 +81,7 @@ The user approved one shared Yoru loading presentation inspired by the specific 
 - Keep the same eye reveal, dark cinematic treatment, energy/glow and Yoru identity in each context. Adapt only the status label (e.g. Starting, Connecting, Loading world, Applying textures) and the real progress value when that lifecycle exposes one.
 - Never fake progress, freeze the client, cancel the underlying load, swallow errors, or leave a permanent overlay after completion.
 - Narrator/audio announcements must remain disabled; do not let loading completion call a narrator announcement.
-- The exact approved anime eye asset is not currently present in the repository assets; do not draw a replacement. Integrate the user-approved asset when supplied/available.
+- The repository contains a hand-traced crimson Geass crest silhouette used by YoruTitleScreen (see NOTICE-GEASS.txt), but that is not the full anime eye/awakening shot or an animation sequence. Do not present the crest as the requested eye close-up or invent replacement artwork. Integrate the user-approved eye asset/frames when supplied/available.
 
 ### Minecraft 26.3 implementation audit
 - LoadingOverlay is the resource reload/loading overlay and owns the reload lifecycle, fade, completion callback, and error/recovery behavior. Replace only its visible branding/render layer while preserving those mechanisms.
