@@ -1,12 +1,16 @@
-Geass crest reference attribution
+Geass symbol asset attribution
 
-The Geass crest silhouette in YoruTitleScreen is a hand-traced adaptation of
-"Geass.svg" by Koveras, based on artwork from the television series Code Geass.
-Original reference: https://commons.wikimedia.org/wiki/File:Geass.svg
-Original file: https://upload.wikimedia.org/wikipedia/commons/6/65/Geass.svg
-Author: Koveras
-License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
-The silhouette has been adapted for the Yoru Client GUI and recolored crimson.
-This adaptation is distributed under CC BY-SA 3.0.
+The Geass symbol raster source is based on "Geass.svg" by Koveras, drawn from
+artwork of the television series Code Geass and published on Wikimedia Commons.
+Original source page: https://commons.wikimedia.org/wiki/File:Geass.svg
+Original SVG: https://upload.wikimedia.org/wikipedia/commons/6/65/Geass.svg
+Author: Koveras (English Wikipedia)
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+and GNU Free Documentation License 1.2 or later.
 
-License: https://creativecommons.org/licenses/by-sa/3.0/
+Yoru Client uses the recognizable source silhouette without redrawing its shape.
+The embedded raster is converted to a transparent red texture and a soft red
+glow for the client UI. These texture derivatives are distributed under
+CC BY-SA 3.0. The source SVG is retained at assets/geass/Geass.svg.
+
+License text: https://creativecommons.org/licenses/by-sa/3.0/
