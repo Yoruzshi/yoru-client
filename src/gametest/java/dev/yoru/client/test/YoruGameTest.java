@@ -225,8 +225,8 @@ public class YoruGameTest implements FabricClientGameTest {
 					for (var f : s.toList()) java.nio.file.Files.copy(f, dev.yoru.client.modules.PvpPacks.packsDir().resolve(f.getFileName().toString()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 				} catch (Exception e) { throw new RuntimeException(e); }
 				dev.yoru.client.modules.PvpPacks.INSTANCE.refresh();
-				pickMode("PvP Packs", "Sword", "Majestica");
-				pickMode("PvP Packs", "Pickaxe", "Fresh");
+				pickMode("Baulo", "Sword", "Majestica");
+				pickMode("Baulo", "Pickaxe", "Fresh");
 			});
 			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
 			ctx.waitTicks(300); // builds the mix and reloads resources
@@ -239,7 +239,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("15_pvp_sword_3rd");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("PvP Packs")));
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Baulo")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("15_pvp_packs_menu");
 			ctx.setScreen(() -> null);
@@ -261,8 +261,8 @@ public class YoruGameTest implements FabricClientGameTest {
 
 			// PvP Packs: totem + crystal picked from the bundled packs
 			ctx.runOnClient(mc -> {
-				mod("PvP Packs").settings.stream().filter(st -> st.name.equals("Totem")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1));
-				mod("PvP Packs").settings.stream().filter(st -> st.name.equals("Crystal")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1));
+				mod("Baulo").settings.stream().filter(st -> st.name.equals("Totem")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1));
+				mod("Baulo").settings.stream().filter(st -> st.name.equals("Crystal")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).cycle(1));
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("17_pvp_packs_totem_crystal");
