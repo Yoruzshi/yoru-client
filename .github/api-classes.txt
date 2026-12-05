@@ -106,3 +106,9 @@ net.minecraft.world.inventory.AbstractContainerMenu
 net.minecraft.client.renderer.PostChain
 com.mojang.blaze3d.pipeline.RenderTarget
 net.minecraft.client.Options
+net.minecraft.client.gui.screens.LoadingOverlay
+net.minecraft.client.gui.screens.LevelLoadingScreen
+net.minecraft.client.gui.screens.Overlay
+net.minecraft.client.Narrator
+net.minecraft.client.NarratorStatus
+net.minecraft.client.resources.SplashManager
