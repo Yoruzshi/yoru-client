@@ -130,3 +130,12 @@ The user approved one shared Yoru loading presentation inspired by the specific 
 - Added CI coverage screenshots for all ten Kill Effects: Soul Reaper, Blood Burst, Sakura Bloom, Glacial Shatter, Spectre Spiral, Flame Pillar, Shockwave, Void Collapse, Celestial Sigil, and Dragon Burst.
 - Updated the mrpack builder to validate and repair resource-pack metadata before bundling. Corrupt ZIPs or archives without a root `pack.mcmeta` are skipped rather than shipped; Modrinth resource packs are bundled as sanitized overrides.
 - Universal Geass loading remains blocked on the exact eye/animation source. The current hand-traced horned-U crest is not the approved anime eye and must not be presented as a substitute. Ask the user to re-upload the exact eye clip/image if it is not available in the repository. Keep startup, LoadingOverlay, and LevelLoadingScreen as separate lifecycle integrations; preserve real progress, fade, completion, and errors.
+
+## Geass loading integration
+- Replaced the hand-traced Geass crest with the sourced Geass symbol asset in `assets/geass/Geass.svg`. The attribution and CC BY-SA 3.0 terms are in `NOTICE-GEASS.txt`.
+- Gradle task `generateGeassTextures` extracts the embedded raster, removes its black background, and generates a transparent red symbol and soft red glow. Both are bundled in the client JAR.
+- `YoruTitleScreen` now uses the sourced texture instead of the hand-drawn polygon.
+- `LoadingOverlayMixin` removes the Mojang Studios logo, forces a dark Yoru background, and draws the same pulsing red Geass symbol while preserving the vanilla reload progress, fade, completion, and errors.
+- `LevelLoadingScreenMixin` uses the shared Yoru background and symbol for world/server loading, preserves the real progress bar and status text, and blocks the world-ready narrator announcement.
+- GameTest forces a resource reload and captures `19_geass_resource_reload` to inspect the overlay.
+- The original user video `1000446428.mp4` is not present in the repository. The intro follows the approved no-hands/red-symbol/direct-menu description; if exact frame-by-frame timing is required, ask the user to re-upload that clip.
