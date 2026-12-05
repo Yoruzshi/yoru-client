@@ -175,7 +175,7 @@ public class PvpPacks extends Module {
 				if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
 						&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
 					int format = pack.get("pack_format").getAsInt();
-					if (format > 64) {
+					if (format > 0) {
 						if (!pack.has("min_format")) pack.addProperty("min_format", format);
 						if (!pack.has("max_format")) pack.addProperty("max_format", format);
 						Files.writeString(metaPath, meta.toString(), StandardCharsets.UTF_8);
@@ -308,7 +308,7 @@ public class PvpPacks extends Module {
 		if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
 				&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
 			int format = pack.get("pack_format").getAsInt();
-			if (format > 64) {
+			if (format > 0) {
 				if (!pack.has("min_format")) pack.addProperty("min_format", format);
 				if (!pack.has("max_format")) pack.addProperty("max_format", format);
 			}
