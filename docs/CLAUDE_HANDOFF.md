@@ -1,0 +1,32 @@
+# Yoru Client — handoff notes for Claude
+
+## Current working branch
+- Repository: `Yoruzshi/yoru-client`
+- Branch: `yoru-geass-preview`
+- Pull request: https://github.com/Yoruzshi/yoru-client/pull/3
+- Latest change: `54e51276fa9dde0a9f556dc39ad4e40d50f6c008`
+- CI for that commit: GitHub Actions run 47529502837 completed successfully.
+
+## Implemented in this branch
+The background picker now has a character-position preference:
+- `MainMenu.java`: adds a `Character side` mode with `Left` and `Right`.
+- `YoruTitleScreen.java`: positions the skin widget at 28% or 72% of screen width according to that setting; the background picker draws Left/Right controls; clicking a side updates the setting, repositions the skin immediately, and saves the config.
+
+## How to continue
+1. Check out this branch and inspect the latest diff before editing.
+2. Preserve the existing Yoru title-screen composition and existing menu controls. Do not replace it with a generic mockup.
+3. Keep the character-side selector inside the background picker, as requested. Make it responsive on narrow window sizes (the current thumbnails plus controls may overflow on small widths).
+4. Keep the selection persistent through the existing Config.save() mechanism.
+5. Run the project's existing CI/build and client smoke tests after changes. Do not claim in-game verification unless the game actually boots and is inspected.
+
+## Important product requirements still pending
+- No Mojang intro/splash/branding anywhere in startup, joining, or resource-pack loading; verify technically rather than assuming the title-screen replacement covers every stage.
+- Narrator must not appear in menus/settings.
+- Singleplayer and multiplayer menu screens should have a consistent Yoru look.
+- Preserve the existing ClickGUI and support configurable themes without recoloring HUD or resource textures.
+- Implement the built-in Yoru resource-pack manager without a Baulo dependency.
+- Complete requested Visuals, cosmetics, HUD, options, Not Enough Animations integration, and at least ten animated 3D Kill Effects.
+- Do not mark the client complete until these requirements are implemented and verified.
+
+## User-facing delivery preference
+When the user explicitly approves the finished build, provide only the final ready-to-import `.mrpack`, not intermediate archives or patch files.
