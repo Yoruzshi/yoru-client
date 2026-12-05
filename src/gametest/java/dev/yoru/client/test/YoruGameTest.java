@@ -265,7 +265,7 @@ public class YoruGameTest implements FabricClientGameTest {
 		}
 		// Fabric's client gametest runner requires the vanilla TitleScreen sentinel after tests.
 		// Temporarily bypass Yoru's title replacement only for this final assertion.
-		ctx.runOnClient(mc -> dev.yoru.client.mixin.TitleScreenMixin.allowVanillaTitleForGameTest(true));
+		ctx.runOnClient(mc -> dev.yoru.client.GameTestHooks.allowVanillaTitleForGameTest = true);
 		ctx.setScreen(TitleScreen::new);
 		ctx.waitTicks(2);
 	}
