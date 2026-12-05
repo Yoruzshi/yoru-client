@@ -30,9 +30,11 @@ def sanitize_pack_bytes(data, label):
             if bad:
                 raise zipfile.BadZipFile(f"CRC failure in {bad}")
             entries = [(info.filename, src.read(info)) for info in src.infolist() if not info.is_dir()]
+        if not any(name == "pack.mcmeta" for name, _ in entries):
+            raise zipfile.BadZipFile("missing root pack.mcmeta")
         repaired = []
         for name, content in entries:
-            if name.rsplit("/", 1)[-1] == "pack.mcmeta":
+            if name == "pack.mcmeta":
                 meta = json.loads(content.decode("utf-8-sig"))
                 pack = meta.get("pack")
                 if isinstance(pack, dict):
