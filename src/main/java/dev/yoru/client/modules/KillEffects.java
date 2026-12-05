@@ -69,6 +69,33 @@ public class KillEffects extends Module implements World3D.Renderer {
 			case "Glacial Shatter" -> { for (int i = 0; i < 50; i++) p(ParticleTypes.SNOWFLAKE, x, y + R.nextDouble() * h, z, 0.3); }
 			case "Spectre Spiral" -> spiral(ParticleTypes.END_ROD, x, y, z, h + 2, 70);
 			case "Flame Pillar" -> { for (int i = 0; i < 60; i++) mc.level.addParticle(ParticleTypes.FLAME, x + (R.nextDouble() - .5) * .4, y + i * 0.05, z + (R.nextDouble() - .5) * .4, 0, 0.05, 0); }
+			case "Void Collapse" -> {
+				// A contracting ring: particles begin outside the target and travel inward.
+				for (int i = 0; i < 64; i++) {
+					double a = Math.PI * 2 * i / 64, radius = 1.35 + R.nextDouble() * 0.35;
+					mc.level.addParticle(Effects.particle("Color", color.rgb(255, i / 64f)),
+							x + Math.cos(a) * radius, y + 0.25 + R.nextDouble() * Math.max(.5, h), z + Math.sin(a) * radius,
+							-Math.cos(a) * 0.28, -0.025, -Math.sin(a) * 0.28);
+				}
+			}
+			case "Celestial Sigil" -> {
+				for (int i = 0; i < 48; i++) {
+					double a = Math.PI * 2 * i / 48, radius = 0.9;
+					mc.level.addParticle(ParticleTypes.END_ROD, x + Math.cos(a) * radius, y + 0.12, z + Math.sin(a) * radius,
+							-Math.sin(a) * 0.025, 0.035, Math.cos(a) * 0.025);
+					if (i % 3 == 0) mc.level.addParticle(Effects.particle("Color", color.rgb(255, i / 48f)),
+							x + Math.cos(a) * radius, y + 0.08, z + Math.sin(a) * radius, 0, 0.02, 0);
+				}
+			}
+			case "Dragon Burst" -> {
+				for (int i = 0; i < 56; i++) {
+					double a = Math.PI * 2 * R.nextDouble(), speed = 0.12 + R.nextDouble() * 0.32;
+					double yy = (R.nextDouble() - 0.25) * Math.max(1, h);
+					mc.level.addParticle(ParticleTypes.FLAME, x, y + yy, z, Math.cos(a) * speed, 0.08 + R.nextDouble() * 0.16, Math.sin(a) * speed);
+					if (i % 2 == 0) mc.level.addParticle(Effects.particle("Color", color.rgb(255, i / 56f)), x, y + yy, z,
+							Math.cos(a) * speed * 1.25, 0.06, Math.sin(a) * speed * 1.25);
+				}
+			}
 			default -> { // Shockwave
 				for (int i = 0; i < 48; i++) {
 					double a = Math.PI * 2 * i / 48;
