@@ -187,6 +187,17 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { mod("Player Aura").setEnabled(false); mod("Neon Chams").setEnabled(true); mod("Weapon Chams").setEnabled(true); });
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("14_neon_chams");
+			ctx.runOnClient(mc -> {
+				mod("Neon Chams").setEnabled(false);
+				var skeleton = mod("Skeleton");
+				skeleton.color.hue = 0.58f;
+				skeleton.color.sat = 0.9f;
+				skeleton.color.brightness = 1.0f;
+				skeleton.setEnabled(true);
+			});
+			ctx.waitTicks(12);
+			ctx.takeScreenshot("14_skeleton_blue");
+			ctx.runOnClient(mc -> { mod("Skeleton").setEnabled(false); mod("Neon Chams").setEnabled(true); });
 			ctx.runOnClient(mc -> { mod("Neon Chams").setEnabled(false); mc.options.setCameraType(CameraType.FIRST_PERSON); });
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("14_weapon_chams");
