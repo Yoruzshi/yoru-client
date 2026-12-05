@@ -407,7 +407,13 @@ public class YoruTitleScreen extends Screen {
 		int h = (int) (height * 0.62f), w = h / 2;
 		skin = addRenderableWidget(new net.minecraft.client.gui.components.PlayerSkinWidget(w, h, minecraft.getEntityModels(),
 				capeOn(minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false))));
-		skin.setPosition((int) (width * 0.72f) - w / 2, (int) (height * 0.2f));
+		setSkinPosition();
+	}
+
+	private void setSkinPosition() {
+		if (skin == null) return;
+		float side = MainMenu.INSTANCE.characterSide.is("Left") ? 0.28f : 0.72f;
+		skin.setPosition((int) (width * side) - skin.getWidth() / 2, (int) (height * 0.2f));
 	}
 
 	/** The menu model wears the selected Yoru cape too. */
@@ -565,6 +571,19 @@ public class YoruTitleScreen extends Screen {
 			Render.outline(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, sel ? Theme.INSTANCE.accent(255, 0) : hov ? 0x80FFFFFF : 0x30FFFFFF);
 			g.centeredText(font, Component.literal(BG_NAMES[i]).withStyle(UI), x + THUMB_W / 2, y + THUMB_H + 3, 0xFFFFFFFF);
 		}
+		// Character placement controls live inside the background picker.
+		int controlX = 8 + BG_NAMES.length * (THUMB_W + 6) + 8;
+		int controlY = y + 5;
+		g.text(font, Component.literal("Character").withStyle(UI), controlX, controlY, 0xFFFFFFFF, false);
+		String[] sides = {"Left", "Right"};
+		for (int i = 0; i < sides.length; i++) {
+			int bx = controlX + i * 58, by = controlY + 13;
+			boolean selected = MainMenu.INSTANCE.characterSide.is(sides[i]);
+			boolean hovered = Render.hover(mx, my, bx, by, bx + 52, by + 20);
+			Render.round(g, bx, by, bx + 52, by + 20, 6, selected ? Theme.INSTANCE.accent(220, 0) : Render.alpha(0xFFFFFF, hovered ? 45 : 22));
+			Render.outline(g, bx, by, bx + 52, by + 20, 6, selected ? Theme.INSTANCE.accent(255, 0) : Render.alpha(0xFFFFFF, 55));
+			g.centeredText(font, Component.literal(sides[i]).withStyle(UI), bx + 26, by + 6, 0xFFFFFFFF);
+		}
 	}
 
 	/** For tests and for skipping from elsewhere. */
@@ -584,6 +603,17 @@ public class YoruTitleScreen extends Screen {
 		int pby = height - 26;
 		if (picker) {
 			int y = pby - THUMB_H - 22;
+			int controlX = 8 + BG_NAMES.length * (THUMB_W + 6) + 8;
+			int controlY = y + 18;
+			for (int i = 0; i < 2; i++) {
+				int bx = controlX + i * 58;
+				if (Render.hover(e.x(), e.y(), bx, controlY, bx + 52, controlY + 20)) {
+					MainMenu.INSTANCE.characterSide.index = i;
+					setSkinPosition();
+					Config.save();
+					return true;
+				}
+			}
 			for (int i = 0; i < BG_NAMES.length; i++) {
 				int x = 8 + i * (THUMB_W + 6);
 				if (Render.hover(e.x(), e.y(), x, y, x + THUMB_W, y + THUMB_H + 12)) {
