@@ -6,11 +6,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.yoru.client.module.Cosmetic;
 import dev.yoru.client.module.Setting;
 import dev.yoru.client.render.Draw3D;
+import dev.yoru.client.util.Render;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Anatomical neon skeleton overlay: skull, eye sockets, spine, rib cage, pelvis,
+ * Anatomical skeleton overlay: skull, eye sockets, spine, rib cage, pelvis,
  * paired long bones and bright joints. Geometry follows each player-model part.
  */
 public class SkeletonChams extends Cosmetic {
@@ -21,7 +22,8 @@ public class SkeletonChams extends Cosmetic {
 			{-0.125, 0, -0.125, 0.125, 0.75, 0.125}, {-0.125, 0, -0.125, 0.125, 0.75, 0.125}};
 
 	public SkeletonChams() {
-		super("Skeleton", "Glowing anatomical skeleton with skull, ribs, spine, pelvis and articulated limbs.", 0.91f, 0.62f);
+		super("Skeleton", "Anatomical skeleton drawn over the player skin, with an optional soft glow and selectable color.", 0.0f, 0.0f);
+		saturation.value = 0.0; // Neutral white by default; choose any color with the shared palette.
 		opacity.value = 1;
 	}
 
@@ -31,6 +33,12 @@ public class SkeletonChams extends Cosmetic {
 	private void line(PoseStack.Pose p, VertexConsumer b, double[][] pts, double radius, int color) {
 		double[] r = new double[pts.length]; int[] colors = new int[pts.length];
 		java.util.Arrays.fill(r, radius); java.util.Arrays.fill(colors, color);
+		if (glow.value) {
+			double[] glowR = new double[pts.length]; int[] glowC = new int[pts.length];
+			java.util.Arrays.fill(glowR, radius * 2.8);
+			java.util.Arrays.fill(glowC, Render.alpha(color, 42));
+			Draw3D.tube(p, b, pts, glowR, 8, glowC);
+		}
 		Draw3D.tube(p, b, pts, r, 8, colors);
 	}
 
@@ -89,6 +97,10 @@ public class SkeletonChams extends Cosmetic {
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
 		double r = 0.035;
+		if (glow.value) {
+			int halo = Render.alpha(color, 42);
+			Draw3D.box(p, b, new AABB(x-r*1.8,y-r*1.8,z-r*1.8,x+r*1.8,y+r*1.8,z+r*1.8), halo);
+		}
 		Draw3D.box(p, b, new AABB(x-r,y-r,z-r,x+r,y+r,z+r), color);
 		Draw3D.edges(p, b, new AABB(x-r*1.25,y-r*1.25,z-r*1.25,x+r*1.25,y+r*1.25,z+r*1.25), 0.006, color);
 	}
