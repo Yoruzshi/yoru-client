@@ -98,3 +98,15 @@ The user approved one shared Yoru loading presentation inspired by the specific 
 4. Test Nether/End portal transitions and confirm they are not accidentally stuck behind a blocking overlay.
 5. Capture screenshots/video for each path and inspect them; CI compilation alone is not visual verification.
 6. Do not ship an intermediate .mrpack; user wants only the final approved package.
+
+## Existing intro code review (2026-12-05)
+- `YoruTitleScreen.loadingFade()` currently draws a brief dark overlay, a hand-drawn Geass crest, and the word YORU. It is time-based (1.3 seconds for the normal mode, 2.4 seconds for Sakura bloom) and calls `finishIntro()` when the timer expires. It is only a title-screen flourish, not a real loading screen.
+- `YoruTitleScreen.geassEclipse()` draws a stylized crest in a celestial scene. `geassMark()` explicitly documents that the shape is a horned-U crest, not an eye/iris. Do not reuse this as if it were the anime eye shot the user approved.
+- The Library contains an older nine-panel GIF/storyboard called 'Carga nocturna de Yoru Client.gif'. It is a Yoru-themed purple/pink loading concept with a stylized crest, moon, sakura and progress bar; it is not the specific Code Geass anime eye close-up requested in the latest approval. Do not silently substitute it as the approved anime source.
+- No verified standalone Code Geass eye-close-up animation asset is present in the repository asset tree. Until the exact user-approved eye reference/frames are available, keep the universal Geass loading implementation marked pending; do not fabricate a substitute.
+- Do not let `loadingFade()` time completion stand in for resource/world loading. Startup/menu cinematic and operational loading overlay must share visual language but use independent lifecycle control: the loading UI exits only when the underlying Minecraft task reports completion/failure.
+
+## Current implementation gap: intro versus actual loading
+- Existing `YoruTitleScreen` menu renders its own backgrounds and widgets; the title transition is currently a short overlay and can be skipped on click. This does not cover connecting to a server, opening a world, or resource reloads.
+- The universal screen needs a shared presentation layer with context/status text and real progress input, adapted to `LoadingOverlay` and `LevelLoadingScreen` without replacing their lifecycle/tick/close/error behavior.
+- Before adding mixins, inspect the exact 26.3 mapped render call sites and confirm whether the brand/logo can be replaced at a narrow render invocation. Never cancel the full render method merely to remove Mojang artwork.
