@@ -19,6 +19,7 @@ import dev.yoru.client.module.Setting;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.modules.PvpPacks;
 import dev.yoru.client.modules.JumpCircles;
+import dev.yoru.client.modules.ResourceProfiles;
 import dev.yoru.client.util.Render;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -411,6 +412,7 @@ public class ClickGui extends Screen {
 		String title = search.isEmpty() ? category.title : "Search";
 		String sub = (search.isEmpty() ? blurb(category) : "Results for “" + search + "”") + " · " + on + " of " + list.size() + " active";
 		int top = header(g, mx, my, y0, x1, x2, title, sub, true);
+		if (category == Category.PACKS && search.isEmpty()) top = packProfiles(g, mx, my, x1, x2, top);
 		int bottom = y0 + H - 10;
 		g.enableScissor(x1 - 2, top, x2 + 2, bottom);
 		int colW = (x2 - x1 - 8) / 2;
@@ -424,6 +426,25 @@ public class ClickGui extends Screen {
 		g.disableScissor();
 		int content = Math.max(colY[0], colY[1]) + (int) scroll - top;
 		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - top))));
+	}
+
+	/** Save-slot bar for the Packs category: left-click applies a saved combo, right-click saves the current one into it. */
+	private int packProfiles(GuiGraphicsExtractor g, int mx, int my, int x1, int x2, int y) {
+		int h = 26;
+		card(g, x1, y, x2, y + h);
+		t(g, "Profiles", x1 + 10, y + 4, SUB);
+		int bw = 56, bx = x1 + 70;
+		for (int i = 1; i <= 3; i++) {
+			boolean has = ResourceProfiles.has(i);
+			boolean hov = Render.hover(mx, my, bx, y + 4, bx + bw, y + h - 4);
+			Render.round(g, bx, y + 4, bx + bw, y + h - 4, 6, has ? accent(hov ? 220 : 160) : (hov ? 0x30FFFFFF : 0x18FFFFFF));
+			g.centeredText(font, Component.literal("Slot " + i).withStyle(UI), bx + bw / 2, y + 9, has ? 0xFF0B0B10 : TEXT);
+			final int slot = i;
+			areas.add(new Area(bx, y + 4, bx + bw, y + h - 4, (btn, xx, yy) -> { if (btn == 1) ResourceProfiles.save(slot); else ResourceProfiles.apply(slot); }));
+			bx += bw + 6;
+		}
+		t(g, "Click = apply · Right-click = save", bx + 4, y + 9, DIM);
+		return y + h + 6;
 	}
 
 	private static String blurb(Category c) {

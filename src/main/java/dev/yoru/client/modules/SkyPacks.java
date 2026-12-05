@@ -6,10 +6,11 @@ import dev.yoru.client.module.Setting;
 
 /** Pick which bundled pack provides your sun/moon/clouds/end sky — pulled straight out of your anime/texture packs (e.g. Marin), merged the same way as PvP Packs. */
 public class SkyPacks extends Module {
+	public static SkyPacks INSTANCE;
 	private final Setting.Mode sky = add(new Setting.Mode("Sky", 0, "Vanilla"));
 	private int scan;
 
-	public SkyPacks() { super("Sky Packs", "Picks which bundled pack provides your sky, sun, moon and clouds.", Category.SKY, true); refresh(); }
+	public SkyPacks() { super("Sky Packs", "Picks which bundled pack provides your sky, sun, moon and clouds.", Category.SKY, true); INSTANCE = this; refresh(); }
 
 	private void refresh() { PvpPacks.set(sky, PvpPacks.packs(), PvpPacks.SKY_PROBE); }
 
