@@ -36,3 +36,62 @@ java {
 tasks.matching { it.name == 'runClientGameTest' }.configureEach {
 	if (project.hasProperty('packMods')) jvmArgs "-Dfabric.addMods=${project.property('packMods')}"
 }
+
+def geassGeneratedResources = layout.buildDirectory.dir("generated/resources/geass")
+sourceSets.main.resources.srcDir(geassGeneratedResources)
+
+tasks.register("generateGeassTextures") {
+	inputs.file(file("assets/geass/Geass.svg"))
+	outputs.dir(geassGeneratedResources)
+	doLast {
+		def sourceSvg = file("assets/geass/Geass.svg").getText("UTF-8")
+		def matcher = sourceSvg =~ /href="data:image\/png;base64,([^"]+)"/
+		if (!matcher.find()) throw new GradleException("Geass.svg is missing its embedded PNG source")
+		byte[] pngBytes = java.util.Base64.getDecoder().decode(matcher.group(1).replaceAll("\\s", ""))
+		def sourceImage = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(pngBytes))
+		if (sourceImage == null) throw new GradleException("Could not decode the Geass symbol source image")
+
+		int w = sourceImage.width, h = sourceImage.height
+		int[][] alpha = new int[h][w]
+		def symbol = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+			int pixel = sourceImage.getRGB(x, y)
+			int sourceAlpha = (pixel >>> 24) & 255
+			int brightness = Math.max((pixel >>> 16) & 255, Math.max((pixel >>> 8) & 255, pixel & 255))
+			int a = brightness <= 12 ? 0 : (brightness * sourceAlpha / 255)
+			alpha[y][x] = a
+			symbol.setRGB(x, y, (a << 24) | 0xFFFF2457)
+		}
+
+		// Soft red halo made from the same untouched silhouette.
+		int radius = 16
+		int[][] horizontal = new int[h][w]
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+			int sum = 0, count = 0
+			for (int dx = -radius; dx <= radius; dx++) {
+				int xx = x + dx
+				if (xx >= 0 && xx < w) { sum += alpha[y][xx]; count++ }
+			}
+			horizontal[y][x] = count == 0 ? 0 : sum / count
+		}
+		def glow = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+			int sum = 0, count = 0
+			for (int dy = -radius; dy <= radius; dy++) {
+				int yy = y + dy
+				if (yy >= 0 && yy < h) { sum += horizontal[yy][x]; count++ }
+			}
+			int a = count == 0 ? 0 : Math.min(120, (int)((sum / count) * 0.62))
+			glow.setRGB(x, y, (a << 24) | 0xFFFF174F)
+		}
+
+		def outDir = geassGeneratedResources.get().dir("assets/yoru/textures/gui").asFile
+		outDir.mkdirs()
+		javax.imageio.ImageIO.write(symbol, "png", new File(outDir, "geass_eye.png"))
+		javax.imageio.ImageIO.write(glow, "png", new File(outDir, "geass_eye_glow.png"))
+	}
+}
+
+tasks.named("processResources").configure {
+	dependsOn("generateGeassTextures")
+}
