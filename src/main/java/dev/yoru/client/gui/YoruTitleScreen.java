@@ -297,7 +297,7 @@ public class YoruTitleScreen extends Screen {
 		g.pose().pushMatrix();
 		g.pose().translate((x1 + x2) * .5f, (y1 + y2) * .5f);
 		g.pose().rotate((float)Math.atan2(dy, dx));
-		g.fill(-len * .5f, -thickness * .5f, len * .5f, thickness * .5f, color);
+		g.fill((int)(-len * .5f), (int)(-thickness * .5f), (int)(len * .5f), (int)(thickness * .5f), color);
 		g.pose().popMatrix();
 	}
 
