@@ -46,8 +46,7 @@ public class Keystrokes extends HudModule {
 
 	private void key(GuiGraphicsExtractor g, KeyMapping km, String label, int x, int y, int kw, int kh) {
 		boolean down = km.isDown();
-		Theme t = Theme.INSTANCE;
-		Render.round(g, x, y, x + kw, y + kh, 4, down ? t.accent(200, x / 100f) : t.panel());
+		Render.round(g, x, y, x + kw, y + kh, 4, down ? HudTheme.INSTANCE.accent(200, x / 100f) : 0x90000000);
 		g.centeredText(mc.font, label, x + kw / 2, y + (kh - 8) / 2, down ? 0xFF000000 : 0xFFFFFFFF);
 	}
 }

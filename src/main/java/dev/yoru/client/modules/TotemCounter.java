@@ -45,7 +45,7 @@ public class TotemCounter extends HudModule {
 		for (var en : show.entrySet()) w = Math.max(w, Hud.width(en.getKey() + " \u25b7 " + en.getValue()) + 12);
 		h = 4 + show.size() * 10;
 		g.fill(0, 0, w, h, 0x90000000); // chat-like box
-		g.fill(0, 0, 1, h, Theme.INSTANCE.accent(255, 0));
+		g.fill(0, 0, 1, h, HudTheme.INSTANCE.accent(255, 0));
 		int y = 2;
 		for (var en : show.entrySet()) {
 			String name = en.getKey(), arrow = " \u25b7 ", n = String.valueOf(en.getValue());

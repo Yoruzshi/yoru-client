@@ -800,6 +800,18 @@ public class ClickGui extends Screen {
 		}
 		g.centeredText(font, Component.literal("Drag HUD elements. Press ESC or click here to go back.").withStyle(UI), width / 2, height - 30, 0xFFFFFFFF);
 		areas.add(new Area(width / 2 - 140, height - 34, width / 2 + 140, height - 20, (b, xx, yy) -> hudEditor = false));
+
+		int bw = 70, bx = width / 2 - (bw * 3 + 12) / 2, by = height - 64;
+		g.centeredText(font, Component.literal("HUD Profiles (click = apply, right-click = save)").withStyle(UI), width / 2, by - 12, 0xFFBFC2D0);
+		for (int i = 1; i <= 3; i++) {
+			boolean has = dev.yoru.client.modules.HudProfiles.has(i);
+			boolean hov = Render.hover(mx, my, bx, by, bx + bw, by + 18);
+			Render.round(g, bx, by, bx + bw, by + 18, 6, has ? (hov ? 0xFFFFFFFF : 0xCCFFFFFF) : (hov ? 0x30FFFFFF : 0x18FFFFFF));
+			g.centeredText(font, Component.literal("Slot " + i).withStyle(UI), bx + bw / 2, by + 5, has ? 0xFF0B0B10 : 0xFFFFFFFF);
+			final int slot = i;
+			areas.add(new Area(bx, by, bx + bw, by + 18, (b, xx, yy) -> { if (b == 1) dev.yoru.client.modules.HudProfiles.save(slot); else dev.yoru.client.modules.HudProfiles.apply(slot); }));
+			bx += bw + 6;
+		}
 	}
 
 	// ---------------------------------------------------------------- input
