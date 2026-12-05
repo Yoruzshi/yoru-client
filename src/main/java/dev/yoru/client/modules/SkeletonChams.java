@@ -23,7 +23,8 @@ public class SkeletonChams extends Cosmetic {
 
 	public SkeletonChams() {
 		super("Skeleton", "Anatomical skeleton drawn over the player skin, with an optional soft glow and selectable color.", 0.0f, 0.0f);
-		saturation.value = 0.0; // Neutral white by default; choose any color with the shared palette.
+		saturation.value = 0.75;
+		color.sat = 0.0f; // Neutral white by default; the shared palette sets saturation when a color is picked.
 		opacity.value = 1;
 	}
 
