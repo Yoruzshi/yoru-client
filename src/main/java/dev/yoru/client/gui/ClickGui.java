@@ -18,6 +18,7 @@ import dev.yoru.client.module.ModuleManager;
 import dev.yoru.client.module.Setting;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.modules.PvpPacks;
+import dev.yoru.client.modules.JumpCircles;
 import dev.yoru.client.util.Render;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -475,8 +476,44 @@ public class ClickGui extends Screen {
 			int sy = y1 + 42;
 			for (String line : story) { t(g, line, x1 + 12, sy, SUB); sy += 10; }
 			drawSettings(g, mx, my, m, x1 + 12, x2 - 12, sy + 4, clipTop, clipBottom);
+			if (m instanceof JumpCircles jc) jumpPreview(g, jc, x1 + 12, y2 - 6 - PREVIEW_H, x2 - 12, y2 - 6);
 		}
 		return y2;
+	}
+
+	private static final int PREVIEW_H = 56;
+
+	/** Looping, always-animating preview of the Jump Circle style/color so you can see it before turning the module on. */
+	private void jumpPreview(GuiGraphicsExtractor g, JumpCircles jc, int x1, int y1, int x2, int y2) {
+		Render.round(g, x1, y1, x2, y2, 6, 0x14FFFFFF);
+		Setting.Color color = (Setting.Color) find(jc, "Color");
+		Setting.Mode style = (Setting.Mode) find(jc, "Style");
+		Setting.Num duration = (Setting.Num) find(jc, "Duration");
+		if (color == null || style == null || duration == null) return;
+		t(g, "Preview", x1 + 6, y1 + 4, SUB);
+		int cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + 4;
+		int maxR = Math.min(x2 - x1, y2 - y1 - 14) / 2 - 4;
+		double loopMs = Math.max(400, duration.value * 1000);
+		double t = (System.currentTimeMillis() % (long) loopMs) / loopMs;
+		float alpha = 1f - (float) t;
+		int r = Math.max(2, (int) (maxR * t));
+		int c = Render.alpha(color.rgb(255, 0), (int) (alpha * 220));
+		switch (style.get()) {
+			case "Filled" -> Render.round(g, cx - r, cy - r, cx + r, cy + r, r, Render.alpha(c, (int) (alpha * 90)));
+			case "Double" -> { ring(g, cx, cy, r, 2, c); ring(g, cx, cy, Math.max(1, r - 6), 2, c); }
+			default -> ring(g, cx, cy, r, 2, c);
+		}
+	}
+
+	private void ring(GuiGraphicsExtractor g, int cx, int cy, int r, int w, int color) {
+		Render.round(g, cx - r, cy - r, cx + r, cy + r, r, color);
+		int ir = Math.max(0, r - w);
+		Render.round(g, cx - ir, cy - ir, cx + ir, cy + ir, ir, bgColor());
+	}
+
+	private static Setting find(Module m, String name) {
+		for (Setting st : m.settings) if (st.name.equals(name)) return st;
+		return null;
 	}
 
 	private int storyLines(Module m, int width) { return wrap(m.description, width, 3).size(); }
@@ -484,7 +521,8 @@ public class ClickGui extends Screen {
 	private int settingsHeight(Module m) {
 		int n = 0;
 		for (Setting st : m.settings) if (!st.hidden) n += rowH(st);
-		return 3 * 10 + 8 + n + 24;
+		int extra = m instanceof JumpCircles ? PREVIEW_H + 10 : 0;
+		return 3 * 10 + 8 + n + 24 + extra;
 	}
 
 	private static final int TILE = 30;
