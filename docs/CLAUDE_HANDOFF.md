@@ -43,3 +43,10 @@ When the user explicitly approves the finished build, provide only the final rea
 ## Responsive background picker update
 - The Left/Right character placement controls are kept inside the background picker, now on a second row beneath the background thumbnails. This avoids extending the picker beyond the right edge on narrower window sizes.
 - Click hitboxes use the same row coordinates as the rendered controls. Selection remains saved through `Config.save()`.
+
+
+## Narrator UI removal implementation
+- Added `OptionsSubScreenMixin`, scoped to `AccessibilityOptionsScreen` only.
+- After the accessibility options list is built, it hides and disables both the Narrator mode control and the Narrator Hotkey control.
+- Other accessibility options remain untouched. The existing client tick safeguard still forces narrator mode OFF.
+- CI must verify this mixin against the exact Minecraft 26.3 mappings before treating it as complete.
