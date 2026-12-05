@@ -41,11 +41,11 @@ public class SkeletonChams extends Cosmetic {
 		java.util.Arrays.fill(r, modelRadius); java.util.Arrays.fill(colors, color);
 		if (glow.value) {
 			double[] glowR = new double[pts.length]; int[] glowC = new int[pts.length];
-			java.util.Arrays.fill(glowR, radius * 2.8);
+			java.util.Arrays.fill(glowR, radius * 2.8 * 16.0);
 			java.util.Arrays.fill(glowC, Render.alpha(color, 42));
-			Draw3D.tube(p, b, pts, glowR, 8, glowC);
+			Draw3D.tube(p, b, modelPts, glowR, 8, glowC);
 		}
-		Draw3D.tube(p, b, pts, r, 8, colors);
+		Draw3D.tube(p, b, modelPts, r, 8, colors);
 	}
 
 	private void loop(PoseStack.Pose p, VertexConsumer b, double cx, double cy, double cz,
@@ -102,7 +102,9 @@ public class SkeletonChams extends Cosmetic {
 	}
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
-		double r = 0.035; // joint radius in block-space
+		double scale = 16.0; // model-part geometry is expressed in model pixels
+		x *= scale; y *= scale; z *= scale;
+		double r = 0.035 * scale; // joint radius in model pixels
 		if (glow.value) {
 			int halo = Render.alpha(color, 42);
 			Draw3D.box(p, b, new AABB(x-r*1.8,y-r*1.8,z-r*1.8,x+r*1.8,y+r*1.8,z+r*1.8), halo);
