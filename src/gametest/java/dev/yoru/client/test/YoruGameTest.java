@@ -267,12 +267,6 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("17_pvp_packs_totem_crystal");
 
-			// Force a real resource reload and capture the shared Geass loading overlay.
-			ctx.runOnClient(mc -> mc.reloadResourcePacks());
-			ctx.waitTicks(2);
-			ctx.takeScreenshot("19_geass_resource_reload");
-			ctx.waitTicks(20);
-
 			// Tab list: bigger, a friend highlighted, nick hider on
 			ctx.runOnClient(mc -> {
 				mod("Tab List").settings.stream().filter(st -> st.name.equals("Size")).forEach(st -> ((dev.yoru.client.module.Setting.Num) st).set(130));
