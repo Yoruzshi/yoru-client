@@ -62,16 +62,19 @@ public class YoruClient implements ClientModInitializer {
 		LOG.info("Yoru Client loaded");
 	}
 
-	private static boolean narratorKilled;
-
 	private static void tick(Minecraft mc) {
-		if (!narratorKilled) { // force off, including the first-launch announcement - nobody asked for this
-			narratorKilled = true;
-			if (mc.options.narrator().get() != net.minecraft.client.NarratorStatus.OFF) {
-				mc.options.narrator().set(net.minecraft.client.NarratorStatus.OFF);
-				mc.options.save();
-			}
+		// Keep narration disabled, not just at startup: the narrator hotkey or another
+		// screen/mod must not be able to turn it back on during a later session.
+		boolean narrationChanged = false;
+		if (mc.options.narrator().get() != net.minecraft.client.NarratorStatus.OFF) {
+			mc.options.narrator().set(net.minecraft.client.NarratorStatus.OFF);
+			narrationChanged = true;
 		}
+		if (mc.options.narratorHotkey().get()) {
+			mc.options.narratorHotkey().set(false);
+			narrationChanged = true;
+		}
+		if (narrationChanged) mc.options.save();
 		if (mc.gui.screen() instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
 		while (menuKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());
 		boolean singleplayer = mc.hasSingleplayerServer();
