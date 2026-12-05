@@ -110,6 +110,45 @@ public class PvpPacks extends Module {
 		return out;
 	}
 
+	private static boolean ensureFormatRange(JsonObject pack) {
+		JsonElement supported = pack.get("supported_formats");
+		JsonElement low = null, high = null;
+		if (supported != null && !supported.isJsonNull()) {
+			if (supported.isJsonArray() && supported.getAsJsonArray().size() > 0) {
+				var range = supported.getAsJsonArray();
+				low = range.get(0);
+				high = range.get(range.size() - 1);
+			} else if (supported.isJsonObject()) {
+				JsonObject range = supported.getAsJsonObject();
+				low = range.get("min_inclusive");
+				high = range.get("max_inclusive");
+			} else if (supported.isJsonPrimitive() && supported.getAsJsonPrimitive().isNumber()) {
+				low = supported;
+				high = supported;
+			}
+		}
+		JsonElement format = pack.get("pack_format");
+		if (format != null && format.isJsonPrimitive() && format.getAsJsonPrimitive().isNumber()) {
+			if (low == null || low.isJsonNull()) low = format;
+			if (high == null || high.isJsonNull()) high = format;
+		}
+		boolean changed = false;
+		if (low != null && !low.isJsonNull() && !pack.has("min_format")) {
+			pack.add("min_format", low.deepCopy());
+			changed = true;
+		}
+		if (high != null && !high.isJsonNull() && !pack.has("max_format")) {
+			pack.add("max_format", high.deepCopy());
+			changed = true;
+		}
+		if (low != null && low.isJsonPrimitive() && low.getAsJsonPrimitive().isNumber()
+				&& low.getAsDouble() >= 65 && pack.has("supported_formats")) {
+			pack.remove("supported_formats");
+			changed = true;
+		}
+		return changed;
+	}
+
 	/** Opens a native file picker so packs can be imported without leaving Yoru. */
 	private void openImportDialog() {
 		importDialogOpen = true;
@@ -172,15 +211,7 @@ public class PvpPacks extends Module {
 				Path metaPath = zip.getPath("/pack.mcmeta");
 				JsonObject meta = JsonParser.parseString(Files.readString(metaPath)).getAsJsonObject();
 				JsonObject pack = meta.getAsJsonObject("pack");
-				if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
-						&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
-					int format = pack.get("pack_format").getAsInt();
-					if (format > 0) {
-						if (!pack.has("min_format")) pack.addProperty("min_format", format);
-						if (!pack.has("max_format")) pack.addProperty("max_format", format);
-						Files.writeString(metaPath, meta.toString(), StandardCharsets.UTF_8);
-					}
-				}
+				if (ensureFormatRange(pack)) Files.writeString(metaPath, meta.toString(), StandardCharsets.UTF_8);
 			}
 			refresh();
 			YoruClient.LOG.info("PvP Packs: imported {}", destination.getFileName());
@@ -305,14 +336,7 @@ public class PvpPacks extends Module {
 		// Resource-pack formats above 64 require an explicit supported range.
 		// Some bundled packs declare a newer pack_format but omit these fields;
 		// keep the generated overlay valid instead of emitting broken metadata.
-		if (pack.has("pack_format") && pack.get("pack_format").isJsonPrimitive()
-				&& pack.get("pack_format").getAsJsonPrimitive().isNumber()) {
-			int format = pack.get("pack_format").getAsInt();
-			if (format > 0) {
-				if (!pack.has("min_format")) pack.addProperty("min_format", format);
-				if (!pack.has("max_format")) pack.addProperty("max_format", format);
-			}
-		}
+		ensureFormatRange(pack);
 		meta = new JsonObject();
 		meta.add("pack", pack); // overlays dropped: their files were already merged into the base folders
 		Files.writeString(dir.resolve("pack.mcmeta"), meta.toString());
