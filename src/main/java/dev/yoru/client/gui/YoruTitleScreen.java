@@ -281,8 +281,8 @@ public class YoruTitleScreen extends Screen {
 		float h = w * 378f / 600f;
 		int iw = (int)w, ih = (int)h;
 		int glowW = (int)(w * 1.42f), glowH = (int)(h * 1.42f);
-		g.blit(GEASS_GLOW, (int)(cx - glowW * .5f), (int)(cy - glowH * .5f), glowW, glowH, 0f, 0f, 1f, 1f);
-		g.blit(GEASS_EYE, (int)(cx - iw * .5f), (int)(cy - ih * .5f), iw, ih, 0f, 0f, 1f, 1f);
+		g.blit(GEASS_GLOW, (int)(cx - glowW * .5f), (int)(cy - glowH * .5f), glowW, glowH, 0f, 0f, 600f, 378f);
+		g.blit(GEASS_EYE, (int)(cx - iw * .5f), (int)(cy - ih * .5f), iw, ih, 0f, 0f, 600f, 378f);
 	}
 
 	private void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, float thickness, int color) {
