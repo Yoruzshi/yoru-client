@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publicar una versión oficial (requiere aprobación explícita)"
+        required: true
+        default: false
+        type: boolean
   pull_request:
     branches: [main]
 
@@ -63,7 +69,7 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           LOADER=$(grep '^loader_version=' gradle.properties | cut -d= -f2) VERSION=$VERSION python3 .github/scripts/make_mrpack.py
       - name: publish release
-        if: steps.gametest.outcome == 'success'
+        if: steps.gametest.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
