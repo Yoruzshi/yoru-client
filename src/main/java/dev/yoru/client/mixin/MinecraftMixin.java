@@ -23,10 +23,17 @@ public class MinecraftMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void yoru$forceNarratorOff(CallbackInfo ci) {
 		Minecraft mc = (Minecraft) (Object) this;
-		if (mc.options != null && mc.options.narrator().get() != NarratorStatus.OFF) {
+		if (mc.options == null) return;
+		boolean changed = false;
+		if (mc.options.narrator().get() != NarratorStatus.OFF) {
 			mc.options.narrator().set(NarratorStatus.OFF);
-			mc.options.save();
+			changed = true;
 		}
+		if (mc.options.narratorHotkey().get()) {
+			mc.options.narratorHotkey().set(false);
+			changed = true;
+		}
+		if (changed) mc.options.save();
 	}
 
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
