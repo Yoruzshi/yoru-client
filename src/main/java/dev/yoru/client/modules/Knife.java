@@ -22,10 +22,12 @@ public class Knife extends Module {
 	private static final java.util.Map<String, Float> SKIN_HUE = java.util.Map.of(
 			"Steel", 0.58f, "Crimson", 0.0f, "Void", 0.75f, "Gold", 0.12f, "Jade", 0.35f);
 
+	private static final String[] FINISHES = {"Polished", "Damascus", "Brushed", "Carbon", "Camo", "Marble", "Lightning", "Galaxy", "Fire", "Ice", "Chrome", "Blood", "Toxic", "Gold Leaf"};
+
 	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Katana", "Folding", "Combat", "Cleaver"));
 	public final Setting.Mode skin = add(new Setting.Mode("Skin", 0, "Steel", "Crimson", "Void", "Gold", "Jade", "Custom"));
 	public final Setting.Color customColor = add(new Setting.Color("Custom color", 0.13f, false));
-	public final Setting.Mode finish = add(new Setting.Mode("Blade Finish", 0, "Polished", "Damascus", "Brushed", "Carbon"));
+	public final Setting.Mode finish = add(new Setting.Mode("Blade Finish", 0, FINISHES).tiles(this::previewFinish));
 	private final Setting.Bool allItems = add(new Setting.Bool("Any held item", false));
 
 	private float uploadedHue = -1;
@@ -66,21 +68,35 @@ public class Knife extends Module {
 	private void upload(float hue) {
 		int n = 64;
 		Canvas c = new Canvas(n, n);
-		float sat = finish.is("Carbon") ? 0.15f : finish.is("Brushed") ? 0.5f : 0.85f;
-		int deep = java.awt.Color.HSBtoRGB(hue, sat, 0.8f) | 0xFF000000, bright = java.awt.Color.HSBtoRGB(hue, sat * 0.5f, 1f) | 0xFF000000;
 		int bands = switch (style.get()) { case "Katana" -> 4; case "Folding" -> 7; case "Cleaver" -> 2; default -> 5; };
-		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-			float d = switch (finish.get()) {
-				case "Damascus" -> Canvas.fbm(x / 6f, y / 6f, 4, 7, 11);
-				case "Brushed" -> (y % n) / (float) n;
-				default -> ((x + y) % n) / (float) n;
-			};
-			float band = (float) Math.pow(Math.max(0, Math.sin(d * Math.PI * bands)), 6);
-			float noise = Canvas.fbm(x / 8f, y / 8f, 3, 5, 8);
-			c.px[y * n + x] = Canvas.mix(Canvas.scale(deep, 0.75f + noise * 0.5f), bright, Math.min(1, band * 1.4f));
-		}
+		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) c.px[y * n + x] = patternColor(finish.get(), hue, x, y, n, bands);
 		NativeImage img = new NativeImage(n, n, false);
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) img.setPixel(x, y, c.px[y * n + x]);
 		mc.getTextureManager().register(GLINT, new DynamicTexture(() -> "yoru knife", img));
+	}
+
+	/** Color of one texel (x,y in a size-n tile) for a given finish name and hue. Shared by the real texture and the gallery tiles. */
+	private static int patternColor(String finishName, float hue, int x, int y, int n, int bands) {
+		float sat = switch (finishName) { case "Carbon" -> 0.1f; case "Chrome", "Brushed" -> 0.25f; default -> 0.85f; };
+		int deep = java.awt.Color.HSBtoRGB(hue, sat, 0.8f) | 0xFF000000, bright = java.awt.Color.HSBtoRGB(hue, sat * 0.5f, 1f) | 0xFF000000;
+		float d = switch (finishName) {
+			case "Damascus", "Marble", "Galaxy" -> Canvas.fbm(x / 6f, y / 6f, 4, 7, 11);
+			case "Brushed" -> (y % n) / (float) n;
+			case "Camo" -> Canvas.fbm(x / 10f, y / 10f, 2, 3, 13);
+			default -> ((x + y) % n) / (float) n;
+		};
+		float band = (float) Math.pow(Math.max(0, Math.sin(d * Math.PI * bands)), 6);
+		float noise = Canvas.fbm(x / 8f, y / 8f, 3, 5, 8);
+		return Canvas.mix(Canvas.scale(deep, 0.75f + noise * 0.5f), bright, Math.min(1, band * 1.4f));
+	}
+
+	/** Gallery tile preview for a Blade Finish option, using the currently chosen Style and Skin color. */
+	private void previewFinish(net.minecraft.client.gui.GuiGraphicsExtractor g, int i, int cx, int cy, boolean selected) {
+		float hue = skin.is("Custom") ? customColor.hue : SKIN_HUE.getOrDefault(skin.get(), 0.13f);
+		int bands = switch (style.get()) { case "Katana" -> 4; case "Folding" -> 7; case "Cleaver" -> 2; default -> 5; };
+		int cells = 6, cell = 4;
+		int ox = cx - cells * cell / 2, oy = cy - cells * cell / 2;
+		for (int y = 0; y < cells; y++) for (int x = 0; x < cells; x++)
+			g.fill(ox + x * cell, oy + y * cell, ox + x * cell + cell, oy + y * cell + cell, patternColor(FINISHES[i], hue, x * 10, y * 10, 64, bands) | 0xFF000000);
 	}
 }
