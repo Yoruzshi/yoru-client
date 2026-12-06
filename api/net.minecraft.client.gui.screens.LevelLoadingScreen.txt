@@ -1,0 +1,28 @@
+Compiled from "LevelLoadingScreen.java"
+public class net.minecraft.client.gui.screens.LevelLoadingScreen extends net.minecraft.client.gui.screens.Screen {
+  private static final net.minecraft.network.chat.Component DOWNLOADING_TERRAIN_TEXT;
+  private static final net.minecraft.network.chat.Component READY_TO_PLAY_TEXT;
+  private static final long NARRATION_DELAY_MS;
+  private static final int PROGRESS_BAR_WIDTH;
+  private net.minecraft.client.multiplayer.LevelLoadTracker loadTracker;
+  private float smoothedProgress;
+  private long lastNarration;
+  private net.minecraft.client.gui.screens.LevelLoadingScreen$Reason reason;
+  private net.minecraft.client.renderer.texture.TextureAtlasSprite cachedNetherPortalSprite;
+  private static final it.unimi.dsi.fastutil.objects.Object2IntMap<net.minecraft.world.level.chunk.status.ChunkStatus> COLORS;
+  public net.minecraft.client.gui.screens.LevelLoadingScreen(net.minecraft.client.multiplayer.LevelLoadTracker, net.minecraft.client.gui.screens.LevelLoadingScreen$Reason);
+  public void update(net.minecraft.client.multiplayer.LevelLoadTracker, net.minecraft.client.gui.screens.LevelLoadingScreen$Reason);
+  public boolean shouldCloseOnEsc();
+  protected boolean shouldNarrateNavigation();
+  protected void updateNarratedWidget(net.minecraft.client.gui.narration.NarrationElementOutput);
+  public void tick();
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+  private void drawProgressBar(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, int, int, float);
+  public static void extractChunksForRendering(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, int, int, net.minecraft.server.level.progress.ChunkLoadStatusView);
+  public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+  private net.minecraft.client.renderer.texture.TextureAtlasSprite getNetherPortalSprite();
+  public void onClose();
+  public boolean isPauseScreen();
+  private static void lambda$static$0(it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap);
+  static {};
+}
