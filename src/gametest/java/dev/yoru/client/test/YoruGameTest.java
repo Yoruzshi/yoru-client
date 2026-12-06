@@ -196,8 +196,10 @@ public class YoruGameTest implements FabricClientGameTest {
 				skeleton.setEnabled(true);
 			});
 			ctx.waitTicks(12);
-			ctx.takeScreenshot("14_skeleton_blue");
+			ctx.takeScreenshot("14_skeleton_skin_70_transparent");
 			ctx.runOnClient(mc -> { mod("Skeleton").setEnabled(false); mod("Neon Chams").setEnabled(false); });
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("14_skeleton_disabled_skin_restored");
 
 			// Visual regression coverage for all ten distinct 3D kill effects.
 			String[] killEffects = {"Soul Reaper", "Blood Burst", "Sakura Bloom", "Glacial Shatter", "Spectre Spiral",
