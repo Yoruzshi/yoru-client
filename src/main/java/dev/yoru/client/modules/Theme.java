@@ -14,9 +14,6 @@ public class Theme extends Module {
 	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
 	public final Setting.Num uiScale = add(new Setting.Num("GUI scale", 1.0, 0.75, 1.25, 0.05));
 	public final Setting.Num cornerRadius = add(new Setting.Num("Corner radius", 8, 0, 16, 1));
-	public final Setting.Color textColor = add(new Setting.Color("Text color", 0f, false));
-	public final Setting.Bool clickSounds = add(new Setting.Bool("Click sounds", true));
-	public final Setting.Num clickVolume = add(new Setting.Num("Click volume", 0.65, 0, 1, 0.05));
 
 	public Theme() {
 		super("Themes", "The title screen and ClickGUI appearance: accent color, glass style and panel opacity.", Category.CLIENT, true);
