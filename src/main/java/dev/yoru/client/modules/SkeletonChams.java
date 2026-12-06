@@ -27,6 +27,7 @@ public class SkeletonChams extends Cosmetic {
 		saturation.value = 0.75;
 		color.sat = 0.0f; // Neutral white by default; the shared palette sets saturation when a color is picked.
 		opacity.value = 1;
+		glow.value = false; // Keep the anatomical bones crisp by default; glow remains user-toggleable.
 	}
 
 	@Override public Part part() { return Part.LIMBS; }
