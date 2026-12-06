@@ -111,9 +111,9 @@ public class SkeletonChams extends Cosmetic {
 			return;
 		}
 		// Paired long bones and bright joints for arms and legs.
-		double z = -0.15, width = part < 4 ? 0.025 : 0.035;
+		double z = -0.155, width = part < 4 ? 0.035 : 0.045;
 		line(p, b, new double[][] {{cx-width, x[1]+0.08,z},{cx-width*0.7,cy,z-0.01},{cx-width*0.5,x[4]-0.08,z}}, 0.028, pink);
-		line(p, b, new double[][] {{cx+width, x[1]+0.08,z},{cx+width*0.7,cy,z-0.01},{cx+width*0.5,x[4]-0.08,z}}, 0.012, pink);
+		line(p, b, new double[][] {{cx+width, x[1]+0.08,z},{cx+width*0.7,cy,z-0.01},{cx+width*0.5,x[4]-0.08,z}}, 0.021, pink);
 		joint(p,b,cx,x[1]+0.04,z,pink);
 		joint(p,b,cx,cy,z,pink);
 		joint(p,b,cx,x[4]-0.04,z,pink);
