@@ -40,6 +40,12 @@ jobs:
           for c in net.minecraft.client.gui.screens.LoadingOverlay net.minecraft.client.gui.screens.LevelLoadingScreen net.minecraft.client.gui.screens.Overlay net.minecraft.client.resources.SplashManager net.minecraft.client.Narrator net.minecraft.client.NarratorStatus net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.Gui; do
             javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true
           done
+          for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.LivingEntityRenderer net.minecraft.client.model.player.PlayerModel net.minecraft.client.model.EntityModel net.minecraft.client.model.geom.ModelPart net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.renderer.entity.state.LivingEntityRenderState; do
+            javap -p -cp "$JAR" "$c" > "/tmp/shots/api/$c.txt" 2>&1 || true
+          done
+          for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.LivingEntityRenderer net.minecraft.client.model.player.PlayerModel net.minecraft.client.model.geom.ModelPart; do
+            javap -c -p -cp "$JAR" "$c" > "/tmp/shots/api/$c-bytecode.txt" 2>&1 || true
+          done
           for c in net.minecraft.client.gui.screens.LoadingOverlay net.minecraft.client.gui.screens.LevelLoadingScreen net.minecraft.client.gui.Gui; do
             javap -c -p -cp "$JAR" "$c" > "/tmp/shots/api/$c-bytecode.txt" 2>&1 || true
           done
