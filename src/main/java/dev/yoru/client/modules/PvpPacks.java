@@ -130,7 +130,7 @@ public class PvpPacks extends Module {
 				} catch (RuntimeException ignored) { low = main; }
 			}
 			com.google.gson.JsonArray range = new com.google.gson.JsonArray();
-			range.add(Math.max(0, low));
+			range.add(Math.max(15, low));
 			range.add(64);
 			if (!range.equals(pack.get("supported_formats"))) { pack.add("supported_formats", range); changed = true; }
 			if (pack.has("min_format")) { pack.remove("min_format"); changed = true; }
