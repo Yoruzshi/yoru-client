@@ -98,15 +98,15 @@ public class SkeletonChams extends Cosmetic {
 		}
 		if (part == 1) {
 			// Sternum and spine.
-			line(p, b, new double[][] {{0,0.08,-0.15},{0,0.23,-0.16},{0,0.4,-0.16},{0,0.57,-0.15},{0,0.72,-0.13}}, 0.03, pink);
+			line(p, b, new double[][] {{0,0.08,-0.15},{0,0.23,-0.16},{0,0.4,-0.16},{0,0.57,-0.15},{0,0.72,-0.13}}, 0.04, pink);
 			// Five paired curved ribs around the chest.
 			for (int i = 0; i < 5; i++) {
 				double y = 0.13 + i * 0.105, w = 0.09 + i * 0.018;
-				line(p, b, new double[][] {{0,y,-0.16},{-w*0.45,y-0.025,-0.17},{-w,y+0.015,-0.15},{-w*1.12,y+0.07,-0.13}}, 0.026, pink);
-				line(p, b, new double[][] {{0,y,-0.16},{w*0.45,y-0.025,-0.17},{w,y+0.015,-0.15},{w*1.12,y+0.07,-0.13}}, 0.028, pink);
+				line(p, b, new double[][] {{0,y,-0.16},{-w*0.45,y-0.025,-0.17},{-w,y+0.015,-0.15},{-w*1.12,y+0.07,-0.13}}, 0.036, pink);
+				line(p, b, new double[][] {{0,y,-0.16},{w*0.45,y-0.025,-0.17},{w,y+0.015,-0.15},{w*1.12,y+0.07,-0.13}}, 0.038, pink);
 			}
 			// Lower rib arch and pelvis.
-			loop(p, b, 0, 0.69, -0.14, 0.17, 0.075, 0.026, pink);
+			loop(p, b, 0, 0.69, -0.14, 0.17, 0.075, 0.035, pink);
 			line(p, b, new double[][] {{-0.16,0.64,-0.14},{-0.12,0.76,-0.15},{0,0.79,-0.16},{0.12,0.76,-0.15},{0.16,0.64,-0.14}}, 0.03, pink);
 			return;
 		}
@@ -120,7 +120,7 @@ public class SkeletonChams extends Cosmetic {
 	}
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
-		double r = 0.052; // rounded joint radius in block-space units
+		double r = 0.06; // rounded joint radius in block-space units
 		if (glow.value) {
 			int halo = Render.alpha(color, 42);
 			Draw3D.box(p, b, new AABB(x-r*1.8,y-r*1.8,z-r*1.8,x+r*1.8,y+r*1.8,z+r*1.8), halo);
