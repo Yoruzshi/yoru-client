@@ -33,19 +33,16 @@ public class SkeletonChams extends Cosmetic {
 	@Override public void geometry(PoseStack.Pose p, VertexConsumer b, AvatarRenderState s) {}
 
 	private void line(PoseStack.Pose p, VertexConsumer b, double[][] pts, double radius, int color) {
-		// CosmeticLayer transforms ModelPart in model-pixel coordinates; convert block-space design points.
-		double[][] modelPts = new double[pts.length][3];
-		for (int i = 0; i < pts.length; i++) for (int axis = 0; axis < 3; axis++) modelPts[i][axis] = pts[i][axis] * 16.0;
-		double modelRadius = radius * 16.0;
+		// Cosmetic geometry is authored in block-space units, matching Cosmetic's contract.
 		double[] r = new double[pts.length]; int[] colors = new int[pts.length];
-		java.util.Arrays.fill(r, modelRadius); java.util.Arrays.fill(colors, color);
+		java.util.Arrays.fill(r, radius); java.util.Arrays.fill(colors, color);
 		if (glow.value) {
 			double[] glowR = new double[pts.length]; int[] glowC = new int[pts.length];
-			java.util.Arrays.fill(glowR, radius * 2.8 * 16.0);
+			java.util.Arrays.fill(glowR, radius * 2.8);
 			java.util.Arrays.fill(glowC, Render.alpha(color, 42));
-			Draw3D.tube(p, b, modelPts, glowR, 8, glowC);
+			Draw3D.tube(p, b, pts, glowR, 8, glowC);
 		}
-		Draw3D.tube(p, b, modelPts, r, 8, colors);
+		Draw3D.tube(p, b, pts, r, 8, colors);
 	}
 
 	private void loop(PoseStack.Pose p, VertexConsumer b, double cx, double cy, double cz,
@@ -67,7 +64,7 @@ public class SkeletonChams extends Cosmetic {
 		double cx = (x[0] + x[3]) / 2, cy = (x[1] + x[4]) / 2;
 		if (skinFade.value > 0) {
 			int shell = ((int)(skinFade.value * 255) << 24) | 0xFFFFFF;
-			Draw3D.box(p, b, new AABB(x[0]*16, x[1]*16, x[2]*16, x[3]*16, x[4]*16, x[5]*16), shell);
+			Draw3D.box(p, b, new AABB(x[0], x[1], x[2], x[3], x[4], x[5]), shell);
 		}
 		if (part == 0) {
 			// Rounded cranium, jaw and two eye sockets on the front of the head.
@@ -102,9 +99,7 @@ public class SkeletonChams extends Cosmetic {
 	}
 
 	private void joint(PoseStack.Pose p, VertexConsumer b, double x, double y, double z, int color) {
-		double scale = 16.0; // model-part geometry is expressed in model pixels
-		x *= scale; y *= scale; z *= scale;
-		double r = 0.035 * scale; // joint radius in model pixels
+		double r = 0.035; // joint radius in block-space units
 		if (glow.value) {
 			int halo = Render.alpha(color, 42);
 			Draw3D.box(p, b, new AABB(x-r*1.8,y-r*1.8,z-r*1.8,x+r*1.8,y+r*1.8,z+r*1.8), halo);
