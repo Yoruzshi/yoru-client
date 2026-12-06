@@ -38,6 +38,6 @@ public abstract class LivingEntityRendererMixin {
 				&& ModuleManager.MODULES.stream().anyMatch(m -> m instanceof SkeletonChams && m.isEnabled())) {
 			return;
 		}
-		collector.submitModel(model, state, poses, renderType, light, overlay, tint, uv, outlineColor);
+		collector.submitModel((Model<Object>) (Model<?>) model, state, poses, renderType, light, overlay, tint, uv, outlineColor);
 	}
 }
