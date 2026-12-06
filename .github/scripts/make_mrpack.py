@@ -54,7 +54,7 @@ def sanitize_pack_bytes(data, label):
                             low = min(int(fmt), int(low)) if low is not None else int(fmt)
                         except (TypeError, ValueError):
                             low = int(fmt)
-                        desired = [max(0, low), 64]
+                        desired = [max(15, low), 64]
                         if pack.get("supported_formats") != desired:
                             pack["supported_formats"] = desired
                             changed = True
