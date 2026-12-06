@@ -186,7 +186,8 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("14_weapon_chams");
 			ctx.runOnClient(mc -> mod("Knife").setEnabled(false));
 
-			// PvP Packs: sword from Blades of Majestica, pickaxe from another pack (CI copies the mrpack's packs in)
+			// PvP Packs: pickaxe from another pack (CI copies the mrpack's packs in). Swords are Knife's job now
+			// (instant, no reload) - PvP Packs no longer offers a Sword picker, see Knife above.
 			ctx.runOnClient(mc -> {
 				String src = System.getenv("YORU_PACKS");
 				if (src != null) try (var s = java.nio.file.Files.list(java.nio.file.Path.of(src))) {
@@ -194,20 +195,11 @@ public class YoruGameTest implements FabricClientGameTest {
 					for (var f : s.toList()) java.nio.file.Files.copy(f, dev.yoru.client.modules.PvpPacks.packsDir().resolve(f.getFileName().toString()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 				} catch (Exception e) { throw new RuntimeException(e); }
 				dev.yoru.client.modules.PvpPacks.INSTANCE.refresh();
-				pickMode("PvP Packs", "Sword", "Majestica");
 				pickMode("PvP Packs", "Pickaxe", "Fresh");
 			});
-			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
-			ctx.waitTicks(300); // builds the mix and reloads resources
-			ctx.takeScreenshot("15_pvp_sword");
 			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_pickaxe");
-			ctx.waitTicks(10);
+			ctx.waitTicks(300); // builds the mix and reloads resources
 			ctx.takeScreenshot("15_pvp_pickaxe");
-			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_sword");
-			ctx.waitTicks(10);
-			ctx.takeScreenshot("15_pvp_sword_3rd");
-			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("PvP Packs")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("15_pvp_packs_menu");

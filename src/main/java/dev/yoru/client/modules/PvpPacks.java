@@ -29,11 +29,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Your own "mini vault": pick which bundled texture pack provides your sword, pickaxe, totem and crystal
+ * Your own "mini vault": pick which bundled texture pack provides your pickaxe, totem, crystal, armor and more,
  * independently of each other, and they're merged into a generated pack ("yoru_pvp_mix") that sits on top of
  * your other packs. Models and textures the item files point to are followed, so 3D packs come along whole.
  * Each picker only lists packs that actually contain that item (an anime-sky or GUI pack won't show up as a
- * sword choice just because it happens to sit in the resourcepacks folder).
+ * pickaxe choice just because it happens to sit in the resourcepacks folder).
+ * Swords are deliberately NOT here: switching a real resourcepack always needs a brief reload, so the instant,
+ * no-reload sword customization lives in the Knife module instead (see Knife.java).
  */
 public class PvpPacks extends Module {
 	public static PvpPacks INSTANCE;
@@ -57,7 +59,6 @@ public class PvpPacks extends Module {
 	private static volatile String skyWant = "Vanilla";
 	public static void setSky(String name) { skyWant = name; }
 	public static final String[] SKY_PROBE = FIXED.get("Sky");
-	private final Setting.Mode sword = add(new Setting.Mode("Sword", 0, "Vanilla"));
 	private final Setting.Mode pickaxe = add(new Setting.Mode("Pickaxe", 0, "Vanilla"));
 	private final Setting.Mode totem = add(new Setting.Mode("Totem", 0, "Vanilla"));
 	private final Setting.Mode crystal = add(new Setting.Mode("Crystal", 0, "Vanilla"));
@@ -79,7 +80,6 @@ public class PvpPacks extends Module {
 	/** Representative live item used by the ClickGUI to preview the selected pack's applied texture. */
 	public static ItemStack previewItem(String category) {
 		return switch (category) {
-			case "Sword" -> new ItemStack(Items.DIAMOND_SWORD);
 			case "Pickaxe" -> new ItemStack(Items.DIAMOND_PICKAXE);
 			case "Totem" -> new ItemStack(Items.TOTEM_OF_UNDYING);
 			case "Crystal" -> new ItemStack(Items.END_CRYSTAL);
@@ -129,7 +129,6 @@ public class PvpPacks extends Module {
 	/** Lists only the packs that actually contain the given item, per picker, so irrelevant packs (sky, GUI, armor-only) don't show up as noise. */
 	public void refresh() {
 		List<Path> all = packs();
-		set(sword, all, tieredPaths("sword"));
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(totem, all, FIXED.get("Totem"));
 		set(crystal, all, FIXED.get("Crystal"));
@@ -150,7 +149,7 @@ public class PvpPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 100 == 0) refresh();
-		String want = String.join("|", sword.get(), pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
+		String want = String.join("|", pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
 				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant);
 		if (!want.equals(applied)) { applied = want; apply(want); }
 	}
@@ -158,7 +157,7 @@ public class PvpPacks extends Module {
 	@Override
 	public void onDisable() {
 		applied = null;
-		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
+		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
 	}
 
 	private void apply(String want) {
@@ -188,7 +187,7 @@ public class PvpPacks extends Module {
 		if (Files.exists(dir)) try (Stream<Path> s = Files.walk(dir)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
 		Files.createDirectories(dir);
 		String[] pick = want.split("\\|", -1);
-		String[] kinds = {"sword", "pickaxe", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
+		String[] kinds = {"pickaxe", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
 		JsonObject meta = null;
 		int copied = 0;
 		for (int k = 0; k < pick.length; k++) {
@@ -198,7 +197,7 @@ public class PvpPacks extends Module {
 			try {
 				Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : src);
 				if (meta == null) meta = pk.meta();
-				if (k < 2) {
+				if (kinds[k].equals("pickaxe")) {
 					for (String t : TIERS) {
 						copied += pk.copyTree("assets/minecraft/items/" + t + "_" + kinds[k] + ".json", dir);
 						copied += pk.copyTree("assets/minecraft/models/item/" + t + "_" + kinds[k] + ".json", dir);
