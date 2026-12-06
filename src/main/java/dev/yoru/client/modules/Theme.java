@@ -35,7 +35,7 @@ public class Theme extends Module {
 
 	/** "Glass" is a look (clean edges, soft sheen), not literal see-through glass - it stays opaque like Solid. */
 	public int panel() {
-		int a = style.is("Transparent") ? 55 : style.is("Glass") || style.is("Solid") ? 245 : (int) (opacity.value * 255);
+		int a = style.is("Transparent") ? 30 : style.is("Glass") || style.is("Solid") ? 245 : (int) (opacity.value * 255);
 		return Render.alpha(style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : 0x0C0D14, a);
 	}
 

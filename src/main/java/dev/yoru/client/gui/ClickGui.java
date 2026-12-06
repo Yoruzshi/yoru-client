@@ -115,9 +115,11 @@ public class ClickGui extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		if (hudEditor) return;
+		// "Transparent" means it, so skip our own dim here - only the panels themselves get the low alpha.
+		boolean clear = Theme.INSTANCE != null && Theme.INSTANCE.style.is("Transparent");
 		if (minecraft.level != null) super.extractBackground(g, mx, my, delta);
-		else g.fill(0, 0, width, height, 0xB0000000);
-		g.fill(0, 0, width, height, 0x30000000);
+		else if (!clear) g.fill(0, 0, width, height, 0xB0000000);
+		if (!clear) g.fill(0, 0, width, height, 0x30000000);
 	}
 
 	private float s = 1;
@@ -176,8 +178,9 @@ public class ClickGui extends Screen {
 		g.pose().pushMatrix();
 		g.pose().scale(s);
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
+		for (int i = 4; i >= 1; i--) Render.round(g, x0 - i, y0 - i, x0 + W + i, y0 + H + i, 12 + i, accent(10)); // soft halo
 		Render.round(g, x0, y0, x0 + W, y0 + H, 12, bgColor());
-		Render.outline(g, x0, y0, x0 + W, y0 + H, 12, 0x1CFFFFFF);
+		Render.outline(g, x0, y0, x0 + W, y0 + H, 12, accent(60));
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
@@ -239,11 +242,16 @@ public class ClickGui extends Screen {
 	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
 		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 15;
 		boolean hov = Render.hover(mx, my, x1, y, x2, y + h);
-		if (sel) Render.round(g, x1, y, x2, y + h, 5, 0x1AFFFFFF);
+		if (sel) { Render.round(g, x1, y, x2, y + h, 5, 0x1AFFFFFF); g.fill(x1, y + 3, x1 + 2, y + h - 3, accent(255)); }
 		else if (hov) Render.round(g, x1, y, x2, y + h, 5, 0x0DFFFFFF);
 		g.text(font, icon, x1 + 5, y + 4, sel ? accent(255) : SUB, false);
 		t(g, label, x1 + 18, y + 4, sel ? TEXT : 0xFFB9B7C4);
-		if (count > 0) tr(g, String.valueOf(count), x2 - 5, y + 4, DIM);
+		if (count > 0) {
+			String cs = String.valueOf(count);
+			int bw = Math.max(13, w(cs) + 8);
+			Render.round(g, x2 - bw, y + 2, x2 - 2, y + h - 2, 6, accent(sel ? 220 : 90));
+			t(g, cs, x2 - bw + (bw - w(cs)) / 2 - 1, y + 4, sel ? 0xFF16141C : 0xFFF5F5F8);
+		}
 		areas.add(new Area(x1, y, x2, y + h, (b, xx, yy) -> r.run()));
 		return y + h + 1;
 	}
