@@ -107,12 +107,12 @@ public class SkeletonChams extends Cosmetic {
 			}
 			// Lower rib arch and pelvis.
 			loop(p, b, 0, 0.69, -0.14, 0.17, 0.075, 0.026, pink);
-			line(p, b, new double[][] {{-0.16,0.64,-0.14},{-0.12,0.76,-0.15},{0,0.79,-0.16},{0.12,0.76,-0.15},{0.16,0.64,-0.14}}, 0.018, pink);
+			line(p, b, new double[][] {{-0.16,0.64,-0.14},{-0.12,0.76,-0.15},{0,0.79,-0.16},{0.12,0.76,-0.15},{0.16,0.64,-0.14}}, 0.03, pink);
 			return;
 		}
 		// Paired long bones and bright joints for arms and legs.
 		double z = -0.15, width = part < 4 ? 0.025 : 0.035;
-		line(p, b, new double[][] {{cx-width, x[1]+0.08,z},{cx-width*0.7,cy,z-0.01},{cx-width*0.5,x[4]-0.08,z}}, 0.012, pink);
+		line(p, b, new double[][] {{cx-width, x[1]+0.08,z},{cx-width*0.7,cy,z-0.01},{cx-width*0.5,x[4]-0.08,z}}, 0.028, pink);
 		line(p, b, new double[][] {{cx+width, x[1]+0.08,z},{cx+width*0.7,cy,z-0.01},{cx+width*0.5,x[4]-0.08,z}}, 0.012, pink);
 		joint(p,b,cx,x[1]+0.04,z,pink);
 		joint(p,b,cx,cy,z,pink);
