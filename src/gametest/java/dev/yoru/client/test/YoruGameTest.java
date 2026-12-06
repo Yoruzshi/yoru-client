@@ -178,13 +178,13 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.takeScreenshot("14_aura_" + auras[i].toLowerCase());
 			}
 			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:diamond_sword");
-			ctx.runOnClient(mc -> { mod("Player Aura").setEnabled(false); mod("Neon Chams").setEnabled(true); mod("Weapon Chams").setEnabled(true); });
+			ctx.runOnClient(mc -> { mod("Player Aura").setEnabled(false); mod("Neon Chams").setEnabled(true); mod("Knife").setEnabled(true); });
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("14_neon_chams");
 			ctx.runOnClient(mc -> { mod("Neon Chams").setEnabled(false); mc.options.setCameraType(CameraType.FIRST_PERSON); });
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("14_weapon_chams");
-			ctx.runOnClient(mc -> mod("Weapon Chams").setEnabled(false));
+			ctx.runOnClient(mc -> mod("Knife").setEnabled(false));
 
 			// PvP Packs: sword from Blades of Majestica, pickaxe from another pack (CI copies the mrpack's packs in)
 			ctx.runOnClient(mc -> {

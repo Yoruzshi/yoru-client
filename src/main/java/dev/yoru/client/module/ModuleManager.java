@@ -11,7 +11,7 @@ public final class ModuleManager {
 			new NoVignette(), new ParticleLimiter(), new ToggleKeys(), new SnapLook(), new LowHealthWarning(), new Hitboxes(), new ItemScroller(), new NoShadows(), new MotionBlur(), new Saturation(),
 			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(), new AncientDebrisESP(), new GlassFloor(),
 			new Fireflies(), new Butterflies(),
-			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new WeaponChams(), new CatEars(), new SkeletonChams(),
+			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new Knife(), new CatEars(), new SkeletonChams(),
 			new HudTheme(), new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(), new InventoryHud(), new TabListMod(), new Friends(), new NickHider(),
 			new AntiLeak(), new TntCounter(),
 			new KillAura(), new Highlight(), new TotemCounter(), new BaseFinder(), new Trajectories(), new HitCounter()
