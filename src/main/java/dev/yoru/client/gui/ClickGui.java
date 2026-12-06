@@ -812,7 +812,7 @@ public class ClickGui extends Screen {
 				try {
 					a.action.run(e.button(), v(e.x()), v(e.y()));
 					if (Theme.INSTANCE.clickSounds.value && Theme.INSTANCE.clickVolume.value > 0)
-						minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, Theme.INSTANCE.clickVolume.f()));
+						minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, Theme.INSTANCE.clickVolume.f()));
 				}
 				catch (Throwable t) { dev.yoru.client.YoruClient.LOG.warn("Yoru menu: click handler failed", t); }
 				return true;
