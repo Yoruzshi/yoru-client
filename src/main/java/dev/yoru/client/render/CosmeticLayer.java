@@ -21,6 +21,8 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public void submit(PoseStack ps, SubmitNodeCollector nodes, int light, AvatarRenderState state, float limbAngle, float limbDistance) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || state.id != mc.player.getId() || state.isInvisible) return;
+		// Never draw full-body cosmetics through the first-person camera: the camera sits inside the player model. This prevents oversized close-up geometry from covering the entire view.
+		if (mc.options.getCameraType().isFirstPerson()) return;
 		PlayerModel model = getParentModel();
 		for (Module m : ModuleManager.MODULES) {
 			if (!(m instanceof Cosmetic c) || !c.isEnabled()) continue;
