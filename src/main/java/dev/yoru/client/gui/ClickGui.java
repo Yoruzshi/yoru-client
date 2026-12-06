@@ -121,7 +121,7 @@ public class ClickGui extends Screen {
 	}
 
 	private float s = 1;
-	private float fit() { return Math.min(1.25f, Math.min((width - 16) / (float) W, (height - 16) / (float) H)); }
+	private float fit() { return Math.min(Theme.INSTANCE.uiScale.f(), Math.min((width - 16) / (float) W, (height - 16) / (float) H)); }
 	private int x0() { return (int) ((width / s - W) / 2); }
 	private int y0() { return (int) ((height / s - H) / 2); }
 	private double v(double c) { return hudEditor ? c : c / s; }
@@ -172,7 +172,7 @@ public class ClickGui extends Screen {
 		g.pose().pushMatrix();
 		g.pose().scale(s);
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
-		Render.round(g, x0, y0, x0 + W, y0 + H, 12, bgColor());
+		Render.round(g, x0, y0, x0 + W, y0 + H, Theme.INSTANCE.cornerRadius.i(), bgColor());
 		Render.outline(g, x0, y0, x0 + W, y0 + H, 12, 0x1CFFFFFF);
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
