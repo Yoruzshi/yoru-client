@@ -11,7 +11,9 @@ MC = "26.3"
 REQUIRED_MODS = {"hotbar-keybinds", "not-enough-animations", "fabric-api"}
 MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
-        "bactromod", "clear-waterlavapowdersnow"]
+        "bactromod", "clear-waterlavapowdersnow",
+        # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) actually render on Fabric - optional, skipped if unavailable for MC
+        "fabricskyboxes", "fabricskyboxes-interop"]
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
 PACKS = ["blades-of-majestica", "spunky-pvp-texture-pack", "short-pvp-swords", "fresh-weapons-and-tools",
          "low-on-fire", "low-shield-pack", "clean-deepslate"]
