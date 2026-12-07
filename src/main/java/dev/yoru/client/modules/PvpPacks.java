@@ -22,7 +22,13 @@ import dev.yoru.client.YoruClient;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.item.ItemStack;
@@ -59,15 +65,81 @@ public class PvpPacks extends Module {
 	private static volatile String skyWant = "Vanilla";
 	public static void setSky(String name) { skyWant = name; }
 	public static final String[] SKY_PROBE = FIXED.get("Sky");
-	private final Setting.Mode pickaxe = add(new Setting.Mode("Pickaxe", 0, "Vanilla"));
-	private final Setting.Mode totem = add(new Setting.Mode("Totem", 0, "Vanilla"));
-	private final Setting.Mode crystal = add(new Setting.Mode("Crystal", 0, "Vanilla"));
-	private final Setting.Mode goldenApple = add(new Setting.Mode("Golden Apple", 0, "Vanilla"));
-	private final Setting.Mode enderPearl = add(new Setting.Mode("Ender Pearl", 0, "Vanilla"));
-	private final Setting.Mode obsidian = add(new Setting.Mode("Obsidian", 0, "Vanilla"));
-	private final Setting.Mode armor = add(new Setting.Mode("Armor", 0, "Vanilla"));
-	private final Setting.Mode inventory = add(new Setting.Mode("Inventory", 0, "Vanilla"));
-	private final Setting.Mode hud = add(new Setting.Mode("HUD", 0, "Vanilla"));
+	private final Setting.Mode pickaxe = add(tiled("Pickaxe"));
+	private final Setting.Mode totem = add(tiled("Totem"));
+	private final Setting.Mode crystal = add(tiled("Crystal"));
+	private final Setting.Mode goldenApple = add(tiled("Golden Apple"));
+	private final Setting.Mode enderPearl = add(tiled("Ender Pearl"));
+	private final Setting.Mode obsidian = add(tiled("Obsidian"));
+	private final Setting.Mode armor = add(tiled("Armor"));
+	private final Setting.Mode inventory = add(tiled("Inventory"));
+	private final Setting.Mode hud = add(tiled("HUD"));
+
+	/** Every PvP Packs picker: a gallery tile per pack, thumbnail sampled from that pack's own real texture file. */
+	private static Setting.Mode tiled(String category) {
+		Setting.Mode m = new Setting.Mode(category, 0, "Vanilla");
+		m.tiles((g, i, cx, cy, sel) -> previewTile(g, category, m.modes[i], cx, cy));
+		return m;
+	}
+
+	/** One gallery tile: the pack's real texture if we could sample one, otherwise the plain item icon. */
+	private static void previewTile(GuiGraphicsExtractor g, String category, String pack, int cx, int cy) {
+		Identifier thumb = pack.equals("Vanilla") ? null : thumb(category, pack);
+		if (thumb != null) {
+			g.blit(RenderPipelines.GUI_TEXTURED, thumb, cx - 12, cy - 12, 0, 0, 24, 24, 24, 24, 24, 24);
+			return;
+		}
+		ItemStack icon = previewItem(category);
+		if (icon.isEmpty()) return;
+		g.pose().pushMatrix();
+		g.pose().translate(cx - 8, cy - 8);
+		g.item(icon, 0, 0);
+		g.pose().popMatrix();
+	}
+
+	private static final java.util.Map<String, Identifier> THUMBS = new java.util.HashMap<>();
+
+	/** Cached 24x24 preview texture for one (category, pack) pick, sampled once from the pack's own PNG. Null if unavailable. */
+	private static Identifier thumb(String category, String pack) {
+		String key = category + "|" + pack;
+		if (THUMBS.containsKey(key)) return THUMBS.get(key);
+		Identifier id = buildThumb(category, pack);
+		THUMBS.put(key, id);
+		return id;
+	}
+
+	private static String thumbSource(String category) {
+		return switch (category) {
+			case "Pickaxe" -> "assets/minecraft/textures/item/diamond_pickaxe.png";
+			case "Totem" -> "assets/minecraft/textures/item/totem_of_undying.png";
+			case "Crystal" -> "assets/minecraft/textures/entity/end_crystal/end_crystal.png";
+			case "Golden Apple" -> "assets/minecraft/textures/item/golden_apple.png";
+			case "Ender Pearl" -> "assets/minecraft/textures/item/ender_pearl.png";
+			case "Obsidian" -> "assets/minecraft/textures/block/obsidian.png";
+			case "Armor" -> "assets/minecraft/textures/models/armor/diamond_layer_1.png";
+			case "Inventory" -> "assets/minecraft/textures/gui/sprites/container/inventory.png";
+			case "HUD" -> "assets/minecraft/textures/gui/sprites/hud/crosshair.png";
+			case "Sky" -> "assets/minecraft/textures/environment/sun.png";
+			default -> null;
+		};
+	}
+
+	private static Identifier buildThumb(String category, String pack) {
+		String rel = thumbSource(category);
+		byte[] bytes = rel == null ? null : readAsset(packsDir().resolve(pack), rel);
+		if (bytes == null) return null;
+		try (NativeImage full = NativeImage.read(bytes)) {
+			int n = 24, fw = full.getWidth(), fh = Math.min(full.getHeight(), fw); // ignore animation frames below the first square
+			NativeImage tile = new NativeImage(n, n, false);
+			for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+				tile.setPixel(x, y, full.getPixel(Math.min(fw - 1, x * fw / n), Math.min(fh - 1, y * fh / n)));
+			Identifier id = Identifier.fromNamespaceAndPath("yoru", "thumb/" + Integer.toHexString(key(category, pack)));
+			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "yoru thumb", tile));
+			return id;
+		} catch (Exception e) { return null; }
+	}
+
+	private static int key(String category, String pack) { return (category + "|" + pack).hashCode(); }
 	private String applied;
 	private int scan;
 
@@ -113,6 +185,18 @@ public class PvpPacks extends Module {
 			for (String r : rels) if (pk.find(r) != null) return true;
 			return false;
 		} catch (Exception e) { return false; }
+		finally { if (zip != null) try { zip.close(); } catch (IOException ignored) {} }
+	}
+
+	/** Raw bytes of one asset from a pack (zip or folder), following overlays. Null if the pack doesn't have it. */
+	static byte[] readAsset(Path pack, String rel) {
+		FileSystem zip = null;
+		try {
+			zip = pack.toString().endsWith(".zip") ? FileSystems.newFileSystem(pack) : null;
+			Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : pack);
+			Path p = pk.find(rel);
+			return p == null ? null : Files.readAllBytes(p);
+		} catch (Exception e) { return null; }
 		finally { if (zip != null) try { zip.close(); } catch (IOException ignored) {} }
 	}
 

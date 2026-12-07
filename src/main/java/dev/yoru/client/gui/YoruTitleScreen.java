@@ -31,8 +31,6 @@ import net.minecraft.resources.Identifier;
 public class YoruTitleScreen extends Screen {
 	public static final Style TITLE_STYLE = style("title"), UI = style("ui"), BOLD = style("ui_bold");
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
-	private static final String[] BG_NAMES = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist",
-			"Photo 1", "Photo 2", "Photo 3", "Photo 4", "Video 1"};
 	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4"};
 	private static final int[][] PHOTO_SIZE = {{1434, 736}, {1136, 640}, {1307, 736}, {1308, 736}};
 	private static final int VIDEO_W = 736, VIDEO_H = 414, VIDEO_FRAMES = 96, VIDEO_FPS = 12;
@@ -79,7 +77,9 @@ public class YoruTitleScreen extends Screen {
 		boolean par = MainMenu.INSTANCE.parallax.value;
 		px += ((par ? (mx - width / 2f) / width : 0) - px) * 0.08f;
 		py += ((par ? (my - height / 2f) / height : 0) - py) * 0.08f;
-		switch (bg()) {
+		String bgName = MainMenu.INSTANCE.background.get();
+		if (bgName.startsWith("Anime: ")) animePanorama(g, bgName.substring(7), now);
+		else switch (bg()) {
 			case 1 -> sakura(g, now);
 			case 2 -> aurora(g, now);
 			case 3 -> ocean(g, now);
@@ -271,6 +271,24 @@ public class YoruTitleScreen extends Screen {
 				PHOTO_SIZE[idx][0], PHOTO_SIZE[idx][1], 0, 0, width, height);
 	}
 
+	/** One of your own packs' anime title art, slowly zoomed and panned like a showcase reel instead of a static photo. */
+	private void animePanorama(GuiGraphicsExtractor g, String pack, long now) {
+		Identifier id = dev.yoru.client.modules.MainMenu.animeTexture(pack);
+		if (id == null) { night(g, now); return; } // pack got removed or has no panorama - fall back cleanly, never crash
+		int[] sz = dev.yoru.client.modules.MainMenu.animeSize(pack);
+		int iw = sz[0], ih = sz[1];
+		double t = (now - start) / 1000.0;
+		float zoom = 1.08f + 0.05f * (float) Math.sin(t * 0.08);
+		float panX = (float) Math.sin(t * 0.05) * 0.06f, panY = (float) Math.cos(t * 0.04) * 0.04f;
+		float boxAspect = width / (float) height, imgAspect = iw / (float) ih;
+		int uw, vh;
+		if (imgAspect > boxAspect) { vh = (int) (ih / zoom); uw = (int) (vh * boxAspect); }
+		else { uw = (int) (iw / zoom); vh = (int) (uw / boxAspect); }
+		int u = Math.max(0, Math.min(iw - uw, (int) ((iw - uw) * (0.5f + panX))));
+		int v = Math.max(0, Math.min(ih - vh, (int) ((ih - vh) * (0.5f + panY))));
+		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, u, v, width, height, uw, vh, iw, ih);
+	}
+
 	/** A looping bundled video clip, cropped (not squished) to fill the screen. Frames were pre-extracted (same quality as the source, just thinned to 12fps to keep the pack small). */
 	private void video(GuiGraphicsExtractor g, long now) {
 		int frame = 1 + (int) ((now - start) / 1000f * VIDEO_FPS) % VIDEO_FRAMES;
@@ -347,7 +365,7 @@ public class YoruTitleScreen extends Screen {
 		}
 
 		int pby = height - 26;
-		String bgLabel = "\u25d0  " + BG_NAMES[bg()];
+		String bgLabel = "\u25d0  " + MainMenu.INSTANCE.background.get();
 		int pw = font.width(Component.literal(bgLabel).withStyle(UI)) + 18;
 		boolean ph = Render.hover(mx, my, 8, pby, 8 + pw, pby + 18);
 		Render.round(g, 8, pby, 8 + pw, pby + 18, 8, ph || picker ? Render.alpha(0xFFFFFF, 46) : Render.alpha(0x0E0C14, 120));
@@ -442,20 +460,31 @@ public class YoruTitleScreen extends Screen {
 		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/video1/f001.png"), VIDEO_W, VIDEO_H, x, y, THUMB_W, THUMB_H);
 	}
 
+	/** One tile for an "Anime: X" option appended by MainMenu from the user's own packs - real art, cropped like a photo thumbnail. */
+	private void thumbAnime(GuiGraphicsExtractor g, String label, int x, int y) {
+		String pack = label.substring("Anime: ".length());
+		Identifier id = MainMenu.animeTexture(pack);
+		if (id == null) { g.fill(x, y, x + THUMB_W, y + THUMB_H, 0xFF2A2D33); return; }
+		int[] sz = MainMenu.animeSize(pack);
+		cover(g, id, sz[0], sz[1], x, y, THUMB_W, THUMB_H);
+	}
+
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
 		int y = pby - THUMB_H - 22;
 		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}};
-		for (int i = 0; i < BG_NAMES.length; i++) {
+		String[] names = MainMenu.INSTANCE.background.modes;
+		for (int i = 0; i < names.length; i++) {
 			int x = 8 + i * (THUMB_W + 6);
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
 			Render.round(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, Render.alpha(0x0E0C14, 200));
-			if (i == 9) thumbVideo(g, x, y);
+			if (names[i].startsWith("Anime: ")) thumbAnime(g, names[i], x, y);
+			else if (i == 9) thumbVideo(g, x, y);
 			else if (i >= 5) thumbPhoto(g, i - 5, x, y);
 			else for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
 			if (i == 1) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.6f, 7, 0xFFFFE3C8);
 			if (i == 3) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.35f, 4, 0xFFEFF4FF);
 			Render.outline(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, sel ? Theme.INSTANCE.accent(255, 0) : hov ? 0x80FFFFFF : 0x30FFFFFF);
-			g.centeredText(font, Component.literal(BG_NAMES[i]).withStyle(UI), x + THUMB_W / 2, y + THUMB_H + 3, 0xFFFFFFFF);
+			g.centeredText(font, Component.literal(names[i]).withStyle(UI), x + THUMB_W / 2, y + THUMB_H + 3, 0xFFFFFFFF);
 		}
 	}
 
@@ -476,7 +505,8 @@ public class YoruTitleScreen extends Screen {
 		int pby = height - 26;
 		if (picker) {
 			int y = pby - THUMB_H - 22;
-			for (int i = 0; i < BG_NAMES.length; i++) {
+			String[] names = MainMenu.INSTANCE.background.modes;
+			for (int i = 0; i < names.length; i++) {
 				int x = 8 + i * (THUMB_W + 6);
 				if (Render.hover(e.x(), e.y(), x, y, x + THUMB_W, y + THUMB_H + 12)) {
 					MainMenu.INSTANCE.background.index = i;
@@ -485,7 +515,7 @@ public class YoruTitleScreen extends Screen {
 				}
 			}
 		}
-		String bgLabel = "\u25d0  " + BG_NAMES[bg()];
+		String bgLabel = "\u25d0  " + MainMenu.INSTANCE.background.get();
 		int pw = font.width(Component.literal(bgLabel).withStyle(UI)) + 18;
 		if (Render.hover(e.x(), e.y(), 8, pby, 8 + pw, pby + 18)) { picker = !picker; return true; }
 		int sw = font.width(Component.literal("\u2727  Skins").withStyle(UI)) + 18, sx = width - 8 - sw;
