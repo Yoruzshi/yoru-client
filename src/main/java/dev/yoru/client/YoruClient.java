@@ -37,7 +37,7 @@ public class YoruClient implements ClientModInitializer {
 		KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, cat));
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, cat));
-		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, InputConstants.KEY_UNKNOWN, cat));
+		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, -1, cat)); // unbound by default, set from Options > Controls > Yoru
 
 		Config.load();
 
