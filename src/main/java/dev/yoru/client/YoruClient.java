@@ -30,13 +30,14 @@ import net.minecraft.resources.Identifier;
 public class YoruClient implements ClientModInitializer {
 	public static final String ID = "yoru";
 	public static final Logger LOG = LoggerFactory.getLogger("Yoru");
-	public static KeyMapping menuKey, zoomKey;
+	public static KeyMapping menuKey, zoomKey, cycleTotemKey;
 
 	@Override
 	public void onInitializeClient() {
 		KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, cat));
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, cat));
+		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, InputConstants.KEY_UNKNOWN, cat));
 
 		Config.load();
 
@@ -74,6 +75,8 @@ public class YoruClient implements ClientModInitializer {
 		}
 		if (mc.gui.screen() instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
 		while (menuKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());
+		while (cycleTotemKey.consumeClick())
+			if (dev.yoru.client.modules.PvpPacks.INSTANCE != null) dev.yoru.client.modules.PvpPacks.INSTANCE.cycleTotem();
 		boolean singleplayer = mc.hasSingleplayerServer();
 		for (Module m : ModuleManager.MODULES) {
 			if (!m.isEnabled()) continue;

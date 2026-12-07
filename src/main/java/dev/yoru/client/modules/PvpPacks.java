@@ -72,6 +72,7 @@ public class PvpPacks extends Module {
 	).toArray(String[]::new);
 	private final Setting.Mode pickaxe = add(tiled("Pickaxe"));
 	private final Setting.Mode totem = add(tiled("Totem"));
+	public final Setting.Bool totemSmallPop = add(new Setting.Bool("Small Pop", false));
 	private final Setting.Mode crystal = add(tiled("Crystal"));
 	private final Setting.Mode goldenApple = add(tiled("Golden Apple"));
 	private final Setting.Mode enderPearl = add(tiled("Ender Pearl"));
@@ -149,7 +150,7 @@ public class PvpPacks extends Module {
 	private int scan;
 
 	public PvpPacks() {
-		super("PvP Packs", "Your own mini vault: pick the sword, pickaxe, totem and crystal from your bundled packs, independently of each other.", Category.PACKS, true);
+		super("PvP Packs", "Your own mini vault: pick the pickaxe, totem and crystal (etc) from your bundled packs, independently of each other. Totem: Small Pop shrinks the pop animation, and Options > Controls > Yoru has a rebindable key to cycle totem skins.", Category.PACKS, true);
 		INSTANCE = this;
 		refresh();
 	}
@@ -233,6 +234,12 @@ public class PvpPacks extends Module {
 		List<String> names = new ArrayList<>(List.of("Vanilla"));
 		for (Path p : all) if (has(p, probe)) names.add(p.getFileName().toString());
 		m.setModes(names.toArray(String[]::new));
+	}
+
+	/** Bound to a (rebindable, see Options > Controls > Yoru) keybind - cycles to the next totem skin, "Dxmy's Totems"-style. */
+	public void cycleTotem() {
+		if (totem.modes.length == 0) return;
+		totem.index = (totem.index + 1) % totem.modes.length;
 	}
 
 	@Override
