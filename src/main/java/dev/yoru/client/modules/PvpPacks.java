@@ -65,6 +65,11 @@ public class PvpPacks extends Module {
 	private static volatile String skyWant = "Vanilla";
 	public static void setSky(String name) { skyWant = name; }
 	public static final String[] SKY_PROBE = FIXED.get("Sky");
+	/** OptiFine-style sky packs (a custom starfield folder, rendered by the bundled Nuit mod) don't have any of the vanilla files above. */
+	private static final String OPTIFINE_SKY_DIR = "assets/minecraft/optifine/sky";
+	public static final String[] SKY_PROBE_ALL = java.util.stream.Stream.concat(
+			java.util.Arrays.stream(SKY_PROBE), java.util.stream.Stream.of(OPTIFINE_SKY_DIR + "/world0/sky6.properties")
+	).toArray(String[]::new);
 	private final Setting.Mode pickaxe = add(tiled("Pickaxe"));
 	private final Setting.Mode totem = add(tiled("Totem"));
 	private final Setting.Mode crystal = add(tiled("Crystal"));
@@ -289,6 +294,7 @@ public class PvpPacks extends Module {
 					}
 				} else {
 					for (String rel : FIXED.get(kinds[k])) copied += pk.copyTree(rel, dir);
+					if (kinds[k].equals("Sky")) copied += pk.copyDir(OPTIFINE_SKY_DIR, dir);
 				}
 				pk.copyRaw("pack.png", dir);
 			} finally { if (zip != null) zip.close(); }
@@ -336,6 +342,28 @@ public class PvpPacks extends Module {
 			Path o = out.resolve(rel);
 			Files.createDirectories(o.getParent());
 			Files.copy(p, o, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		}
+
+		/** Copies every file under a folder (overlays first, then base) - for OptiFine sky configs, which reference their own images by relative path instead of JSON. */
+		int copyDir(String relDir, Path out) throws IOException {
+			int n = 0;
+			List<Path> bases = new ArrayList<>();
+			for (String o : overlays) bases.add(root.resolve(o).resolve(relDir));
+			bases.add(root.resolve(relDir));
+			for (Path base : bases) {
+				if (!Files.isDirectory(base)) continue;
+				try (Stream<Path> s = Files.walk(base)) {
+					for (Path p : (Iterable<Path>) s.filter(Files::isRegularFile)::iterator) {
+						String rel = relDir + "/" + base.relativize(p).toString().replace('\\', '/');
+						if (!done.add(rel)) continue;
+						Path o2 = out.resolve(rel);
+						Files.createDirectories(o2.getParent());
+						Files.copy(p, o2, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+						n++;
+					}
+				}
+			}
+			return n;
 		}
 
 		/** Copies a file and everything its JSON points to (models, textures, animations). Returns files copied. */
