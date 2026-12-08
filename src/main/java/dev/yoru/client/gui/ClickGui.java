@@ -178,9 +178,10 @@ public class ClickGui extends Screen {
 		g.pose().pushMatrix();
 		g.pose().scale(s);
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
-		for (int i = 4; i >= 1; i--) Render.round(g, x0 - i, y0 - i, x0 + W + i, y0 + H + i, 12 + i, accent(10)); // soft halo
-		Render.round(g, x0, y0, x0 + W, y0 + H, 12, bgColor());
-		Render.outline(g, x0, y0, x0 + W, y0 + H, 12, accent(60));
+		int rad = Theme.INSTANCE.radius();
+		for (int i = 4; i >= 1; i--) Render.round(g, x0 - i, y0 - i, x0 + W + i, y0 + H + i, rad + i, accent(10)); // soft halo
+		Render.round(g, x0, y0, x0 + W, y0 + H, rad, bgColor());
+		Render.outline(g, x0, y0, x0 + W, y0 + H, rad, accent(60));
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
@@ -839,6 +840,7 @@ public class ClickGui extends Screen {
 				// a module misbehaving on toggle (bad setting, missing asset) must not crash out of the whole menu
 				try { a.action.run(e.button(), v(e.x()), v(e.y())); }
 				catch (Throwable t) { dev.yoru.client.YoruClient.LOG.warn("Yoru menu: click handler failed", t); }
+				if (Theme.INSTANCE != null) Theme.INSTANCE.clickSound();
 				return true;
 			}
 		}

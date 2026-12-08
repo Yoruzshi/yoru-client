@@ -10,12 +10,24 @@ public class Theme extends Module {
 	public static Theme INSTANCE;
 
 	public final Setting.Color accent = add(new Setting.Color("Accent", 0.67f, false));
-	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel"));
+	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel", "Midnight", "Crimson", "Mono", "Hacker"));
 	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
+	public final Setting.Num radius = add(new Setting.Num("Corner radius", 12, 0, 20, 1));
+	public final Setting.Bool clickSound = add(new Setting.Bool("Click sound", true));
+	public final Setting.Num clickVolume = add(new Setting.Num("Click volume", 0.4, 0, 1, 0.05));
 
 	public Theme() {
-		super("Themes", "The title screen and ClickGUI appearance: accent color, glass style and panel opacity.", Category.CLIENT, true);
+		super("Themes", "The title screen and ClickGUI appearance: accent color, style, panel opacity, corner radius and click sound.", Category.CLIENT, true);
 		INSTANCE = this;
+	}
+
+	public int radius() { return (int) radius.value; }
+
+	/** Plays the UI click sound at the configured volume - called once per handled ClickGUI click. */
+	public void clickSound() {
+		if (!clickSound.value || clickVolume.value <= 0) return;
+		mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f, (float) clickVolume.value));
 	}
 
 	@Override
@@ -24,7 +36,10 @@ public class Theme extends Module {
 	/** Accent color, animated when style is Gradient/RGB. offset shifts the animation per element. */
 	public int accent(int a, float offset) {
 		if (style.is("RGB")) return Render.alpha(java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 4000L) / 4000f + offset, 0.7f, 1f), a);
-		float sat = style.is("Neon") ? 1f : style.is("Pastel") ? 0.22f : 0.5f;
+		if (style.is("Crimson")) return Render.alpha(java.awt.Color.HSBtoRGB(0.98f, 0.85f, 0.95f), a);
+		if (style.is("Hacker")) return Render.alpha(java.awt.Color.HSBtoRGB(0.33f, 0.9f, 0.9f), a);
+		if (style.is("Mono")) return Render.alpha(0xFFE8E8E8, a);
+		float sat = style.is("Neon") ? 1f : style.is("Pastel") ? 0.22f : style.is("Midnight") ? 0.65f : 0.5f;
 		int base = accent.rainbow ? accent.rgb(a, offset) : Render.alpha(java.awt.Color.HSBtoRGB(accent.hue, sat, 0.97f), a); // soft lavender-style accent
 		if (style.is("Gradient")) {
 			float t = (float) (Math.sin(System.currentTimeMillis() / 600.0 + offset * 6.28) * 0.5 + 0.5);
@@ -36,11 +51,15 @@ public class Theme extends Module {
 	/** "Glass" is a look (clean edges, soft sheen), not literal see-through glass - it stays opaque like Solid. */
 	public int panel() {
 		int a = style.is("Transparent") ? 30 : style.is("Glass") || style.is("Solid") ? 245 : (int) (opacity.value * 255);
-		return Render.alpha(style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : 0x0C0D14, a);
+		int bg = style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : style.is("Midnight") ? 0x05070F
+				: style.is("Crimson") ? 0x140508 : style.is("Mono") ? 0x121212 : style.is("Hacker") ? 0x000400 : 0x0C0D14;
+		return Render.alpha(bg, a);
 	}
 
 	public int card() {
 		if (style.is("Glass") || style.is("Solid")) return 0xF01A1A22;
-		return Render.alpha(0xFFFFFF, style.is("Transparent") ? 10 : style.is("Neon") ? 22 : style.is("Pastel") ? 20 : 16);
+		int a = style.is("Transparent") ? 10 : style.is("Neon") || style.is("Hacker") ? 22 : style.is("Pastel") ? 20
+				: style.is("Crimson") ? 18 : style.is("Mono") ? 14 : 16;
+		return Render.alpha(0xFFFFFF, a);
 	}
 }
