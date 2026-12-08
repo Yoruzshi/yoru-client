@@ -311,14 +311,23 @@ public class YoruTitleScreen extends Screen {
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 
-	private int menuX() { return Math.max(24, (int) (width * 0.09f)); }
+	/** Menu column anchor - mirrors to the opposite side when the character is moved to the left (MainMenu's "Character on right"). */
+	private int menuX() {
+		int margin = Math.max(24, (int) (width * 0.09f));
+		if (MainMenu.INSTANCE.charRight.value) return margin;
+		int maxW = 0;
+		for (String s : ITEMS) maxW = Math.max(maxW, font.width(Component.literal(s).withStyle(BOLD)));
+		return width - margin - maxW - 10;
+	}
+
 	private int itemY(int i) { return height / 2 - 18 + i * 22; }
 
 	private void addSkin() {
 		int h = (int) (height * 0.62f), w = h / 2;
 		skin = addRenderableWidget(new net.minecraft.client.gui.components.PlayerSkinWidget(w, h, minecraft.getEntityModels(),
 				capeOn(minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false))));
-		skin.setPosition((int) (width * 0.72f) - w / 2, (int) (height * 0.2f));
+		float side = MainMenu.INSTANCE.charRight.value ? 0.72f : 0.28f;
+		skin.setPosition((int) (width * side) - w / 2, (int) (height * 0.2f));
 	}
 
 	/** The menu model wears the selected Yoru cape too. */
@@ -438,13 +447,43 @@ public class YoruTitleScreen extends Screen {
 	/** Our loading screen fading away by itself, revealing the menu. */
 	private void loadingFade(GuiGraphicsExtractor g, long now) {
 		String mode = MainMenu.INSTANCE.intro.get();
-		float t = (now - introStart) / 1000f, dur = mode.equals("Sakura bloom") ? 2.4f : 1.3f;
+		float t = (now - introStart) / 1000f, dur = mode.equals("Sakura bloom") ? 2.4f : mode.equals("Crimson Eye") ? 2.2f : 1.3f;
 		if (t > dur) { finishIntro(); return; }
 		float a = Math.max(0, Math.min(1, 1 - (t - dur * 0.35f) / (dur * 0.65f)));
 		g.fill(0, 0, width, height, Render.alpha(0x07060C, (int) (255 * a)));
 		if (mode.equals("Sakura bloom")) petals(g, now);
+		if (mode.equals("Crimson Eye")) { crimsonEye(g, now, t, dur, a); return; }
 		flower(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, a);
 		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), width / 2, height / 2 + 16, Render.alpha(0xFFFFFF, (int) (255 * a)));
+	}
+
+	/** An original crimson eye that opens, glows and narrows shut as it hands off to the menu - not a copy of any anime's symbol. */
+	private void crimsonEye(GuiGraphicsExtractor g, long now, float t, float dur, float a) {
+		float cx = width / 2f, cy = height / 2f - 10;
+		float openT = Math.max(0, Math.min(1, t / (dur * 0.4f)));
+		float shutT = Math.max(0, Math.min(1, (t - dur * 0.75f) / (dur * 0.25f)));
+		float ease = (1 - (1 - openT) * (1 - openT)) * (1 - shutT * shutT);
+		float halfW = width * 0.22f, halfH = Math.max(0.6f, halfW * 0.4f * ease);
+		int veil = Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * a)));
+		ellipse(g, cx, cy, halfW, halfH, Render.alpha(0x0B0509, Math.max(5, (int) (255 * a))));
+		if (ease > 0.04f) {
+			float ir = halfH * 1.7f;
+			disc(g, cx, cy, ir, Render.alpha(0x7A0A10, (int) (235 * a * ease)));
+			disc(g, cx, cy, ir * 0.58f, Render.alpha(0xE23A2A, (int) (255 * a * ease)));
+			g.pose().pushMatrix();
+			g.pose().translate(cx, cy);
+			g.pose().rotate((float) (now / 2600.0));
+			int spokes = 6;
+			for (int i = 0; i < spokes; i++) {
+				g.pose().pushMatrix();
+				g.pose().rotate((float) (Math.PI * 2 * i / spokes));
+				g.fill(-1, (int) -(ir * 1.5f), 1, (int) -(ir * 0.6f), Render.alpha(0xFF6B4A, (int) (200 * a * ease)));
+				g.pose().popMatrix();
+			}
+			g.pose().popMatrix();
+			disc(g, cx, cy, Math.max(1, ir * 0.18f), Render.alpha(0x05020A, (int) (255 * a * ease)));
+		}
+		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), (int) cx, (int) (cy + width * 0.22f * 0.4f + 20), veil);
 	}
 
 	private static final int THUMB_W = 50, THUMB_H = 28;
