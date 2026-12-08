@@ -17,7 +17,7 @@ public class PlayerModelMixin {
 	// fields, so plain Java field access works here - @Shadow would need to target HumanoidModel instead.
 	@Inject(method = "setupAnim", at = @At("TAIL"))
 	private void yoru$headless(AvatarRenderState state, CallbackInfo ci) {
-		PlayerModel<?> self = (PlayerModel<?>) (Object) this;
+		PlayerModel self = (PlayerModel) (Object) this;
 		var player = Minecraft.getInstance().player;
 		if (Headless.INSTANCE != null && Headless.INSTANCE.isEnabled() && player != null && state.id == player.getId()) {
 			self.head.visible = false;
