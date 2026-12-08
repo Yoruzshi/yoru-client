@@ -12,7 +12,8 @@ import net.minecraft.world.phys.AABB;
 
 /** An aura around your player: Realism (gyroscope rings, orbiting swords, rune circle), Lightning, Flame or Sakura. */
 public class PlayerAura extends Cosmetic {
-	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura", "Butterfly"));
+	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura", "Butterfly", "Crypto"));
+	private final Setting.Mode coin = add(new Setting.Mode("Coin", 0, "Bitcoin", "Ethereum", "Binance"));
 	private final Setting.Num size = add(new Setting.Num("Size", 1.4, 0.6, 2.2, 0.05));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 3, 0.1));
 	private final Setting.Bool circle = add(new Setting.Bool("Rune circle", true));
@@ -34,6 +35,7 @@ public class PlayerAura extends Cosmetic {
 			case "Flame" -> flame(p, b, s, t);
 			case "Sakura" -> sakura(p, b, s, t);
 			case "Butterfly" -> butterflies(p, b, s, t);
+			case "Crypto" -> crypto(p, b, s, t);
 			default -> realism(p, b, s, t);
 		}
 	}
@@ -194,6 +196,46 @@ public class PlayerAura extends Cosmetic {
 			Draw3D.quad(p, b, x, y, z, c, x + dx * size * 0.5, y, z + dz * size * 0.5, edge,
 					x + wx * side + dx * size * 0.3, y - size * 0.5, z + wz * side + dz * size * 0.3, edge, x, y, z, c);
 		}
+	}
+
+	// ---------------------------------------------------------------- Crypto
+	/** Original-design coin discs (no real logos) orbiting at torso height, colored per coin pick. */
+	private void crypto(PoseStack.Pose p, VertexConsumer b, double s, float t) {
+		int base = switch (coin.get()) {
+			case "Ethereum" -> 0xFF6F6FFF;
+			case "Binance" -> 0xFFF0C419;
+			default -> 0xFFF2A341; // Bitcoin-ish orange
+		};
+		int accent = switch (coin.get()) {
+			case "Ethereum" -> 0xFFC9C9FF;
+			case "Binance" -> 0xFFFFF2B0;
+			default -> 0xFFFFE2B0;
+		};
+		int rim = Render.lerp(base, 0xFF2A1A05, 0.55f);
+		int n = 5;
+		for (int i = 0; i < n; i++) {
+			double a = t * 0.8 + i * Math.PI * 2 / n, r = 0.75 * s;
+			double y = MID + 0.25 * s + Math.sin(t * 1.4 + i * 1.7) * 0.08 * s;
+			coinDisc(p, b, Math.cos(a) * r, y, Math.sin(a) * r, a, 0.22 * s, base, rim, accent);
+		}
+		sparkles(p, b, s, t, base, 14);
+	}
+
+	/** A flat, two-tone disc standing upright, facing outward along `facing` (Draw3D.ring is always horizontal, so built by hand here). */
+	private static void coinDisc(PoseStack.Pose p, VertexConsumer b, double cx, double cy, double cz, double facing, double r, int base, int rim, int accent) {
+		double nx = Math.cos(facing), nz = Math.sin(facing);
+		int segs = 16;
+		double[][] outer = new double[segs + 2][];
+		double[][] inner = new double[segs + 2][];
+		outer[0] = new double[] {cx, cy, cz};
+		inner[0] = new double[] {cx, cy, cz};
+		for (int i = 0; i <= segs; i++) {
+			double th = Math.PI * 2 * i / segs, cosT = Math.cos(th), sinT = Math.sin(th);
+			outer[i + 1] = new double[] {cx + nx * r * cosT, cy + r * sinT, cz + nz * r * cosT};
+			inner[i + 1] = new double[] {cx + nx * r * 0.55 * cosT, cy + r * 0.55 * sinT, cz + nz * r * 0.55 * cosT};
+		}
+		Draw3D.fan(p, b, outer, base, rim);
+		Draw3D.fan(p, b, inner, accent, base);
 	}
 
 	/** Rotates v around a unit-ish axis by angle (Rodrigues). */
