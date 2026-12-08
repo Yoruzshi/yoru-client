@@ -70,6 +70,12 @@ public class PvpPacks extends Module {
 	public static final String[] SKY_PROBE_ALL = java.util.stream.Stream.concat(
 			java.util.Arrays.stream(SKY_PROBE), java.util.stream.Stream.of(OPTIFINE_SKY_DIR + "/world0/sky6.properties")
 	).toArray(String[]::new);
+	private static final String[] KINDS = {"pickaxe", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
+	/** Set by Sky Packs: a brightness multiplier and optional hue tint (-1 = none), baked into the sky's own image files when the mix is built. */
+	private static volatile double skyIntensity = 1.0, skyTintHue = -1, skyTintStrength = 0;
+	public static void setSkyAdjust(double intensity, double tintHue, double tintStrength) {
+		skyIntensity = intensity; skyTintHue = tintHue; skyTintStrength = tintStrength;
+	}
 	private final Setting.Mode pickaxe = add(tiled("Pickaxe"));
 	private final Setting.Mode totem = add(tiled("Totem"));
 	public final Setting.Bool totemSmallPop = add(new Setting.Bool("Small Pop", false));
@@ -82,7 +88,7 @@ public class PvpPacks extends Module {
 	private final Setting.Mode hud = add(tiled("HUD"));
 
 	/** Every PvP Packs picker: a gallery tile per pack, thumbnail sampled from that pack's own real texture file. */
-	private static Setting.Mode tiled(String category) {
+	static Setting.Mode tiled(String category) {
 		Setting.Mode m = new Setting.Mode(category, 0, "Vanilla");
 		m.tiles((g, i, cx, cy, sel) -> previewTile(g, category, m.modes[i], cx, cy));
 		return m;
@@ -133,6 +139,7 @@ public class PvpPacks extends Module {
 	private static Identifier buildThumb(String category, String pack) {
 		String rel = thumbSource(category);
 		byte[] bytes = rel == null ? null : readAsset(packsDir().resolve(pack), rel);
+		if (bytes == null && category.equals("Sky")) bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); // OptiFine-only skies have no sun.png
 		if (bytes == null) return null;
 		try (NativeImage full = NativeImage.read(bytes)) {
 			int n = 24, fw = full.getWidth(), fh = Math.min(full.getHeight(), fw); // ignore animation frames below the first square
@@ -194,6 +201,21 @@ public class PvpPacks extends Module {
 		finally { if (zip != null) try { zip.close(); } catch (IOException ignored) {} }
 	}
 
+	/** First .png found under a folder inside a pack (zip or plain dir) - for a thumbnail when there's no single fixed filename to probe (OptiFine skies). */
+	private static byte[] firstFileBytes(Path pack, String relDir) {
+		FileSystem zip = null;
+		try {
+			zip = pack.toString().endsWith(".zip") ? FileSystems.newFileSystem(pack) : null;
+			Path base = (zip != null ? zip.getPath("/") : pack).resolve(relDir);
+			if (!Files.isDirectory(base)) return null;
+			try (Stream<Path> s = Files.walk(base)) {
+				Path first = s.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".png")).findFirst().orElse(null);
+				return first == null ? null : Files.readAllBytes(first);
+			}
+		} catch (Exception e) { return null; }
+		finally { if (zip != null) try { zip.close(); } catch (IOException ignored) {} }
+	}
+
 	/** Raw bytes of one asset from a pack (zip or folder), following overlays. Null if the pack doesn't have it. */
 	static byte[] readAsset(Path pack, String rel) {
 		FileSystem zip = null;
@@ -246,19 +268,20 @@ public class PvpPacks extends Module {
 	public void onTick() {
 		if (scan++ % 100 == 0) refresh();
 		String want = String.join("|", pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
-				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant);
+				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
+				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
 		if (!want.equals(applied)) { applied = want; apply(want); }
 	}
 
 	@Override
 	public void onDisable() {
 		applied = null;
-		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
+		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
 	}
 
 	private void apply(String want) {
 		Path dir = packsDir().resolve(MIX);
-		boolean any = !java.util.Arrays.stream(want.split("\\|", -1)).allMatch("Vanilla"::equals);
+		boolean any = !java.util.Arrays.stream(want.split("\\|", -1)).limit(KINDS.length).allMatch("Vanilla"::equals);
 		String built = read(dir.resolve("yoru.txt"));
 		boolean changed = false;
 		if (any && !want.equals(built)) {
@@ -283,10 +306,10 @@ public class PvpPacks extends Module {
 		if (Files.exists(dir)) try (Stream<Path> s = Files.walk(dir)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
 		Files.createDirectories(dir);
 		String[] pick = want.split("\\|", -1);
-		String[] kinds = {"pickaxe", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
+		String[] kinds = KINDS;
 		JsonObject meta = null;
 		int copied = 0;
-		for (int k = 0; k < pick.length; k++) {
+		for (int k = 0; k < kinds.length; k++) {
 			if (pick[k].equals("Vanilla")) continue;
 			Path src = packsDir().resolve(pick[k]);
 			FileSystem zip = src.toString().endsWith(".zip") ? FileSystems.newFileSystem(src) : null;
@@ -301,7 +324,10 @@ public class PvpPacks extends Module {
 					}
 				} else {
 					for (String rel : FIXED.get(kinds[k])) copied += pk.copyTree(rel, dir);
-					if (kinds[k].equals("Sky")) copied += pk.copyDir(OPTIFINE_SKY_DIR, dir);
+					if (kinds[k].equals("Sky")) {
+						copied += pk.copyDir(OPTIFINE_SKY_DIR, dir);
+						tintSky(dir);
+					}
 				}
 				pk.copyRaw("pack.png", dir);
 			} finally { if (zip != null) zip.close(); }
@@ -314,6 +340,35 @@ public class PvpPacks extends Module {
 		Files.writeString(dir.resolve("pack.mcmeta"), meta.toString());
 		Files.writeString(dir.resolve("yoru.txt"), want);
 		YoruClient.LOG.info("PvP Packs: built {} with {} files", want, copied);
+	}
+
+	/** Applies Sky Packs' intensity/tint to every sky image just copied into the mix (vanilla sun/moon/clouds/end_sky + any OptiFine starfield pngs). Skipped entirely when both are at their defaults. */
+	private static void tintSky(Path dir) {
+		if (skyIntensity == 1.0 && skyTintStrength <= 0) return;
+		List<Path> files = new ArrayList<>();
+		for (String rel : FIXED.get("Sky")) files.add(dir.resolve(rel));
+		Path ofDir = dir.resolve(OPTIFINE_SKY_DIR);
+		if (Files.isDirectory(ofDir)) {
+			try (Stream<Path> s = Files.walk(ofDir)) {
+				s.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".png")).forEach(files::add);
+			} catch (IOException ignored) {}
+		}
+		for (Path f : files) {
+			if (!Files.exists(f)) continue;
+			try (NativeImage img = NativeImage.read(Files.readAllBytes(f))) {
+				for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) {
+					int argb = img.getPixel(x, y);
+					int a = (argb >>> 24) & 0xFF, r = (argb >>> 16) & 0xFF, gg = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+					float[] hsb = java.awt.Color.RGBtoHSB(r, gg, b, null);
+					float bri = Math.max(0, Math.min(1, hsb[2] * (float) skyIntensity));
+					float hue = skyTintStrength > 0 ? (float) skyTintHue : hsb[0];
+					float sat = skyTintStrength > 0 ? Math.max(hsb[1], (float) skyTintStrength) : hsb[1];
+					int rgb = java.awt.Color.HSBtoRGB(hue, sat, bri) & 0xFFFFFF;
+					img.setPixel(x, y, (a << 24) | rgb);
+				}
+				img.writeToFile(f);
+			} catch (Exception ignored) {}
+		}
 	}
 
 	private static String read(Path p) {
