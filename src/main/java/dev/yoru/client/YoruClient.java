@@ -37,7 +37,9 @@ public class YoruClient implements ClientModInitializer {
 		KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, cat));
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, cat));
-		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, -1, cat)); // unbound by default, set from Options > Controls > Yoru
+		// unbound by default (vanilla's own sentinel for "no key assigned" - raw -1 crashed MouseHandler.grabMouse's
+		// key-state scan on some drivers when a world loaded), set from Options > Controls > Yoru
+		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), cat));
 
 		Config.load();
 
