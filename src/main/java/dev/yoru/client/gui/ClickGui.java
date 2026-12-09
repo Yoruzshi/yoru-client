@@ -40,7 +40,7 @@ import net.minecraft.resources.Identifier;
 public class ClickGui extends Screen {
 	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS }
 
-	private static final int W = 520, H = 310, SIDE = 118;
+	private static final int W = 520, H = 326, SIDE = 118;
 	private static final Style UI = font("ui"), BOLD = font("ui_bold"), BIG = font("ui_big");
 	// palette
 	private static final int LINE = 0x14FFFFFF, TEXT = 0xFFECECF1, SUB = 0xFF8D8B98, DIM = 0xFF5C5A68;
@@ -231,7 +231,7 @@ public class ClickGui extends Screen {
 		nav(g, mx, my, x0, y, "⚙", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
 
 		// profile
-		int py = y0 + H - 32;
+		int py = Math.max(y0 + H - 32, y + 14); // never let the profile row collide with the last nav item
 		g.fill(x0 + 10, py - 4, x0 + SIDE - 10, py - 3, LINE);
 		avatar(g, x0 + 12, py + 2, 20);
 		String name = minecraft.getUser().getName();
