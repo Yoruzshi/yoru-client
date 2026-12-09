@@ -266,7 +266,7 @@ public class PvpPacks extends Module {
 
 	@Override
 	public void onTick() {
-		if (scan++ % 100 == 0) refresh();
+		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
 		String want = String.join("|", pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
 				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds

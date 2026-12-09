@@ -23,7 +23,7 @@ public class SkyPacks extends Module {
 
 	@Override
 	public void onTick() {
-		if (scan++ % 100 == 0) refresh();
+		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
 		PvpPacks.setSky(sky.get());
 		PvpPacks.setSkyAdjust(intensity.value, tint.hue, tintStrength.value);
 	}
