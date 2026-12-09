@@ -66,6 +66,7 @@ public class YoruClient implements ClientModInitializer {
 	}
 
 	private static boolean narratorKilled;
+	private static boolean perfDefaultsApplied;
 
 	private static void tick(Minecraft mc) {
 		if (!narratorKilled) { // force off, including the first-launch announcement - nobody asked for this
@@ -74,6 +75,13 @@ public class YoruClient implements ClientModInitializer {
 				mc.options.narrator().set(net.minecraft.client.NarratorStatus.OFF);
 				mc.options.save();
 			}
+		}
+		if (!perfDefaultsApplied) { // one-time defaults, only touched once so later manual changes stick
+			perfDefaultsApplied = true;
+			mc.options.renderDistance().set(8);
+			mc.options.simulationDistance().set(6);
+			mc.options.guiScale().set(2);
+			mc.options.save();
 		}
 		if (mc.gui.screen() instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
 		while (menuKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());

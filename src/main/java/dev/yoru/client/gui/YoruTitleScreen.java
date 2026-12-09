@@ -447,12 +447,13 @@ public class YoruTitleScreen extends Screen {
 	/** Our loading screen fading away by itself, revealing the menu. */
 	private void loadingFade(GuiGraphicsExtractor g, long now) {
 		String mode = MainMenu.INSTANCE.intro.get();
-		float t = (now - introStart) / 1000f, dur = mode.equals("Sakura bloom") ? 2.4f : mode.equals("Crimson Eye") ? 2.2f : 1.3f;
+		float t = (now - introStart) / 1000f, dur = mode.equals("Sakura bloom") ? 2.4f : mode.equals("Crimson Eye") ? 2.2f : mode.equals("Hologram") ? 2.1f : 1.3f;
 		if (t > dur) { finishIntro(); return; }
 		float a = Math.max(0, Math.min(1, 1 - (t - dur * 0.35f) / (dur * 0.65f)));
 		g.fill(0, 0, width, height, Render.alpha(0x07060C, (int) (255 * a)));
 		if (mode.equals("Sakura bloom")) petals(g, now);
 		if (mode.equals("Crimson Eye")) { crimsonEye(g, now, t, dur, a); return; }
+		if (mode.equals("Hologram")) { hologram(g, now, t, dur, a); return; }
 		flower(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, a);
 		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), width / 2, height / 2 + 16, Render.alpha(0xFFFFFF, (int) (255 * a)));
 	}
@@ -484,6 +485,31 @@ public class YoruTitleScreen extends Screen {
 			disc(g, cx, cy, Math.max(1, ir * 0.18f), Render.alpha(0x05020A, (int) (255 * a * ease)));
 		}
 		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), (int) cx, (int) (cy + width * 0.22f * 0.4f + 20), veil);
+	}
+
+	/** The logo materializing out of a grid of flickering dots, like a hologram booting up - own mark, own animation. */
+	private void hologram(GuiGraphicsExtractor g, long now, float t, float dur, float a) {
+		float cx = width / 2f, cy = height / 2f - 10;
+		float reveal = Math.max(0, Math.min(1, t / (dur * 0.55f)));
+		int cell = 6, half = 70;
+		for (int gx = -half; gx <= half; gx += cell) {
+			for (int gy = -half; gy <= half; gy += cell) {
+				float nx = gx / (float) half, ny = gy / (float) half;
+				if (Math.abs(nx) + Math.abs(ny) > 1f) continue; // diamond silhouette
+				float hash = hologramHash(gx, gy);
+				if (hash > reveal) continue;
+				float flicker = 0.75f + 0.25f * (float) Math.sin(now / 90.0 + hash * 30);
+				int col = Render.alpha(0xE23A2A, (int) (255 * a * flicker));
+				g.fill((int) (cx + gx), (int) (cy + gy), (int) (cx + gx + cell - 1), (int) (cy + gy + cell - 1), col);
+			}
+		}
+		int textA = (int) (255 * a * Math.max(0, Math.min(1, reveal * 1.4f - 0.3f)));
+		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), (int) cx, (int) (cy + half + 20), Render.alpha(0xFFFFFF, textA));
+	}
+
+	private static float hologramHash(int gx, int gy) {
+		float v = (float) Math.sin(gx * 12.9898f + gy * 78.233f) * 43758.5453f;
+		return v - (float) Math.floor(v);
 	}
 
 	private static final int THUMB_W = 50, THUMB_H = 28;
