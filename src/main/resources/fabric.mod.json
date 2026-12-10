@@ -3,7 +3,7 @@
 	"id": "yoru",
 	"version": "${version}",
 	"name": "Yoru Client",
-	"description": "Visual client for Minecraft 26.3",
+	"description": "Visual client for Minecraft 26.4",
 	"authors": ["Yoruzshi"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
@@ -11,7 +11,7 @@
 	"mixins": ["yoru.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
 	}
