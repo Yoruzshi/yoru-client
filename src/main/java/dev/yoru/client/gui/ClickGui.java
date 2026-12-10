@@ -113,11 +113,11 @@ public class ClickGui extends Screen {
 	@Override public boolean isPauseScreen() { return false; }
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+	public void extractBackground(GuiGraphicsExtractor g) {
 		if (hudEditor) return;
 		// "Transparent" means it, so skip our own dim here - only the panels themselves get the low alpha.
 		boolean clear = Theme.INSTANCE != null && Theme.INSTANCE.style.is("Transparent");
-		if (minecraft.level != null) super.extractBackground(g, mx, my, delta);
+		if (minecraft.level != null) super.extractBackground(g);
 		else if (!clear) g.fill(0, 0, width, height, 0xB0000000);
 		if (!clear) g.fill(0, 0, width, height, 0x30000000);
 	}
@@ -166,7 +166,9 @@ public class ClickGui extends Screen {
 	private final java.util.Map<Module, Float> expandAnim = new java.util.HashMap<>();
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mx = g.mouseX(), my = g.mouseY();
+		float delta = g.partialTicks();
 		open = Math.min(1f, open + delta * 0.15f);
 		frameDelta = delta;
 		areas.clear();

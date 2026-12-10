@@ -27,7 +27,7 @@ public class Theme extends Module {
 	public void clickSound() {
 		if (!clickSound.value || clickVolume.value <= 0) return;
 		mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1f, (float) clickVolume.value));
+				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f, (float) clickVolume.value));
 	}
 
 	@Override

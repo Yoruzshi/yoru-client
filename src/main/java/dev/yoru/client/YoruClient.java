@@ -46,16 +46,16 @@ public class YoruClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Config.save());
 
-		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g, delta) -> {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.gui.screen() instanceof ClickGui) return; // the editor draws them itself
 			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) h.extract(g, false);
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g) -> {
 			if (Crosshair.INSTANCE.isEnabled()) Crosshair.INSTANCE.draw(g);
-			else vanilla.extractRenderState(g, delta);
+			else vanilla.extractRenderState(g);
 		});
-		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "lowhealth"), (g, delta) -> {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "lowhealth"), (g) -> {
 			if (dev.yoru.client.modules.LowHealthWarning.INSTANCE != null) dev.yoru.client.modules.LowHealthWarning.INSTANCE.draw(g);
 		});
 		World3D.init();

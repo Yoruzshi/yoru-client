@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
@@ -21,10 +21,12 @@ public final class World3D {
 	}
 
 	public static void init() {
-		LevelRenderEvents.BEFORE_TRANSLUCENT_TERRAIN.register(World3D::render);
+		// 26.4 split the single render-pass context into extract/collect-submits stages; this is where custom
+		// submitted geometry for a frame is gathered now, replacing the old BEFORE_TRANSLUCENT_TERRAIN hook.
+		LevelRenderEvents.COLLECT_SUBMITS.register(World3D::render);
 	}
 
-	private static void render(LevelRenderContext ctx) {
+	private static void render(LevelSubmitContext ctx) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);

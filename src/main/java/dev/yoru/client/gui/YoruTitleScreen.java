@@ -13,7 +13,7 @@ import dev.yoru.client.modules.MainMenu;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.util.Render;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -72,7 +72,8 @@ public class YoruTitleScreen extends Screen {
 
 	// ---------------------------------------------------------------- backgrounds
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+	public void extractBackground(GuiGraphicsExtractor g) {
+		int mx = g.mouseX(), my = g.mouseY();
 		long now = System.currentTimeMillis();
 		boolean par = MainMenu.INSTANCE.parallax.value;
 		px += ((par ? (mx - width / 2f) / width : 0) - px) * 0.08f;
@@ -336,7 +337,8 @@ public class YoruTitleScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mx = g.mouseX(), my = g.mouseY();
 		long now = System.currentTimeMillis();
 		float in = Math.min(1f, (now - Math.max(start, introExit)) / 900f);
 		float ease = 1 - (1 - in) * (1 - in) * (1 - in);
@@ -351,7 +353,7 @@ public class YoruTitleScreen extends Screen {
 				BgTextures.draw(g, "sprites", "shadow", cx - skin.getWidth() * 0.55f, fy - skin.getWidth() * 0.1f, skin.getWidth() * 1.1f, skin.getWidth() * 0.3f);
 			}
 		}
-		super.extractRenderState(g, mx, my, delta);
+		super.extractRenderState(g);
 		floaters(g, now, ease);
 
 		// logo + name
