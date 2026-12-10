@@ -26,9 +26,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.item.ItemStack;
@@ -96,9 +94,9 @@ public class PvpPacks extends Module {
 
 	/** One gallery tile: the pack's real texture if we could sample one, otherwise the plain item icon. */
 	private static void previewTile(GuiGraphicsExtractor g, String category, String pack, int cx, int cy) {
-		Identifier thumb = pack.equals("Vanilla") ? null : thumb(category, pack);
+		TextureResources thumb = pack.equals("Vanilla") ? null : thumb(category, pack);
 		if (thumb != null) {
-			g.blit(RenderPipelines.GUI_TEXTURED, thumb, cx - 12, cy - 12, 0, 0, 24, 24, 24, 24, 24, 24);
+			g.blit(thumb.textureView(), thumb.sampler(), cx - 12, cy - 12, 24, 24, 0, 0, 24, 24);
 			return;
 		}
 		ItemStack icon = previewItem(category);
@@ -109,15 +107,15 @@ public class PvpPacks extends Module {
 		g.pose().popMatrix();
 	}
 
-	private static final java.util.Map<String, Identifier> THUMBS = new java.util.HashMap<>();
+	private static final java.util.Map<String, TextureResources> THUMBS = new java.util.HashMap<>();
 
 	/** Cached 24x24 preview texture for one (category, pack) pick, sampled once from the pack's own PNG. Null if unavailable. */
-	private static Identifier thumb(String category, String pack) {
+	private static TextureResources thumb(String category, String pack) {
 		String key = category + "|" + pack;
 		if (THUMBS.containsKey(key)) return THUMBS.get(key);
-		Identifier id = buildThumb(category, pack);
-		THUMBS.put(key, id);
-		return id;
+		TextureResources t = buildThumb(category, pack);
+		THUMBS.put(key, t);
+		return t;
 	}
 
 	private static String thumbSource(String category) {
@@ -136,7 +134,7 @@ public class PvpPacks extends Module {
 		};
 	}
 
-	private static Identifier buildThumb(String category, String pack) {
+	private static TextureResources buildThumb(String category, String pack) {
 		String rel = thumbSource(category);
 		byte[] bytes = rel == null ? null : readAsset(packsDir().resolve(pack), rel);
 		if (bytes == null && category.equals("Sky")) bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); // OptiFine-only skies have no sun.png
@@ -146,9 +144,7 @@ public class PvpPacks extends Module {
 			NativeImage tile = new NativeImage(n, n, false);
 			for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
 				tile.setPixel(x, y, full.getPixel(Math.min(fw - 1, x * fw / n), Math.min(fh - 1, y * fh / n)));
-			Identifier id = Identifier.fromNamespaceAndPath("yoru", "thumb/" + Integer.toHexString(key(category, pack)));
-			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "yoru thumb", tile));
-			return id;
+			return TextureResources.from2dImage(() -> "yoru thumb", tile);
 		} catch (Exception e) { return null; }
 	}
 

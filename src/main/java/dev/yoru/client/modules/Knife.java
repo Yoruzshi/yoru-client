@@ -5,7 +5,10 @@ import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -72,7 +75,17 @@ public class Knife extends Module {
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) c.px[y * n + x] = patternColor(finish.get(), hue, x, y, n, bands);
 		NativeImage img = new NativeImage(n, n, false);
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) img.setPixel(x, y, c.px[y * n + x]);
-		mc.getTextureManager().register(GLINT, new DynamicTexture(() -> "yoru knife", img));
+		// 26.4 dropped TextureManager.register(Identifier, Texture); registerProvider + a one-shot TextureProvider
+		// gives the vanilla glint renderer our generated image the next time it looks the Identifier up.
+		mc.getTextureManager().registerProvider(GLINT, new TextureProvider<TextureContents, TextureResources>() {
+			public TextureContents prepareState(net.minecraft.server.packs.resources.ResourceManager rm, Identifier id) {
+				return new TextureContents(img, TextureMetadataSection.DEFAULT);
+			}
+			public TextureContents missingState() { return TextureContents.createMissing(); }
+			public TextureResources createTexture(TextureContents c, Identifier id) { return TextureResources.from2dImage(() -> "yoru knife", c.image()); }
+			public void dumpContents(Identifier id, java.nio.file.Path path, TextureResources handle) { handle.dumpContents(id, path); }
+			public void releaseTexture(TextureResources handle) { handle.close(); }
+		});
 	}
 
 	/** Color of one texel (x,y in a size-n tile) for a given finish name and hue. Shared by the real texture and the gallery tiles. */

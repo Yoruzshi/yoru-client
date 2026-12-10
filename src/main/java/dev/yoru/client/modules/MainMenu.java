@@ -10,9 +10,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.texture.TextureResources;
 
 public class MainMenu extends Module {
 	public static MainMenu INSTANCE;
@@ -46,25 +44,24 @@ public class MainMenu extends Module {
 		background.setModes(opts.toArray(String[]::new));
 	}
 
-	private static final Map<String, Identifier> ANIME_TEX = new HashMap<>();
+	private static final Map<String, TextureResources> ANIME_TEX = new HashMap<>();
 	private static final Map<String, int[]> ANIME_SIZE = new HashMap<>();
 
-	/** Lazily decodes a pack's own panorama_overlay.png and registers it as a background texture. Cached after first use. */
-	public static Identifier animeTexture(String packFileName) {
+	/** Lazily decodes a pack's own panorama_overlay.png and uploads it as a background texture. Cached after first use. */
+	public static TextureResources animeTexture(String packFileName) {
 		if (ANIME_TEX.containsKey(packFileName)) return ANIME_TEX.get(packFileName);
-		Identifier id = null;
+		TextureResources t = null;
 		try {
 			byte[] bytes = PvpPacks.readAsset(PvpPacks.packsDir().resolve(packFileName),
 					"assets/minecraft/textures/gui/title/background/panorama_overlay.png");
 			if (bytes != null) {
 				NativeImage img = NativeImage.read(bytes);
 				ANIME_SIZE.put(packFileName, new int[]{img.getWidth(), img.getHeight()});
-				id = Identifier.fromNamespaceAndPath("yoru", "anime_bg/" + Integer.toHexString(packFileName.hashCode()));
-				Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "yoru anime bg", img));
+				t = TextureResources.from2dImage(() -> "yoru anime bg", img);
 			}
 		} catch (Exception ignored) {}
-		ANIME_TEX.put(packFileName, id);
-		return id;
+		ANIME_TEX.put(packFileName, t);
+		return t;
 	}
 
 	public static int[] animeSize(String packFileName) { return ANIME_SIZE.getOrDefault(packFileName, new int[]{16, 9}); }

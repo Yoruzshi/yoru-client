@@ -274,8 +274,8 @@ public class YoruTitleScreen extends Screen {
 
 	/** One of your own packs' anime title art, slowly zoomed and panned like a showcase reel instead of a static photo. */
 	private void animePanorama(GuiGraphicsExtractor g, String pack, long now) {
-		Identifier id = dev.yoru.client.modules.MainMenu.animeTexture(pack);
-		if (id == null) { night(g, now); return; } // pack got removed or has no panorama - fall back cleanly, never crash
+		var tex = dev.yoru.client.modules.MainMenu.animeTexture(pack);
+		if (tex == null) { night(g, now); return; } // pack got removed or has no panorama - fall back cleanly, never crash
 		int[] sz = dev.yoru.client.modules.MainMenu.animeSize(pack);
 		int iw = sz[0], ih = sz[1];
 		double t = (now - start) / 1000.0;
@@ -287,7 +287,7 @@ public class YoruTitleScreen extends Screen {
 		else { uw = (int) (iw / zoom); vh = (int) (uw / boxAspect); }
 		int u = Math.max(0, Math.min(iw - uw, (int) ((iw - uw) * (0.5f + panX))));
 		int v = Math.max(0, Math.min(ih - vh, (int) ((ih - vh) * (0.5f + panY))));
-		g.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, u, v, width, height, uw, vh, iw, ih);
+		g.blit(tex.textureView(), tex.sampler(), 0, 0, width, height, u, v, uw, vh);
 	}
 
 	/** A looping bundled video clip, cropped (not squished) to fill the screen. Frames were pre-extracted (same quality as the source, just thinned to 12fps to keep the pack small). */
@@ -299,11 +299,22 @@ public class YoruTitleScreen extends Screen {
 
 	/** Draws a texture region cropped (never squished) to exactly fill (x, y, w, h). */
 	private void cover(GuiGraphicsExtractor g, Identifier id, int iw, int ih, int x, int y, int w, int h) {
+		int[] uv = coverUv(iw, ih, w, h);
+		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, uv[0], uv[1], w, h, uv[2], uv[3], iw, ih);
+	}
+
+	/** Same crop-to-fill as cover(), for one of our own uploaded (not resourcepack-registered) textures. */
+	private void cover(GuiGraphicsExtractor g, net.minecraft.client.renderer.texture.TextureResources tex, int iw, int ih, int x, int y, int w, int h) {
+		int[] uv = coverUv(iw, ih, w, h);
+		g.blit(tex.textureView(), tex.sampler(), x, y, w, h, uv[0], uv[1], uv[2], uv[3]);
+	}
+
+	private static int[] coverUv(int iw, int ih, int w, int h) {
 		float boxAspect = w / (float) h, imgAspect = iw / (float) ih;
 		int u, v, uw, vh;
 		if (imgAspect > boxAspect) { vh = ih; uw = (int) (ih * boxAspect); u = (iw - uw) / 2; v = 0; }
 		else { uw = iw; vh = (int) (iw / boxAspect); u = 0; v = (ih - vh) / 2; }
-		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, uw, vh, iw, ih);
+		return new int[] {u, v, uw, vh};
 	}
 
 	// ---------------------------------------------------------------- menu
@@ -530,10 +541,10 @@ public class YoruTitleScreen extends Screen {
 	/** One tile for an "Anime: X" option appended by MainMenu from the user's own packs - real art, cropped like a photo thumbnail. */
 	private void thumbAnime(GuiGraphicsExtractor g, String label, int x, int y) {
 		String pack = label.substring("Anime: ".length());
-		Identifier id = MainMenu.animeTexture(pack);
-		if (id == null) { g.fill(x, y, x + THUMB_W, y + THUMB_H, 0xFF2A2D33); return; }
+		var tex = MainMenu.animeTexture(pack);
+		if (tex == null) { g.fill(x, y, x + THUMB_W, y + THUMB_H, 0xFF2A2D33); return; }
 		int[] sz = MainMenu.animeSize(pack);
-		cover(g, id, sz[0], sz[1], x, y, THUMB_W, THUMB_H);
+		cover(g, tex, sz[0], sz[1], x, y, THUMB_W, THUMB_H);
 	}
 
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
