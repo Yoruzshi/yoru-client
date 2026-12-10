@@ -7,19 +7,25 @@ import java.util.function.Supplier;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
+import dev.yoru.client.YoruClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.texture.TextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.resources.Identifier;
 
 /**
  * Paints canvases off-thread and uploads them as GPU textures on the render thread.
- * 26.4 removed TextureManager's simple register(Identifier, Texture) entirely in favor of a resource-reload-bound
- * TextureProvider system, which doesn't fit "upload this one-off canvas right now" - so these are kept as our own
- * TextureResources handles and blitted directly by GPU view/sampler instead of by Identifier.
+ * 26.4 removed TextureManager's simple register(Identifier, Texture); we keep our own TextureResources handles for
+ * direct blit (draw/drawRegion), and also registerProvider the same handle under an Identifier for the rare case
+ * (Capes' PlayerSkin) where vanilla code needs to resolve it by Identifier instead of us blitting it ourselves.
  */
 public final class BgTextures {
 	private static final Map<String, Entry> MAP = new HashMap<>();
 
 	private record Entry(CompletableFuture<Map<String, Canvas>> job, Map<String, TextureResources> textures, Map<String, int[]> sizes) {}
+
+	private record Handle(TextureResources t) implements TextureProvider.IntermediaryResources {}
 
 	/** Starts painting a set of named canvases once; returns true when every texture is uploaded. */
 	public static boolean ready(String set, Supplier<Map<String, Canvas>> painter) {
@@ -40,10 +46,20 @@ public final class BgTextures {
 	private static void upload(Entry e, String set, String layer, Canvas c) {
 		NativeImage img = new NativeImage(c.w, c.h, false);
 		for (int y = 0; y < c.h; y++) for (int x = 0; x < c.w; x++) img.setPixel(x, y, c.px[y * c.w + x]);
-		TextureResources old = e.textures.put(layer, TextureResources.from2dImage(() -> "yoru " + set + "/" + layer, img));
+		TextureResources t = TextureResources.from2dImage(() -> "yoru " + set + "/" + layer, img);
+		TextureResources old = e.textures.put(layer, t);
 		if (old != null) old.close();
 		e.sizes.put(layer, new int[] {c.w, c.h});
+		Minecraft.getInstance().getTextureManager().registerProvider(id(set, layer), new TextureProvider<Handle, TextureResources>() {
+			public Handle prepareState(net.minecraft.server.packs.resources.ResourceManager rm, Identifier id) { return new Handle(t); }
+			public Handle missingState() { return new Handle(t); }
+			public TextureResources createTexture(Handle h, Identifier id) { return h.t(); }
+			public void dumpContents(Identifier id, java.nio.file.Path path, TextureResources handle) { handle.dumpContents(id, path); }
+			public void releaseTexture(TextureResources handle) {} // the 'textures' map above owns the real lifecycle
+		});
 	}
+
+	public static Identifier id(String set, String layer) { return Identifier.fromNamespaceAndPath(YoruClient.ID, "bg/" + set + "/" + layer); }
 
 	public static boolean has(String set, String layer) { Entry e = MAP.get(set); return e != null && e.sizes.containsKey(layer); }
 

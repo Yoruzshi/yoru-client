@@ -300,7 +300,7 @@ public class YoruTitleScreen extends Screen {
 	/** Draws a texture region cropped (never squished) to exactly fill (x, y, w, h). */
 	private void cover(GuiGraphicsExtractor g, Identifier id, int iw, int ih, int x, int y, int w, int h) {
 		int[] uv = coverUv(iw, ih, w, h);
-		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, uv[0], uv[1], w, h, uv[2], uv[3], iw, ih);
+		g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, id, x, y, uv[0], uv[1], w, h, uv[2], uv[3], iw, ih);
 	}
 
 	/** Same crop-to-fill as cover(), for one of our own uploaded (not resourcepack-registered) textures. */

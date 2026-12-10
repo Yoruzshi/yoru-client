@@ -703,6 +703,8 @@ public class ClickGui extends Screen {
 	private Cosmetic selectedCos;
 	private boolean autoRotate = true;
 	private double cosScroll;
+	private net.minecraft.client.gui.components.PlayerSkinWidget skinWidget;
+	private int skinWidgetW = -1, skinWidgetH = -1;
 
 	private void skins(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
 		int top = header(g, mx, my, y0, x1, x2, "Skins", "Your look, cosmetics and 4D models", false);
@@ -713,13 +715,18 @@ public class ClickGui extends Screen {
 		card(g, p1, top, p2, bottom);
 		Render.round(g, p1 + 18, bottom - 40, p2 - 18, bottom - 32, 4, accent(40));
 		if (minecraft.player != null) {
-			float fakeX = (p1 + p2) / 2f + (autoRotate ? (float) Math.sin(System.currentTimeMillis() / 1400.0) * 70 : mx - (p1 + p2) / 2f);
-			float fakeY = autoRotate ? top + 50 : my;
-			g.pose().pushMatrix();
-			g.pose().scale(1 / s);
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((p1 + 4) * s), (int) ((top + 8) * s), (int) ((p2 - 4) * s), (int) ((bottom - 30) * s),
-					(int) (66 * s), 0.0625f, fakeX * s, fakeY * s, minecraft.player);
-			g.pose().popMatrix();
+			// 26.4 removed InventoryScreen's static mouse-follow helper entirely; PlayerSkinWidget (already used for
+			// the title screen's own preview) is the closest replacement, so build one sized to this panel.
+			// shortcut: rebuilt whenever the panel size changes rather than driven by autoRotate/fakeX-Y like before,
+			// so it no longer actually follows the mouse - upgrade if that flourish is missed.
+			int sw = p2 - p1 - 36, sh = bottom - 30 - (top + 8);
+			if (skinWidget == null || skinWidgetW != sw || skinWidgetH != sh) {
+				skinWidget = new net.minecraft.client.gui.components.PlayerSkinWidget(sw, sh, minecraft.getEntityModels(),
+						minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false));
+				skinWidgetW = sw; skinWidgetH = sh;
+			}
+			skinWidget.setPosition(p1 + 18, top + 8);
+			skinWidget.render(g, mx, my, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		} else {
 			g.centeredText(font, Component.literal("Join a world").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2 - 10, SUB);
 			g.centeredText(font, Component.literal("to see your skin").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2, SUB);
