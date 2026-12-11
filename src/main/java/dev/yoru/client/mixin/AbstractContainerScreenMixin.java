@@ -21,7 +21,7 @@ public abstract class AbstractContainerScreenMixin {
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void yoru$scroll(double mouseX, double mouseY, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
 		SlotWidget widget = getHoveredSlot();
-		Slot hovered = widget == null ? null : widget.getSlot();
+		Slot hovered = widget == null ? null : widget.slot();
 		if (hovered == null || scrollY == 0) return;
 		if (ItemScroller.INSTANCE != null && ItemScroller.INSTANCE.isEnabled()
 				&& ItemScroller.INSTANCE.handleScroll(getMenu(), hovered, scrollY)) {
