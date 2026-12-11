@@ -6,14 +6,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.yoru.client.modules.TabListMod;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
 
-@Mixin(Hud.class)
+// 26.4 moved tab list rendering off Hud.extractTabList entirely, onto PlayerTabOverlay.extractRenderState.
+@Mixin(PlayerTabOverlay.class)
 public class HudMixin {
-	@Inject(method = "extractTabList", at = @At("HEAD"))
-	private void yoru$sizeStart(GuiGraphicsExtractor g, DeltaTracker delta, CallbackInfo ci) {
+	@Inject(method = "extractRenderState", at = @At("HEAD"))
+	private void yoru$sizeStart(GuiGraphicsExtractor g, CallbackInfo ci) {
 		float s = TabListMod.INSTANCE != null && TabListMod.INSTANCE.isEnabled() ? TabListMod.INSTANCE.scale() : 1f;
 		if (s != 1f) {
 			float cx = g.guiWidth() / 2f, cy = g.guiHeight() / 2f;
@@ -24,8 +24,8 @@ public class HudMixin {
 		}
 	}
 
-	@Inject(method = "extractTabList", at = @At("RETURN"))
-	private void yoru$sizeEnd(GuiGraphicsExtractor g, DeltaTracker delta, CallbackInfo ci) {
+	@Inject(method = "extractRenderState", at = @At("RETURN"))
+	private void yoru$sizeEnd(GuiGraphicsExtractor g, CallbackInfo ci) {
 		float s = TabListMod.INSTANCE != null && TabListMod.INSTANCE.isEnabled() ? TabListMod.INSTANCE.scale() : 1f;
 		if (s != 1f) g.pose().popMatrix();
 	}
