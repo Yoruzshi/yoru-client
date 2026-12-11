@@ -1,4 +1,4 @@
-"""Builds Yoru-Client-<ver>.mrpack: Yoru jar in overrides + latest 26.3 Fabric builds of the listed Modrinth mods
+"""Builds Yoru-Client-<ver>.mrpack: Yoru jar in overrides + latest 26.4 Fabric builds of the listed Modrinth mods
 (with their required dependencies) + PvP resource packs.
 
   python3 make_mrpack.py            -> writes the .mrpack (needs build/libs jar)
@@ -6,7 +6,7 @@
 """
 import hashlib, io, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
-MC = "26.3"
+MC = "26.4"
 # Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
 REQUIRED_MODS = {"hotbar-keybinds", "not-enough-animations", "fabric-api"}
 MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
@@ -178,7 +178,7 @@ version = os.environ.get("VERSION", "dev")
 pack_entries = [f for f in files if f["path"].startswith("resourcepacks/")]
 index = {
     "formatVersion": 1, "game": "minecraft", "versionId": version,
-    "name": "Yoru Client", "summary": "Yoru Client for Minecraft 26.3",
+    "name": "Yoru Client", "summary": "Yoru Client for Minecraft 26.4",
     "files": [f for f in files if not f["path"].startswith("resourcepacks/")],
     "dependencies": {"minecraft": MC, "fabric-loader": loader},
 }

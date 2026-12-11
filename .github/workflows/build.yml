@@ -87,5 +87,5 @@ jobs:
         run: |
           JAR=$(ls build/libs/yoru-client-*.jar | grep -v sources)
           NOTES="Importa el .mrpack en FreesmLauncher (Agregar instancia > Importar)."
-          [ -f missing.txt ] && NOTES="$NOTES Mods no disponibles aun para 26.3: $(tr '\n' ' ' < missing.txt)"
+          [ -f missing.txt ] && NOTES="$NOTES Mods no disponibles aun para 26.4: $(tr '\n' ' ' < missing.txt)"
           gh release create "v$VERSION" Yoru-Client-$VERSION.mrpack "$JAR" --title "Yoru Client $VERSION" --notes "$NOTES" --latest
