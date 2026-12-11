@@ -371,7 +371,7 @@ public class YoruTitleScreen extends Screen {
 		int x = menuX() + (int) ((1 - ease) * -20), ly = itemY(0) - 46;
 		flower(g, x + 14, ly + 11, 14, now, ease);
 		g.text(font, Component.literal("Yoru Client").withStyle(BIG), x + 36, ly + 3, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))), false);
-		g.text(font, Component.literal("Minecraft 26.3 \u00b7 Welcome back, " + minecraft.getUser().getName()).withStyle(UI), x + 37, ly + 20, Render.alpha(0xC8C6D2, Math.max(5, (int) (220 * ease))), false);
+		g.text(font, Component.literal("Minecraft 26.4 \u00b7 Welcome back, " + minecraft.getUser().getName()).withStyle(UI), x + 37, ly + 20, Render.alpha(0xC8C6D2, Math.max(5, (int) (220 * ease))), false);
 
 		for (int i = 0; i < ITEMS.length; i++) {
 			float d = Math.max(0, Math.min(1, (in * 900 - 120 - i * 70) / 450f));
