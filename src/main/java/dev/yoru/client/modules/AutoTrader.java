@@ -36,7 +36,7 @@ public class AutoTrader extends Module {
 			mc.gameMode.handleContainerInput(menu.containerId, 2, 0, ContainerInput.QUICK_MOVE, mc.player);
 			tries = 0;
 		} else {
-			((MerchantScreenAccessor) ms).yoru$select(); // refill the payment slots from your inventory
+			((MerchantScreenAccessor) ms).yoru$select(idx); // refill the payment slots from your inventory
 			if (++tries > 5) armed = false; // nothing left to pay with
 		}
 	}
