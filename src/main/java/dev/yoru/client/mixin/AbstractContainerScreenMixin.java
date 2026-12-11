@@ -7,24 +7,26 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.yoru.client.modules.ItemScroller;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 
-@Mixin(AbstractContainerScreen.class)
+// 26.4 moved scroll handling from AbstractContainerScreen.mouseScrolled onto each SlotWidget's own mouseScrolled.
+@Mixin(SlotWidget.class)
 public abstract class AbstractContainerScreenMixin {
-	// 26.4 wrapped Slot in SlotWidget and dropped the hoveredSlot field for a getter - no more @Shadow field.
-	@Shadow protected abstract SlotWidget getHoveredSlot();
-	@Shadow public abstract AbstractContainerMenu getMenu();
+	@Shadow public abstract Slot slot();
 
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void yoru$scroll(double mouseX, double mouseY, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
-		SlotWidget widget = getHoveredSlot();
-		Slot hovered = widget == null ? null : widget.slot();
+		Slot hovered = slot();
 		if (hovered == null || scrollY == 0) return;
+		Player player = Minecraft.getInstance().player;
+		AbstractContainerMenu menu = player == null ? null : player.containerMenu;
+		if (menu == null) return;
 		if (ItemScroller.INSTANCE != null && ItemScroller.INSTANCE.isEnabled()
-				&& ItemScroller.INSTANCE.handleScroll(getMenu(), hovered, scrollY)) {
+				&& ItemScroller.INSTANCE.handleScroll(menu, hovered, scrollY)) {
 			cir.setReturnValue(true);
 		}
 	}
