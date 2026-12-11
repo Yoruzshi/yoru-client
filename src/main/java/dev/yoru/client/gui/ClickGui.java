@@ -726,7 +726,7 @@ public class ClickGui extends Screen {
 				skinWidgetW = sw; skinWidgetH = sh;
 			}
 			skinWidget.setPosition(p1 + 18, top + 8);
-			skinWidget.render(g, mx, my, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+			skinWidget.extractRenderState(g);
 		} else {
 			g.centeredText(font, Component.literal("Join a world").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2 - 10, SUB);
 			g.centeredText(font, Component.literal("to see your skin").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2, SUB);

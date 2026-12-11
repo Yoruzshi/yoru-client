@@ -79,7 +79,9 @@ public class Knife extends Module {
 		// gives the vanilla glint renderer our generated image the next time it looks the Identifier up.
 		mc.getTextureManager().registerProvider(GLINT, new TextureProvider<TextureContents, TextureResources>() {
 			public TextureContents prepareState(net.minecraft.server.packs.resources.ResourceManager rm, Identifier id) {
-				return new TextureContents(img, TextureMetadataSection.DEFAULT);
+				return new TextureContents(img, new TextureMetadataSection(TextureMetadataSection.DEFAULT_BLUR,
+						TextureMetadataSection.DEFAULT_CLAMP, net.minecraft.client.renderer.texture.MipmapStrategy.AUTO,
+						TextureMetadataSection.DEFAULT_ALPHA_CUTOFF_BIAS));
 			}
 			public TextureContents missingState() { return TextureContents.createMissing(); }
 			public TextureResources createTexture(TextureContents c, Identifier id) { return TextureResources.from2dImage(() -> "yoru knife", c.image()); }
