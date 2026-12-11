@@ -25,7 +25,9 @@ public final class BgTextures {
 
 	private record Entry(CompletableFuture<Map<String, Canvas>> job, Map<String, TextureResources> textures, Map<String, int[]> sizes) {}
 
-	private record Handle(TextureResources t) implements TextureProvider.IntermediaryResources {}
+	private record Handle(TextureResources t) implements TextureProvider.IntermediaryResources {
+		public void close() {} // the 'textures' map in Entry owns the real lifecycle, not this wrapper
+	}
 
 	/** Starts painting a set of named canvases once; returns true when every texture is uploaded. */
 	public static boolean ready(String set, Supplier<Map<String, Canvas>> painter) {
