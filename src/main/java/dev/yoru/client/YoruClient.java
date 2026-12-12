@@ -42,9 +42,10 @@ public class YoruClient implements ClientModInitializer {
 		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), cat));
 
 		Config.load();
+		Stats.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Config.save());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> { Config.save(); Stats.save(); });
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g) -> {
 			Minecraft mc = Minecraft.getInstance();
@@ -87,6 +88,9 @@ public class YoruClient implements ClientModInitializer {
 		while (menuKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());
 		while (cycleTotemKey.consumeClick())
 			if (dev.yoru.client.modules.PvpPacks.INSTANCE != null) dev.yoru.client.modules.PvpPacks.INSTANCE.cycleTotem();
+		Stats.tick();
+		if (mc.level != null && mc.level.getGameTime() % 1200 == 0) Stats.save(); // every ~60s
+
 		boolean singleplayer = mc.hasSingleplayerServer();
 		boolean pollKeys = mc.gui.screen() == null && mc.level != null;
 		for (Module m : ModuleManager.MODULES) {
