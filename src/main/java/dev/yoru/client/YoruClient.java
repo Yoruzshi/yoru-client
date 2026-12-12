@@ -88,7 +88,13 @@ public class YoruClient implements ClientModInitializer {
 		while (cycleTotemKey.consumeClick())
 			if (dev.yoru.client.modules.PvpPacks.INSTANCE != null) dev.yoru.client.modules.PvpPacks.INSTANCE.cycleTotem();
 		boolean singleplayer = mc.hasSingleplayerServer();
+		boolean pollKeys = mc.screen == null && mc.level != null;
 		for (Module m : ModuleManager.MODULES) {
+			if (pollKeys && m.keyBind >= 0) {
+				boolean down = InputConstants.isKeyDown(mc.getWindow().getWindow(), m.keyBind);
+				if (down && !m.keyWasDown) m.toggle();
+				m.keyWasDown = down;
+			}
 			if (!m.isEnabled()) continue;
 			if (m.singleplayerOnly() && !singleplayer && mc.level != null) { m.setEnabled(false); continue; }
 			m.onTick();

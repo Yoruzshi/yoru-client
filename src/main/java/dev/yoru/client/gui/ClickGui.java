@@ -56,6 +56,7 @@ public class ClickGui extends Screen {
 	private boolean hudEditor;
 	private Category category = Category.VISUALS;
 	private Module expanded;
+	private Module capturingKeyFor;
 	private String search = "";
 	private double scroll;
 	private float open;
@@ -562,7 +563,7 @@ public class ClickGui extends Screen {
 		int n = 0;
 		for (Setting st : m.settings) if (!st.hidden) n += rowH(st);
 		int extra = m instanceof JumpCircles ? PREVIEW_H + 10 : 0;
-		return 3 * 10 + 8 + n + 24 + extra;
+		return 3 * 10 + 8 + n + 24 + 20 + extra;
 	}
 
 	private static final int TILE = 30;
@@ -574,6 +575,18 @@ public class ClickGui extends Screen {
 	}
 
 	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int x2, int y, int clipTop, int clipBottom) {
+		{
+			boolean visible = y + 16 > clipTop && y < clipBottom;
+			boolean capturing = capturingKeyFor == m;
+			t(g, "Keybind", x1, y + 4, 0xFFD4D2DE);
+			String label = capturing ? "press a key..." : m.keyBind < 0 ? "+" : InputConstants.getKey(m.keyBind, -1).getDisplayName().getString();
+			int bw = Math.max(26, w(label) + 14), bx = x2 - bw;
+			boolean hov = Render.hover(mx, my, bx, y, x2, y + 16);
+			Render.round(g, bx, y, x2, y + 16, 6, capturing ? accent(200) : hov ? 0x30FFFFFF : 0x18FFFFFF);
+			g.centeredText(font, Component.literal(label).withStyle(UI), bx + bw / 2, y + 4, capturing ? 0xFF0B0B10 : TEXT);
+			if (visible) areas.add(new Area(bx, y, x2, y + 16, (btn, xx, yy) -> { if (btn == 1) m.keyBind = -1; else capturingKeyFor = m; }));
+			y += 20;
+		}
 		for (Setting st : m.settings) {
 			if (st.hidden) continue;
 			boolean visible = y + 16 > clipTop && y < clipBottom;
@@ -883,6 +896,11 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
+		if (capturingKeyFor != null) {
+			if (e.key() != InputConstants.KEY_ESCAPE) capturingKeyFor.keyBind = e.key();
+			capturingKeyFor = null;
+			return true;
+		}
 		if (e.key() == InputConstants.KEY_ESCAPE && hudEditor) { hudEditor = false; return true; }
 		if (e.key() == InputConstants.KEY_ESCAPE && expanded != null) { expanded = null; return true; }
 		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
@@ -892,6 +910,7 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent e) {
+		if (capturingKeyFor != null) return true;
 		if ((view == View.HOME || view == View.CATEGORY) && search.length() < 24) { search += e.codepointAsString(); scroll = 0; return true; }
 		return super.charTyped(e);
 	}

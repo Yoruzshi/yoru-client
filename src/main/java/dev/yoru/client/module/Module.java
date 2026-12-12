@@ -13,6 +13,9 @@ public abstract class Module {
 	public final boolean defaultOn;
 	public final List<Setting> settings = new ArrayList<>();
 	private boolean enabled;
+	/** Raw GLFW key code bound to toggle this module in-game, or -1 if unbound. Set from the ClickGui's own bind button. */
+	public int keyBind = -1;
+	public transient boolean keyWasDown;
 
 	protected Module(String name, String description, Category category, boolean defaultOn) {
 		this.name = name;
