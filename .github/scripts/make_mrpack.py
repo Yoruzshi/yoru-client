@@ -15,7 +15,21 @@ MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lit
         "easy-freecam", "simplelook",
         # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) actually render on Fabric - optional, skipped if unavailable for MC
         # (FabricSkyBoxes was renamed to "Nuit" on Modrinth; "nuit-interop" is the OptiFine-sky compatibility addon)
-        "nuit", "nuit-interop"]
+        "nuit", "nuit-interop",
+        # from Keo Optimized: shaders need "Prefer OpenGL" in Video Settings since 26.4 defaults to Vulkan and Iris doesn't support it yet.
+        # referenced by Modrinth project id (not slug) since that's all the source modpack gave us - the fetch endpoint takes either.
+        "YL57xq9U",  # iris
+        "M1953qlQ",  # resourcefulconfig (iris config screen dependency)
+        "VSNURh3q",  # c2me-fabric
+        "TjSm1wrD",  # modernfix
+        "AtOSAunf",  # obe
+        "PD2xMNLQ",  # optimizedcushions
+        "eXts2L7r",  # placeholder-api
+        "vqqx0QiE",  # sodium_extras
+        "M25bkObt",  # sodium_leaf_culling
+        "Es5v4eyq",  # sodium_options_api
+        "ayPU0OHc",  # structure_layout_optimizer
+        "vBbPDuOs"]  # txnilib
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
 PACKS = ["blades-of-majestica", "spunky-pvp-texture-pack", "short-pvp-swords", "fresh-weapons-and-tools",
          "low-on-fire", "low-shield-pack", "clean-deepslate"]
@@ -206,4 +220,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         if cleaned is not None:
             z.writestr(f"overrides/resourcepacks/{os.path.basename(v)}", cleaned, zipfile.ZIP_DEFLATED)
         print(f"+ vendor resourcepack {os.path.basename(v)}")
+    # Iris shader packs: zips as-is, no Modrinth version resolution (shaders aren't per-MC-version Fabric mods).
+    for v in glob.glob("vendor/shaderpacks/*.zip"):
+        z.write(v, f"overrides/shaderpacks/{os.path.basename(v)}")
+        print(f"+ vendor shaderpack {os.path.basename(v)}")
 print("built", out)
