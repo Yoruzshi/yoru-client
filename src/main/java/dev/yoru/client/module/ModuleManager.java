@@ -9,7 +9,7 @@ public final class ModuleManager {
 			new Theme(), new HudTheme(), new MainMenu(), new FpsBoost(), new AutoPickup(), new AutoTrader(), new CycleTrader(), new AutoElytra(), new PvpPacks(), new SkyPacks(), new LowFire(), new LowShield(), new FovChanger(),
 			new Zoom(), new Fullbright(), new FancyViewModel(),
 			new NoVignette(), new ParticleLimiter(), new ToggleKeys(), new SnapLook(), new LowHealthWarning(), new Hitboxes(), new ItemScroller(), new NoShadows(), new MotionBlur(), new Saturation(),
-			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(), new AncientDebrisESP(), new StorageESP(), new GlassFloor(),
+			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(), new AncientDebrisESP(), new StorageESP(), new LightESP(), new BlockEntityDebug(), new GlassFloor(),
 			new Fireflies(), new Butterflies(),
 			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new Knife(), new CatEars(), new SkeletonChams(), new Headless(), new KorbloxLegs(),
 			new HudTheme(), new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(), new InventoryHud(), new TabListMod(), new Friends(), new NickHider(),
