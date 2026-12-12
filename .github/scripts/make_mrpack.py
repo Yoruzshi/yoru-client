@@ -12,6 +12,7 @@ REQUIRED_MODS = {"not-enough-animations", "fabric-api"}  # hotbar-keybinds: opti
 MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow",
+        "easy-freecam", "simplelook",
         # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) actually render on Fabric - optional, skipped if unavailable for MC
         # (FabricSkyBoxes was renamed to "Nuit" on Modrinth; "nuit-interop" is the OptiFine-sky compatibility addon)
         "nuit", "nuit-interop"]
