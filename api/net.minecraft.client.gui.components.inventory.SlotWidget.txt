@@ -1,0 +1,43 @@
+Compiled from "SlotWidget.java"
+public class net.minecraft.client.gui.components.inventory.SlotWidget extends net.minecraft.client.gui.components.AbstractWidget {
+  private static final int BORDER;
+  private static final int WIDTH;
+  private static final int HEIGHT;
+  private static final int QUICK_CRAFT_TINT_COLOR;
+  protected static final net.minecraft.resources.Identifier SLOT_HIGHLIGHT_BACK_SPRITE;
+  protected static final net.minecraft.resources.Identifier SLOT_HIGHLIGHT_FRONT_SPRITE;
+  private final net.minecraft.world.inventory.Slot slot;
+  private final net.minecraft.client.gui.components.inventory.SlotWidget$TooltipProvider tooltipProvider;
+  private final net.minecraft.client.gui.Font font;
+  protected final net.minecraft.client.Minecraft minecraft;
+  private final int containerWidth;
+  private net.minecraft.world.item.ItemStack overrideItemStack;
+  private java.lang.String overrideItemCount;
+  private final net.minecraft.client.gui.ItemSlotMouseAction itemSlotMouseAction;
+  public net.minecraft.client.gui.components.inventory.SlotWidget(net.minecraft.world.inventory.Slot, net.minecraft.client.Minecraft, int, int, int, net.minecraft.client.gui.components.inventory.SlotWidget$TooltipProvider);
+  public net.minecraft.world.inventory.Slot slot();
+  public void updateX(int);
+  public void overrideItemToRender(net.minecraft.world.item.ItemStack, java.lang.String);
+  protected void extractWidgetRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected void extractSlotHighlight(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.resources.Identifier);
+  protected void extractTooltipForNextRenderPass(net.minecraft.client.gui.GuiGraphicsExtractor);
+  private boolean showTooltipWithItemInHand();
+  private void updateTooltip();
+  public boolean mouseScrolled(double, double, double, double);
+  public void clickSlot(net.minecraft.world.inventory.ContainerInput);
+  public void onStopHovering();
+  public boolean isActive();
+  public void playDownSound(net.minecraft.client.sounds.SoundManager);
+  protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput);
+  void updateNarration(net.minecraft.client.gui.narration.NarrationElementOutput, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  private void updateSlotNarration(net.minecraft.client.gui.narration.NarrationElementOutput, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  protected net.minecraft.network.chat.Component createNarrationTitle(net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  protected net.minecraft.network.chat.Component createNarrationContents();
+  protected net.minecraft.network.chat.Component createNarrationUsage();
+  protected static net.minecraft.network.chat.Component getItemNarration(net.minecraft.world.item.ItemStack);
+  protected void updateTooltipNarration(net.minecraft.client.gui.narration.NarrationElementOutput);
+  public static net.minecraft.client.gui.components.inventory.SlotWidget$TooltipProvider defaultTooltipWithCustomEmpty(net.minecraft.client.Minecraft, java.util.function.Function<net.minecraft.world.inventory.Slot, net.minecraft.client.gui.components.Tooltip>);
+  public static net.minecraft.client.gui.components.inventory.SlotWidget$TooltipProvider defaultTooltipWithCustomEmpty(net.minecraft.client.Minecraft, net.minecraft.client.gui.components.Tooltip);
+  public static net.minecraft.client.gui.components.inventory.SlotWidget$TooltipProvider defaultTooltip(net.minecraft.client.Minecraft);
+  static {};
+}

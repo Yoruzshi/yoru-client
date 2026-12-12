@@ -1,0 +1,20 @@
+Compiled from "PlayerSkinWidget.java"
+public class net.minecraft.client.gui.components.PlayerSkinWidget extends net.minecraft.client.gui.components.AbstractWidget {
+  private static final float MODEL_HEIGHT;
+  private static final float FIT_SCALE;
+  private static final float ROTATION_SENSITIVITY;
+  private static final float DEFAULT_ROTATION_X;
+  private static final float DEFAULT_ROTATION_Y;
+  private static final float ROTATION_X_LIMIT;
+  private final net.minecraft.client.model.Model$Simple wideModel;
+  private final net.minecraft.client.model.Model$Simple slimModel;
+  private final java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> skin;
+  private float rotationX;
+  private float rotationY;
+  public net.minecraft.client.gui.components.PlayerSkinWidget(int, int, net.minecraft.client.model.geom.EntityModelSet, java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin>);
+  protected void extractWidgetRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected void onDrag(net.minecraft.client.input.MouseButtonEvent, double, double);
+  public void playDownSound(net.minecraft.client.sounds.SoundManager);
+  protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput);
+  public net.minecraft.client.gui.ComponentPath nextFocusPath(net.minecraft.client.gui.navigation.FocusNavigationEvent);
+}
