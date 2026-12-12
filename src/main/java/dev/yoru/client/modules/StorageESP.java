@@ -12,7 +12,12 @@ import dev.yoru.client.module.Setting;
 import dev.yoru.client.render.Draw3D;
 import dev.yoru.client.render.World3D;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.phys.AABB;
 
 /** Scans around you for chests, barrels, shulkers, furnaces and hoppers and boxes them through walls. Same scan pattern as Ancient Debris ESP. */
@@ -42,23 +47,17 @@ public class StorageESP extends Module implements World3D.Renderer {
 				if (!mc.level.hasChunk(x >> 4, z >> 4)) continue;
 				for (int y = y0; y <= y1 && found.size() < 400; y++) {
 					pos.set(x, y, z);
-					if (isStorage(mc.level.getBlockEntity(pos) != null ? mc.level.getBlockEntity(pos).getType() : null)) found.add(pos.immutable());
+					if (isStorage(mc.level.getBlockEntity(pos))) found.add(pos.immutable());
 				}
 			}
 		hits = found;
 	}
 
-	private static boolean isStorage(BlockEntityType<?> t) {
-		return t == net.minecraft.world.level.block.entity.BlockEntityType.CHEST
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.TRAPPED_CHEST
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.BARREL
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.SHULKER_BOX
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.FURNACE
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.BLAST_FURNACE
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.SMOKER
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.HOPPER
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.DISPENSER
-				|| t == net.minecraft.world.level.block.entity.BlockEntityType.DROPPER;
+	private static boolean isStorage(BlockEntity be) {
+		// barrels have no dedicated BlockEntity subclass (just BlockEntity + Container), so Container alone catches them too
+		return be instanceof ChestBlockEntity || be instanceof ShulkerBoxBlockEntity
+				|| be instanceof AbstractFurnaceBlockEntity || be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity
+				|| (be instanceof net.minecraft.world.Container && !(be instanceof net.minecraft.world.level.block.entity.EnderChestBlockEntity));
 	}
 
 	@Override
