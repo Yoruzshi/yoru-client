@@ -57,9 +57,9 @@ public class MainMenu extends Module {
 			if (bytes != null) {
 				NativeImage img = NativeImage.read(bytes);
 				ANIME_SIZE.put(packFileName, new int[]{img.getWidth(), img.getHeight()});
-				// linear filter: this background gets panned/zoomed, nearest-neighbor shimmers badly during that.
-				var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
-				t = TextureResources.from2dImage(() -> "yoru anime bg", img, sampler);
+				// shortcut: reverted the linear-filter sampler, see BgTextures.upload() - it was corrupting/blanking
+				// these textures instead of just smoothing them.
+				t = TextureResources.from2dImage(() -> "yoru anime bg", img);
 			}
 		} catch (Exception ignored) {}
 		ANIME_TEX.put(packFileName, t);

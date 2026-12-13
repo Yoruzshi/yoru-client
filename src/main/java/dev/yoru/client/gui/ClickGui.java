@@ -641,6 +641,10 @@ public class ClickGui extends Screen {
 			} else if (st instanceof Setting.Mode md) {
 				boolean packPicker = m == PvpPacks.INSTANCE;
 				int pw = Math.max(90, w(md.get()) + 40), px = x2 - pw - (packPicker ? 20 : 0);
+				// a long label (e.g. "Heartbeat") could push the pill left far enough to cover the setting's own
+				// name ("Effect") drawn at x1 - keep a lane for that name free no matter how wide the pill wants to be.
+				int minPx = x1 + 70;
+				if (px < minPx) { px = minPx; pw = x2 - px - (packPicker ? 20 : 0); }
 				if (packPicker) {
 					// The icon is rendered from the currently applied resource-pack stack, so it previews the real texture.
 					var preview = PvpPacks.previewItem(st.name);
@@ -657,8 +661,13 @@ public class ClickGui extends Screen {
 				t(g, "‹", px + 7, y + 4, SUB);
 				t(g, "›", x2 - 11, y + 4, SUB);
 				tb(g, md.get(), px + (pw - wb(md.get())) / 2, y + 4, TEXT);
-				final int mid = px + pw / 2;
-				if (visible) areas.add(new Area(px, y, x2, y + 15, (btn, xx, yy) -> md.cycle(btn == 1 || xx < mid ? -1 : 1)));
+				// fixed hit zones around each glyph instead of one shared halfway split: clicking the left "‹" was
+				// landing as "forward" for players, so give each glyph its own small, unambiguous zone.
+				if (visible) {
+					areas.add(new Area(px, y, px + 18, y + 15, (btn, xx, yy) -> md.cycle(-1)));
+					areas.add(new Area(px + 18, y, x2 - 18, y + 15, (btn, xx, yy) -> md.cycle(btn == 1 ? -1 : 1)));
+					areas.add(new Area(x2 - 18, y, x2, y + 15, (btn, xx, yy) -> md.cycle(1)));
+				}
 			} else if (st instanceof Setting.Color c) {
 				int dx = x2 - 6;
 				// rainbow dot

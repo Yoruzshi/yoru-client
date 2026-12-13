@@ -48,9 +48,11 @@ public final class BgTextures {
 	private static void upload(Entry e, String set, String layer, Canvas c) {
 		NativeImage img = new NativeImage(c.w, c.h, false);
 		for (int y = 0; y < c.h; y++) for (int x = 0; x < c.w; x++) img.setPixel(x, y, c.px[y * c.w + x]);
-		// linear filter: these backgrounds get panned/zoomed, nearest-neighbor shimmers badly during that.
-		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
-		TextureResources t = TextureResources.from2dImage(() -> "yoru " + set + "/" + layer, img, sampler);
+		// shortcut: reverted the linear-filter sampler - it was corrupting these textures after a resource-pack
+		// reload (blank/black backgrounds, color-striped glitches), almost certainly because the shared
+		// SamplerCache gets reset on reload and our upload held on to its old, now-invalid GpuSampler. Back to
+		// the default (nearest) sampler until there's a safe way to get a linear one that survives a reload.
+		TextureResources t = TextureResources.from2dImage(() -> "yoru " + set + "/" + layer, img);
 		TextureResources old = e.textures.put(layer, t);
 		if (old != null) old.close();
 		e.sizes.put(layer, new int[] {c.w, c.h});

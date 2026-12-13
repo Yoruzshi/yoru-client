@@ -46,6 +46,7 @@ public class YoruTitleScreen extends Screen {
 	private final Random rnd = new Random();
 	private long start;
 	private boolean picker;
+	private int pickScroll; // horizontal offset in the background picker row, in px - lets you scroll back once there are more backgrounds than fit on screen
 	private float px, py; // smoothed parallax
 
 	private static Style style(String n) { return Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(YoruClient.ID, n))); }
@@ -551,8 +552,11 @@ public class YoruTitleScreen extends Screen {
 		int y = pby - THUMB_H - 22;
 		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}};
 		String[] names = MainMenu.INSTANCE.background.modes;
+		int maxScroll = Math.max(0, names.length * (THUMB_W + 6) - (width - 16));
+		pickScroll = Math.max(0, Math.min(pickScroll, maxScroll));
 		for (int i = 0; i < names.length; i++) {
-			int x = 8 + i * (THUMB_W + 6);
+			int x = 8 + i * (THUMB_W + 6) - pickScroll;
+			if (x + THUMB_W < 0 || x > width) continue; // off-screen, skip drawing it
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
 			Render.round(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, Render.alpha(0x0E0C14, 200));
 			if (names[i].startsWith("Anime: ")) thumbAnime(g, names[i], x, y);
@@ -585,7 +589,7 @@ public class YoruTitleScreen extends Screen {
 			int y = pby - THUMB_H - 22;
 			String[] names = MainMenu.INSTANCE.background.modes;
 			for (int i = 0; i < names.length; i++) {
-				int x = 8 + i * (THUMB_W + 6);
+				int x = 8 + i * (THUMB_W + 6) - pickScroll;
 				if (Render.hover(e.x(), e.y(), x, y, x + THUMB_W, y + THUMB_H + 12)) {
 					MainMenu.INSTANCE.background.index = i;
 					Config.save();
@@ -614,5 +618,11 @@ public class YoruTitleScreen extends Screen {
 			return true;
 		}
 		return super.mouseClicked(e, doubleClick);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double h, double v) {
+		if (picker) { pickScroll -= (int) (v * 40); return true; }
+		return super.mouseScrolled(mx, my, h, v);
 	}
 }
