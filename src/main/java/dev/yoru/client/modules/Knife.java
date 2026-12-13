@@ -27,7 +27,7 @@ public class Knife extends Module {
 
 	private static final String[] FINISHES = {"Polished", "Damascus", "Brushed", "Carbon", "Camo", "Marble", "Lightning", "Galaxy", "Fire", "Ice", "Chrome", "Blood", "Toxic", "Gold Leaf"};
 
-	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Katana", "Folding", "Combat", "Cleaver"));
+	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Katana", "Folding", "Combat", "Cleaver", "Karambit"));
 	public final Setting.Mode skin = add(new Setting.Mode("Skin", 0, "Steel", "Crimson", "Void", "Gold", "Jade", "Custom"));
 	public final Setting.Color customColor = add(new Setting.Color("Custom color", 0.13f, false));
 	public final Setting.Mode finish = add(new Setting.Mode("Blade Finish", 0, FINISHES).tiles(this::previewFinish));
@@ -71,7 +71,7 @@ public class Knife extends Module {
 	private void upload(float hue) {
 		int n = 64;
 		Canvas c = new Canvas(n, n);
-		int bands = switch (style.get()) { case "Katana" -> 4; case "Folding" -> 7; case "Cleaver" -> 2; default -> 5; };
+		int bands = switch (style.get()) { case "Katana" -> 4; case "Folding" -> 7; case "Cleaver" -> 2; case "Karambit" -> 9; default -> 5; };
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) c.px[y * n + x] = patternColor(finish.get(), hue, x, y, n, bands);
 		NativeImage img = new NativeImage(n, n, false);
 		for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) img.setPixel(x, y, c.px[y * n + x]);
@@ -108,7 +108,7 @@ public class Knife extends Module {
 	/** Gallery tile preview for a Blade Finish option, using the currently chosen Style and Skin color. */
 	private void previewFinish(net.minecraft.client.gui.GuiGraphicsExtractor g, int i, int cx, int cy, boolean selected) {
 		float hue = skin.is("Custom") ? customColor.hue : SKIN_HUE.getOrDefault(skin.get(), 0.13f);
-		int bands = switch (style.get()) { case "Katana" -> 4; case "Folding" -> 7; case "Cleaver" -> 2; default -> 5; };
+		int bands = switch (style.get()) { case "Katana" -> 4; case "Folding" -> 7; case "Cleaver" -> 2; case "Karambit" -> 9; default -> 5; };
 		int cells = 6, cell = 4;
 		int ox = cx - cells * cell / 2, oy = cy - cells * cell / 2;
 		for (int y = 0; y < cells; y++) for (int x = 0; x < cells; x++)
