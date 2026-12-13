@@ -188,13 +188,20 @@ public class ClickGui extends Screen {
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
-		switch (view) {
-			case HOME -> home(g, mx, my, x0, y0, mx1, mx2);
-			case CATEGORY -> category(g, mx, my, x0, y0, mx1, mx2);
-			case SKINS -> skins(g, mx, my, x0, y0, mx1, mx2);
-			case CONFIGS -> configs(g, mx, my, y0, mx1, mx2);
-			case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
-			case PVP -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; category(g, mx, my, x0, y0, mx1, mx2); }
+		// one broken setting/pack/icon must never crash the whole menu (or the game) - fall back to Home instead.
+		try {
+			switch (view) {
+				case HOME -> home(g, mx, my, x0, y0, mx1, mx2);
+				case CATEGORY -> category(g, mx, my, x0, y0, mx1, mx2);
+				case SKINS -> skins(g, mx, my, x0, y0, mx1, mx2);
+				case CONFIGS -> configs(g, mx, my, y0, mx1, mx2);
+				case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
+				case PVP -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; category(g, mx, my, x0, y0, mx1, mx2); }
+			}
+		} catch (Throwable t) {
+			YoruClient.LOG.warn("Yoru menu: tab render failed, going back to Home", t);
+			view = View.HOME; expanded = null; scroll = 0;
+			try { home(g, mx, my, x0, y0, mx1, mx2); } catch (Throwable ignored) {}
 		}
 		g.pose().popMatrix();
 	}

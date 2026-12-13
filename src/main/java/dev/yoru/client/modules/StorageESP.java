@@ -29,7 +29,7 @@ public class StorageESP extends Module implements World3D.Renderer {
 	private volatile List<BlockPos> hits = List.of();
 	private int timer;
 
-	public StorageESP() { super("Storage ESP", "Scans nearby loaded chunks and boxes any chests, barrels, shulkers, furnaces and hoppers, through walls.", Category.VISUALS, false); }
+	public StorageESP() { super("Storage ESP", "Scans nearby loaded chunks and boxes any chests, barrels, shulkers, furnaces and hoppers, through walls.", Category.COMBAT, false); }
 
 	@Override
 	public void onDisable() { hits = List.of(); }

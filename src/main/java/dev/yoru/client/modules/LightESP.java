@@ -24,7 +24,7 @@ public class LightESP extends Module implements World3D.Renderer {
 	private volatile List<BlockPos> hits = List.of();
 	private int timer;
 
-	public LightESP() { super("Light ESP", "Scans nearby loaded chunks and boxes any placed light source (torches, lanterns, glowstone...), through walls.", Category.VISUALS, false); }
+	public LightESP() { super("Light ESP", "Scans nearby loaded chunks and boxes any placed light source (torches, lanterns, glowstone...), through walls.", Category.COMBAT, false); }
 
 	@Override
 	public void onDisable() { hits = List.of(); }

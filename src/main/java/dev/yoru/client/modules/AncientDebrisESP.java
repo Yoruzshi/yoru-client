@@ -24,7 +24,7 @@ public class AncientDebrisESP extends Module implements World3D.Renderer {
 	private volatile List<BlockPos> hits = List.of();
 	private int timer;
 
-	public AncientDebrisESP() { super("Ancient Debris ESP", "Scans nearby loaded chunks and boxes any Ancient Debris you're near, through walls. Singleplayer only.", Category.VISUALS, false); }
+	public AncientDebrisESP() { super("Ancient Debris ESP", "Scans nearby loaded chunks and boxes any Ancient Debris you're near, through walls. Singleplayer only.", Category.COMBAT, false); }
 
 	@Override
 	public boolean singleplayerOnly() { return true; }

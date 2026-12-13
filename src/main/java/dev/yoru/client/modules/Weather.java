@@ -8,7 +8,7 @@ import dev.yoru.client.module.Setting;
 public class Weather extends Module {
 	public final Setting.Mode type = add(new Setting.Mode("Type", 0, "Clear", "Rain", "Thunder"));
 
-	public Weather() { super("Weather", "Force real rain, thunder or clear skies client-side, no matter what the server has set.", Category.VISUALS, false); }
+	public Weather() { super("Weather", "Force real rain, thunder or clear skies client-side, no matter what the server has set.", Category.SKY, false); }
 
 	@Override
 	public void onTick() {

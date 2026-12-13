@@ -23,7 +23,7 @@ public class SpawnerBeam extends Module implements World3D.Renderer {
 	private volatile List<BlockPos> hits = List.of();
 	private int timer;
 
-	public SpawnerBeam() { super("Spawner Beam", "Scans nearby loaded chunks and shines a tall beam up from any mob spawner, through walls.", Category.VISUALS, false); }
+	public SpawnerBeam() { super("Spawner Beam", "Scans nearby loaded chunks and shines a tall beam up from any mob spawner, through walls.", Category.COMBAT, false); }
 
 	@Override
 	public void onDisable() { hits = List.of(); }
