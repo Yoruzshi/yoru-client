@@ -48,7 +48,9 @@ public final class BgTextures {
 	private static void upload(Entry e, String set, String layer, Canvas c) {
 		NativeImage img = new NativeImage(c.w, c.h, false);
 		for (int y = 0; y < c.h; y++) for (int x = 0; x < c.w; x++) img.setPixel(x, y, c.px[y * c.w + x]);
-		TextureResources t = TextureResources.from2dImage(() -> "yoru " + set + "/" + layer, img);
+		// linear filter: these backgrounds get panned/zoomed, nearest-neighbor shimmers badly during that.
+		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
+		TextureResources t = TextureResources.from2dImage(() -> "yoru " + set + "/" + layer, img, sampler);
 		TextureResources old = e.textures.put(layer, t);
 		if (old != null) old.close();
 		e.sizes.put(layer, new int[] {c.w, c.h});
