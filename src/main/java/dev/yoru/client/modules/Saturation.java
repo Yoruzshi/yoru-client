@@ -20,12 +20,15 @@ public class Saturation extends Module {
 		if (on && at < 0) rp.add(ID);
 		else if (!on && at >= 0) rp.remove(ID);
 		else return;
-		PackRepository repo = mc.getResourcePackRepository();
-		repo.reload();
-		Pack p = repo.getPack(ID);
-		if (on && p != null && !p.getCompatibility().isCompatible() && !mc.options.incompatibleResourcePacks.contains(ID)) mc.options.incompatibleResourcePacks.add(ID);
-		mc.options.loadSelectedResourcePacks(repo);
-		mc.options.save();
-		mc.reloadResourcePacks();
+		// deferred to the next tick: doing the reload synchronously mid-click races the current frame's rendering and can crash the game outright.
+		mc.execute(() -> {
+			PackRepository repo = mc.getResourcePackRepository();
+			repo.reload();
+			Pack p = repo.getPack(ID);
+			if (on && p != null && !p.getCompatibility().isCompatible() && !mc.options.incompatibleResourcePacks.contains(ID)) mc.options.incompatibleResourcePacks.add(ID);
+			mc.options.loadSelectedResourcePacks(repo);
+			mc.options.save();
+			mc.reloadResourcePacks();
+		});
 	}
 }

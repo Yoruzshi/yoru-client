@@ -30,11 +30,14 @@ final class PackToggle {
 		boolean had = rp.remove(id);
 		if (on) rp.add(id); // last = highest priority
 		if (!on && !had) return;
-		PackRepository repo = mc.getResourcePackRepository();
-		repo.reload();
-		mc.options.loadSelectedResourcePacks(repo);
-		mc.options.save();
-		mc.reloadResourcePacks();
-		YoruClient.LOG.info("Pack toggle: {} -> {}", name, on);
+		// deferred to the next tick: doing the reload synchronously mid-click races the current frame's rendering and can crash the game outright.
+		mc.execute(() -> {
+			PackRepository repo = mc.getResourcePackRepository();
+			repo.reload();
+			mc.options.loadSelectedResourcePacks(repo);
+			mc.options.save();
+			mc.reloadResourcePacks();
+			YoruClient.LOG.info("Pack toggle: {} -> {}", name, on);
+		});
 	}
 }

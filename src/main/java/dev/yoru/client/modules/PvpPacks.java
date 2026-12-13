@@ -289,13 +289,16 @@ public class PvpPacks extends Module {
 		if (any && at != rp.size() - 1) { rp.remove(id); rp.add(id); changed = true; } // last = on top of every other pack
 		if (!any && at >= 0) { rp.remove(id); changed = true; }
 		if (!changed) return;
-		PackRepository repo = mc.getResourcePackRepository();
-		repo.reload();
-		Pack p = repo.getPack(id);
-		if (any && p != null && !p.getCompatibility().isCompatible() && !mc.options.incompatibleResourcePacks.contains(id)) mc.options.incompatibleResourcePacks.add(id);
-		mc.options.loadSelectedResourcePacks(repo);
-		mc.options.save();
-		mc.reloadResourcePacks();
+		// deferred to the next tick: doing the reload synchronously mid-click races the current frame's rendering and can crash the game outright.
+		mc.execute(() -> {
+			PackRepository repo = mc.getResourcePackRepository();
+			repo.reload();
+			Pack p = repo.getPack(id);
+			if (any && p != null && !p.getCompatibility().isCompatible() && !mc.options.incompatibleResourcePacks.contains(id)) mc.options.incompatibleResourcePacks.add(id);
+			mc.options.loadSelectedResourcePacks(repo);
+			mc.options.save();
+			mc.reloadResourcePacks();
+		});
 	}
 
 	private void build(Path dir, String want) throws IOException {

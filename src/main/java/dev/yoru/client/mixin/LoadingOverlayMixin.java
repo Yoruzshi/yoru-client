@@ -5,20 +5,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
-import net.minecraft.network.chat.Component;
 
-/** Swap vanilla's "Mojang Studios" splash for a plain Yoru screen - resource reloading still runs in tick(), only the visuals here change. */
+/** Skips vanilla's "Mojang Studios" splash entirely - resource reloading still runs in tick(), only the visuals here change. */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
+	// Draws nothing at all: at boot this just stays blank until our own title-screen intro takes over, and for a
+	// quick in-game pack reload (Low Fire, Low Shield, Saturation...) nothing visibly interrupts the game.
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void yoru$ownSplash(GuiGraphicsExtractor g, CallbackInfo ci) {
-		Minecraft mc = Minecraft.getInstance();
-		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
-		g.fill(0, 0, w, h, 0xFF07060C);
-		g.centeredText(mc.font, Component.literal("YORU"), w / 2, h / 2, 0xFFFFFFFF);
 		ci.cancel();
 	}
 }
