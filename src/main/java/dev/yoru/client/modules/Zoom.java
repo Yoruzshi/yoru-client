@@ -5,8 +5,13 @@ import dev.yoru.client.mixin.OptionInstanceAccessor;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
-/** Hold the zoom key (C by default) to zoom. Writes mc.options.fov() directly every tick: Camera.calculateFov reads that option, not Camera.getFov(). */
+/**
+ * Hold the zoom key (C by default) to zoom. Writes mc.options.fov() directly every rendered frame (not every game
+ * tick - at 20/sec the fov visibly stepped instead of gliding, which read as "tosco"/clunky): Camera.calculateFov
+ * reads that option, not Camera.getFov().
+ */
 public class Zoom extends Module {
 	public static Zoom INSTANCE;
 	private final Setting.Num factor = add(new Setting.Num("Zoom", 4, 1.5, 10, 0.5));
@@ -21,12 +26,12 @@ public class Zoom extends Module {
 	public Zoom() {
 		super("Zoom", "Hold C to zoom in smoothly, like a spyglass. Scroll while zooming to get closer.", Category.VISUALS, true);
 		INSTANCE = this;
+		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> { if (isEnabled()) update(); });
 	}
 
 	public boolean zooming() { return isEnabled() && YoruClient.zoomKey.isDown() && mc.gui.screen() == null; }
 
-	@Override
-	public void onTick() {
+	private void update() {
 		long now = System.nanoTime();
 		double dt = Math.min(0.1, (now - last) / 1e9);
 		last = now;
