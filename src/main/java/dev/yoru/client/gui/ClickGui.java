@@ -587,7 +587,15 @@ public class ClickGui extends Screen {
 			boolean visible = y + 16 > clipTop && y < clipBottom;
 			boolean capturing = capturingKeyFor == m;
 			t(g, "Keybind", x1, y + 4, 0xFFD4D2DE);
-			String label = capturing ? "press a key..." : m.keyBind < 0 ? "+" : InputConstants.Type.KEYBOARD.getOrCreate(m.keyBind).getDisplayName().getString();
+			String label;
+			if (capturing) label = "press a key...";
+			else if (m.keyBind < 0) label = "+";
+			else {
+				// a key code that can't be named shouldn't take the whole settings panel down with it (the crash
+				// guard around the view switch would silently bounce back to Home, looking like the button does nothing).
+				try { label = InputConstants.Type.KEYBOARD.getOrCreate(m.keyBind).getDisplayName().getString(); }
+				catch (Throwable ignored) { label = "key " + m.keyBind; }
+			}
 			int bw = Math.max(26, w(label) + 14), bx = x2 - bw;
 			boolean hov = Render.hover(mx, my, bx, y, x2, y + 16);
 			Render.round(g, bx, y, x2, y + 16, 6, capturing ? accent(200) : hov ? 0x30FFFFFF : 0x18FFFFFF);
