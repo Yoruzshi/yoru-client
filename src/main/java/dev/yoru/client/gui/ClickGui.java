@@ -743,6 +743,32 @@ public class ClickGui extends Screen {
 	private double cosScroll;
 	private net.minecraft.client.gui.components.PlayerSkinWidget skinWidget;
 	private int skinWidgetW = -1, skinWidgetH = -1;
+	// shortcut: PlayerSkinWidget only turns via its own private rotationX/Y fields (onDrag is protected, no public
+	// rotate API), so this reflects into them directly; if the field names ever change this just silently stops
+	// spinning instead of crashing.
+	private java.lang.reflect.Field skinRotX, skinRotY;
+	private boolean skinRotFailed;
+
+	private void spinSkin(int mx, int my, int wx, int wy, int ww, int wh) {
+		if (skinRotFailed) return;
+		try {
+			if (skinRotX == null) {
+				skinRotX = net.minecraft.client.gui.components.PlayerSkinWidget.class.getDeclaredField("rotationX");
+				skinRotY = net.minecraft.client.gui.components.PlayerSkinWidget.class.getDeclaredField("rotationY");
+				skinRotX.setAccessible(true);
+				skinRotY.setAccessible(true);
+			}
+			if (autoRotate) {
+				skinRotY.setFloat(skinWidget, (skinRotY.getFloat(skinWidget) + 1.2f) % 360f);
+			} else {
+				// "follow mouse": turn toward the cursor's offset from the preview's center, clamped like a head-turn
+				float yaw = (float) Math.max(-50, Math.min(50, (mx - (wx + ww / 2.0)) * 0.6));
+				float pitch = (float) Math.max(-20, Math.min(30, (my - (wy + wh / 2.0)) * 0.3));
+				skinRotY.setFloat(skinWidget, yaw);
+				skinRotX.setFloat(skinWidget, pitch);
+			}
+		} catch (ReflectiveOperationException e) { skinRotFailed = true; }
+	}
 
 	private void skins(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
 		int top = header(g, mx, my, y0, x1, x2, "Skins", "Your look, cosmetics and 4D models", false);
@@ -764,6 +790,7 @@ public class ClickGui extends Screen {
 				skinWidgetW = sw; skinWidgetH = sh;
 			}
 			skinWidget.setPosition(p1 + 18, top + 8);
+			spinSkin(mx, my, p1 + 18, top + 8, sw, sh);
 			skinWidget.extractRenderState(g);
 		} else {
 			g.centeredText(font, Component.literal("Join a world").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2 - 10, SUB);
