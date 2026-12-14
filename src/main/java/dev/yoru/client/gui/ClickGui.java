@@ -487,9 +487,10 @@ public class ClickGui extends Screen {
 	private int moduleCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int clipTop, int clipBottom) {
 		boolean exp = m == expanded;
 		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
-		float t = expandAnim.getOrDefault(m, 0f);
-		t += ((exp ? 1f : 0f) - t) * Math.min(1f, frameDelta * 0.35f);
-		if (Math.abs((exp ? 1f : 0f) - t) < 0.004f) t = exp ? 1f : 0f;
+		// shortcut: used to animate this card's height open/closed, but that meant every module below it kept
+		// sliding down/up mid-animation and the scroll clamp kept re-fighting that - snap instantly instead so
+		// nothing below ever moves on its own.
+		float t = exp ? 1f : 0f;
 		expandAnim.put(m, t);
 		int y2 = y1 + 36 + (int) (t * (settingsHeight(m) + 6));
 		boolean vis = y2 > clipTop && y1 < clipBottom;
