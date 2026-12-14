@@ -579,6 +579,7 @@ public class ClickGui extends Screen {
 	/** Height of one setting row; tile pickers need a grid below their name. */
 	private int rowH(Setting st) {
 		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + ((md.modes.length + 3) / 4) * (TILE + 14) + 4;
+		if (st instanceof Setting.Color) return 34; // hue strip + a saturation strip under it
 		return 20;
 	}
 
@@ -702,6 +703,12 @@ public class ClickGui extends Screen {
 					int kx = hx1 + (int) ((hx2 - hx1) * c.hue);
 					g.fill(kx - 1, y + 2, kx + 1, y + 13, 0xFFFFFFFF);
 					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; c.sat = 0.75f; }));
+					// saturation strip underneath, white (0) to full color (1) at the current hue
+					int sy = y + 18;
+					for (int i = hx1; i < hx2; i++) g.fill(i, sy, i + 1, sy + 7, java.awt.Color.HSBtoRGB(c.hue, (i - hx1) / (float) (hx2 - hx1), 1f) | 0xFF000000);
+					int skx = hx1 + (int) ((hx2 - hx1) * c.sat);
+					g.fill(skx - 1, sy - 2, skx + 1, sy + 9, 0xFFFFFFFF);
+					if (visible) areas.add(new Area(hx1, sy - 2, hx2, sy + 9, (btn, xx, yy) -> { c.sat = (float) Math.max(0, Math.min(1, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; }));
 				}
 			}
 			y += rowH(st);
