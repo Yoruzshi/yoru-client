@@ -320,7 +320,7 @@ public class YoruTitleScreen extends Screen {
 
 	// ---------------------------------------------------------------- menu
 	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Quit Game"};
-	private static final Style BIG = style("ui_big");
+	static final Style BIG = style("ui_big");
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 

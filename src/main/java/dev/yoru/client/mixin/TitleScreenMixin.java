@@ -23,6 +23,11 @@ public abstract class TitleScreenMixin {
             mc.options.narrator().set(NarratorStatus.OFF);
             mc.options.save();
         }
+        if (screen instanceof net.minecraft.client.gui.screens.PauseScreen && MainMenu.INSTANCE != null && MainMenu.INSTANCE.isEnabled()) {
+            mc.gui.setScreen(new dev.yoru.client.gui.YoruPauseScreen());
+            ci.cancel();
+            return;
+        }
         boolean onboarding = screen != null && screen.getClass().getSimpleName().contains("Onboarding");
         if ((screen instanceof TitleScreen || onboarding) && MainMenu.INSTANCE != null && MainMenu.INSTANCE.isEnabled()) {
             mc.gui.setScreen(new YoruTitleScreen());
