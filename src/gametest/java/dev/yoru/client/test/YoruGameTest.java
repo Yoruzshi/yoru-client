@@ -252,6 +252,37 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Capes")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13_capes_menu");
+			// DIAGNOSTIC: does the left "<" of a mode pill really step backwards? Replays mouseClicked's hit-test (last-added area wins).
+			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Wings")));
+			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> {
+				try {
+					var gui = mc.screen;
+					var fa = ClickGui.class.getDeclaredField("areas"); fa.setAccessible(true);
+					var list = (java.util.List<?>) fa.get(gui);
+					var eff = (dev.yoru.client.module.Setting.Mode) mod("Wings").settings.stream().filter(st -> st.name.equals("Effect")).findFirst().orElseThrow();
+					Object left = null;
+					for (Object a : list) {
+						var c = a.getClass();
+						int x1 = (int) c.getDeclaredMethod("x1").invoke(a), x2 = (int) c.getDeclaredMethod("x2").invoke(a), y1 = (int) c.getDeclaredMethod("y1").invoke(a), y2 = (int) c.getDeclaredMethod("y2").invoke(a);
+						if (x2 - x1 == 18 && y2 - y1 == 15) { left = a; break; }
+					}
+					var c = left.getClass();
+					int x1 = (int) c.getDeclaredMethod("x1").invoke(left), y1 = (int) c.getDeclaredMethod("y1").invoke(left);
+					int cx = x1 + 9, cy = y1 + 7;
+					Object hit = null; int hi = -1;
+					for (int i = list.size() - 1; i >= 0; i--) {
+						Object a = list.get(i);
+						int ax1 = (int) c.getDeclaredMethod("x1").invoke(a), ax2 = (int) c.getDeclaredMethod("x2").invoke(a), ay1 = (int) c.getDeclaredMethod("y1").invoke(a), ay2 = (int) c.getDeclaredMethod("y2").invoke(a);
+						if (cx >= ax1 && cx <= ax2 && cy >= ay1 && cy <= ay2) { hit = a; hi = i; break; }
+					}
+					System.out.println("YORU-DIAG left-zone idx=" + list.indexOf(left) + " hit idx=" + hi + " areas=" + list.size() + " effectBefore=" + eff.index);
+					var act = c.getDeclaredMethod("action").invoke(hit);
+					var run = act.getClass().getDeclaredMethods()[0]; run.setAccessible(true);
+					run.invoke(act, 0, (double) cx, (double) cy);
+					System.out.println("YORU-DIAG effectAfter=" + eff.index);
+				} catch (Throwable t) { System.out.println("YORU-DIAG failed " + t); t.printStackTrace(System.out); }
+			});
 			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		}
