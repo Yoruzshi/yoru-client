@@ -324,13 +324,12 @@ public class YoruTitleScreen extends Screen {
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 
-	/** Menu column anchor - mirrors to the opposite side when the character is moved to the left (MainMenu's "Character on right"). */
+	/** Menu column anchor - centred between the screen edge and the character, mirrored when the character is on the left. */
 	private int menuX() {
-		int margin = Math.max(24, (int) (width * 0.09f));
-		if (MainMenu.INSTANCE.charRight.value) return margin;
 		int maxW = 0;
 		for (String s : ITEMS) maxW = Math.max(maxW, font.width(Component.literal(s).withStyle(BOLD)));
-		return width - margin - maxW - 10;
+		// centred in the space not taken by the character (which sits at 28% or 72% of the width)
+		return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)) - maxW / 2;
 	}
 
 	private int itemY(int i) { return height / 2 - 18 + i * 22; }
