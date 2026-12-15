@@ -22,7 +22,8 @@ public class YoruPauseScreen extends Screen {
 	private int top() { return height / 2 - (ITEMS.length * (BH + GAP)) / 2 + 12; }
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float dt) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mx = g.mouseX(), my = g.mouseY();
 		g.fill(0, 0, width, height, 0xB0070610);
 		int cx = width / 2, t = top();
 		g.centeredText(font, Component.literal("YORU CLIENT").withStyle(YoruTitleScreen.BIG), cx, t - 34, 0xFFFFFFFF);
