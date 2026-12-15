@@ -257,7 +257,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.runOnClient(mc -> {
 				try {
-					var gui = mc.screen;
+					var gui = mc.gui.screen();
 					var fa = ClickGui.class.getDeclaredField("areas"); fa.setAccessible(true);
 					var list = (java.util.List<?>) fa.get(gui);
 					var eff = (dev.yoru.client.module.Setting.Mode) mod("Wings").settings.stream().filter(st -> st.name.equals("Effect")).findFirst().orElseThrow();
