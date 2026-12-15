@@ -16,9 +16,7 @@ public class NoShadows extends Module {
 			savedEntity = mc.options.entityShadows().get();
 			savedAo = mc.options.ambientOcclusion().get();
 			((OptionInstanceAccessor) (Object) mc.options.ambientOcclusion()).yoru$setValue(false);
-			// shortcut: AO is baked into each chunk's mesh at build time, so flipping the option alone doesn't
-			// touch already-built chunks - needs a LevelRenderer rebuild call we haven't ground-truthed the name
-			// of yet for 26.4 (see the api/ dump), upgrade this once that's confirmed.
+			rebuild();
 		}
 		((OptionInstanceAccessor) (Object) mc.options.entityShadows()).yoru$setValue(false);
 	}
@@ -26,7 +24,14 @@ public class NoShadows extends Module {
 	@Override
 	public void onDisable() {
 		if (savedEntity != null) ((OptionInstanceAccessor) (Object) mc.options.entityShadows()).yoru$setValue(savedEntity);
-		if (savedAo != null) ((OptionInstanceAccessor) (Object) mc.options.ambientOcclusion()).yoru$setValue(savedAo);
+		if (savedAo != null) { ((OptionInstanceAccessor) (Object) mc.options.ambientOcclusion()).yoru$setValue(savedAo); rebuild(); }
 		savedEntity = null; savedAo = null;
+	}
+
+	// AO is baked into each chunk's mesh at build time, so flipping the option alone does nothing until the
+	// already-built chunks are invalidated - the options screen triggers this same call on change.
+	private void rebuild() {
+		if (mc.level == null) return;
+		mc.levelRenderer.invalidateCompiledGeometry(mc.level, mc.options, mc.gameRenderer.getMainCamera(), mc.getBlockColors());
 	}
 }
