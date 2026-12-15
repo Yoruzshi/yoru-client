@@ -121,7 +121,8 @@ public class YoruTitleScreen extends Screen {
 	private boolean painted(GuiGraphicsExtractor g, String set, java.util.function.BiFunction<Integer, Integer, java.util.Map<String, Canvas>> painter, int top, int bottom) {
 		var win = minecraft.getWindow();
 		float k = Math.min(1f, 1600f / Math.max(1, win.getWidth()));
-		int pw = Math.max(320, (int) (win.getWidth() * k)), ph = Math.max(180, (int) (win.getHeight() * k));
+		// sizes rounded up to a multiple of 64 (odd widths showed as vertical stripes on some GPUs)
+		int pw = (Math.max(320, (int) (win.getWidth() * k)) + 63) / 64 * 64, ph = (Math.max(180, (int) (win.getHeight() * k)) + 63) / 64 * 64;
 		if (BgTextures.ready(set, () -> painter.apply(pw, ph))) return true;
 		gradient(g, top, bottom, 0, height);
 		return false;
