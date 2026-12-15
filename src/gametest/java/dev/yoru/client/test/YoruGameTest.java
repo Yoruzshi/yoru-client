@@ -15,6 +15,10 @@ import net.minecraft.client.gui.screens.TitleScreen;
 
 /** Smoke test run in CI: boots the real client, opens our screens, turns modules on, saves screenshots. */
 public class YoruGameTest implements FabricClientGameTest {
+	private static Object g(Object o, String n) throws ReflectiveOperationException {
+		var m = o.getClass().getDeclaredMethod(n); m.setAccessible(true); return m.invoke(o);
+	}
+
 	private static Module mod(String name) {
 		return ModuleManager.MODULES.stream().filter(m -> m.name.equals(name)).findFirst().orElseThrow();
 	}
@@ -264,20 +268,20 @@ public class YoruGameTest implements FabricClientGameTest {
 					Object left = null;
 					for (Object a : list) {
 						var c = a.getClass();
-						int x1 = (int) c.getDeclaredMethod("x1").invoke(a), x2 = (int) c.getDeclaredMethod("x2").invoke(a), y1 = (int) c.getDeclaredMethod("y1").invoke(a), y2 = (int) c.getDeclaredMethod("y2").invoke(a);
+						int x1 = (int) g(a, "x1"), x2 = (int) g(a, "x2"), y1 = (int) g(a, "y1"), y2 = (int) g(a, "y2");
 						if (x2 - x1 == 18 && y2 - y1 == 15) { left = a; break; }
 					}
 					var c = left.getClass();
-					int x1 = (int) c.getDeclaredMethod("x1").invoke(left), y1 = (int) c.getDeclaredMethod("y1").invoke(left);
+					int x1 = (int) g(left, "x1"), y1 = (int) g(left, "y1");
 					int cx = x1 + 9, cy = y1 + 7;
 					Object hit = null; int hi = -1;
 					for (int i = list.size() - 1; i >= 0; i--) {
 						Object a = list.get(i);
-						int ax1 = (int) c.getDeclaredMethod("x1").invoke(a), ax2 = (int) c.getDeclaredMethod("x2").invoke(a), ay1 = (int) c.getDeclaredMethod("y1").invoke(a), ay2 = (int) c.getDeclaredMethod("y2").invoke(a);
+						int ax1 = (int) g(a, "x1"), ax2 = (int) g(a, "x2"), ay1 = (int) g(a, "y1"), ay2 = (int) g(a, "y2");
 						if (cx >= ax1 && cx <= ax2 && cy >= ay1 && cy <= ay2) { hit = a; hi = i; break; }
 					}
 					System.out.println("YORU-DIAG left-zone idx=" + list.indexOf(left) + " hit idx=" + hi + " areas=" + list.size() + " effectBefore=" + eff.index);
-					var act = c.getDeclaredMethod("action").invoke(hit);
+					var act = g(hit, "action");
 					var run = act.getClass().getDeclaredMethods()[0]; run.setAccessible(true);
 					run.invoke(act, 0, (double) cx, (double) cy);
 					System.out.println("YORU-DIAG effectAfter=" + eff.index);
