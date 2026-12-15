@@ -23,7 +23,7 @@ public class Weather extends Module {
 		else if (type.is("Sandstorm")) for (int i = 0; i < 12; i++) spark(R, ParticleTypes.WHITE_ASH);
 	}
 
-	private void spark(java.util.Random R, net.minecraft.core.particles.ParticleOptions p) {
+	private void spark(net.minecraft.util.RandomSource R, net.minecraft.core.particles.ParticleOptions p) {
 		double r = 14, x = mc.player.getX() + (R.nextDouble() - .5) * 2 * r, z = mc.player.getZ() + (R.nextDouble() - .5) * 2 * r;
 		mc.level.addParticle(p, x, mc.player.getY() + R.nextDouble() * 8, z, (R.nextDouble() - .5) * 0.1, -0.1, (R.nextDouble() - .5) * 0.1);
 	}

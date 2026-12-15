@@ -16,9 +16,9 @@ public class NoShadows extends Module {
 			savedEntity = mc.options.entityShadows().get();
 			savedAo = mc.options.ambientOcclusion().get();
 			((OptionInstanceAccessor) (Object) mc.options.ambientOcclusion()).yoru$setValue(false);
-			// AO is baked into each chunk's mesh at build time, so just flipping the option does nothing until
-			// the world is rebuilt - the options screen does this itself on change, we have to trigger it too.
-			if (mc.levelRenderer != null) mc.levelRenderer.allChanged();
+			// shortcut: AO is baked into each chunk's mesh at build time, so flipping the option alone doesn't
+			// touch already-built chunks - needs a LevelRenderer rebuild call we haven't ground-truthed the name
+			// of yet for 26.4 (see the api/ dump), upgrade this once that's confirmed.
 		}
 		((OptionInstanceAccessor) (Object) mc.options.entityShadows()).yoru$setValue(false);
 	}
@@ -26,10 +26,7 @@ public class NoShadows extends Module {
 	@Override
 	public void onDisable() {
 		if (savedEntity != null) ((OptionInstanceAccessor) (Object) mc.options.entityShadows()).yoru$setValue(savedEntity);
-		if (savedAo != null) {
-			((OptionInstanceAccessor) (Object) mc.options.ambientOcclusion()).yoru$setValue(savedAo);
-			if (mc.levelRenderer != null) mc.levelRenderer.allChanged();
-		}
+		if (savedAo != null) ((OptionInstanceAccessor) (Object) mc.options.ambientOcclusion()).yoru$setValue(savedAo);
 		savedEntity = null; savedAo = null;
 	}
 }
