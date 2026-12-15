@@ -32,7 +32,6 @@ public class NoShadows extends Module {
 	// already-built chunks are invalidated - the options screen triggers this same call on change.
 	private void rebuild() {
 		if (mc.level == null) return;
-		// shortcut: still need the right accessor for the live Camera instance in 26.4 (GameRenderer dump pending);
-		// stubbed no-op for now so the rest of this fix can ship - AO still flips the option, just not the already-built chunks yet.
+		mc.levelRenderer.invalidateCompiledGeometry(mc.level, mc.options, mc.gameRenderer.mainCamera(), mc.getBlockColors());
 	}
 }
