@@ -48,6 +48,11 @@ public final class Render {
 		}
 	}
 
+	/** Draws a texel rectangle of one of our own uploaded textures into (x, y, w, h). The GpuTextureView blit wants corner coordinates and 0..1 UVs. */
+	public static void tex(GuiGraphicsExtractor g, net.minecraft.client.renderer.texture.TextureResources t, int x, int y, int w, int h, int u, int v, int uw, int vh, int tw, int th) {
+		g.blit(t.textureView(), t.sampler(), x, y, x + w, y + h, u / (float) tw, (u + uw) / (float) tw, v / (float) th, (v + vh) / (float) th);
+	}
+
 	public static int alpha(int color, int a) { return (Math.max(0, Math.min(255, a)) << 24) | (color & 0xFFFFFF); }
 
 	public static int lerp(int c1, int c2, float t) {

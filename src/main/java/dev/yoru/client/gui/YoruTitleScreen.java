@@ -289,7 +289,7 @@ public class YoruTitleScreen extends Screen {
 		else { uw = (int) (iw / zoom); vh = (int) (uw / boxAspect); }
 		int u = Math.max(0, Math.min(iw - uw, (int) ((iw - uw) * (0.5f + panX))));
 		int v = Math.max(0, Math.min(ih - vh, (int) ((ih - vh) * (0.5f + panY))));
-		g.blit(tex.textureView(), tex.sampler(), 0, 0, width, height, u, v, uw, vh);
+		Render.tex(g, tex, 0, 0, width, height, u, v, uw, vh, iw, ih);
 	}
 
 	/** A looping bundled video clip, cropped (not squished) to fill the screen. Frames were pre-extracted (same quality as the source, just thinned to 12fps to keep the pack small). */
@@ -308,7 +308,7 @@ public class YoruTitleScreen extends Screen {
 	/** Same crop-to-fill as cover(), for one of our own uploaded (not resourcepack-registered) textures. */
 	private void cover(GuiGraphicsExtractor g, net.minecraft.client.renderer.texture.TextureResources tex, int iw, int ih, int x, int y, int w, int h) {
 		int[] uv = coverUv(iw, ih, w, h);
-		g.blit(tex.textureView(), tex.sampler(), x, y, w, h, uv[0], uv[1], uv[2], uv[3]);
+		Render.tex(g, tex, x, y, w, h, uv[0], uv[1], uv[2], uv[3], iw, ih);
 	}
 
 	private static int[] coverUv(int iw, int ih, int w, int h) {

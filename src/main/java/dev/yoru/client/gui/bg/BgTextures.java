@@ -73,13 +73,14 @@ public final class BgTextures {
 	public static void draw(GuiGraphicsExtractor g, String set, String layer, float x, float y, float w, float h) {
 		int[] s = MAP.get(set).sizes.get(layer);
 		TextureResources t = MAP.get(set).textures.get(layer);
-		g.blit(t.textureView(), t.sampler(), Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0, 0, s[0], s[1]);
+		dev.yoru.client.util.Render.tex(g, t, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0, 0, s[0], s[1], s[0], s[1]);
 	}
 
 	/** Draws the texel rectangle (u, v, uw, vh) of a layer into (x, y, w, h) GUI units. */
 	public static void drawRegion(GuiGraphicsExtractor g, String set, String layer, float x, float y, float w, float h, int u, int v, int uw, int vh) {
 		TextureResources t = MAP.get(set).textures.get(layer);
-		g.blit(t.textureView(), t.sampler(), Math.round(x), Math.round(y), Math.round(w), Math.round(h), u, v, uw, vh);
+		int[] s = MAP.get(set).sizes.get(layer);
+		dev.yoru.client.util.Render.tex(g, t, Math.round(x), Math.round(y), Math.round(w), Math.round(h), u, v, uw, vh, s[0], s[1]);
 	}
 
 	public static int[] size(String set, String layer) { return MAP.get(set).sizes.get(layer); }

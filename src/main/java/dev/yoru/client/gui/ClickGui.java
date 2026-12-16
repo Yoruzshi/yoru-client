@@ -633,6 +633,8 @@ public class ClickGui extends Screen {
 					Render.outline(g, tx, ty, tx + tw, ty + TILE, 6, sel ? accent(255) : LINE);
 					if (visible || (ty + TILE > clipTop && ty < clipBottom)) md.preview.paint(g, i, tx + tw / 2, ty + TILE / 2, sel);
 					String lbl = md.modes[i];
+					// pack file names ("Miku_Pack_1.0.1.zip") overlapped each other: show a short, trimmed name instead
+					if (m == PvpPacks.INSTANCE || m == dev.yoru.client.modules.SkyPacks.INSTANCE) lbl = trim(lbl.replaceAll("(?i)\\.zip$", "").replace('_', ' ').replaceAll("[ ]*\\d+(\\.\\d+)+$", ""), tw);
 					t(g, lbl, tx + (tw - w(lbl)) / 2, ty + TILE + 3, sel ? TEXT : SUB);
 					final int idx = i;
 					if (ty + TILE > clipTop && ty < clipBottom) areas.add(new Area(tx, ty, tx + tw, ty + TILE, (btn, xx, yy) -> md.pick(idx)));

@@ -96,7 +96,7 @@ public class PvpPacks extends Module {
 	private static void previewTile(GuiGraphicsExtractor g, String category, String pack, int cx, int cy) {
 		TextureResources thumb = pack.equals("Vanilla") ? null : thumb(category, pack);
 		if (thumb != null) {
-			g.blit(thumb.textureView(), thumb.sampler(), cx - 12, cy - 12, 24, 24, 0, 0, 24, 24);
+			dev.yoru.client.util.Render.tex(g, thumb, cx - 12, cy - 12, 24, 24, 0, 0, 24, 24, 24, 24);
 			return;
 		}
 		ItemStack icon = previewItem(category);
