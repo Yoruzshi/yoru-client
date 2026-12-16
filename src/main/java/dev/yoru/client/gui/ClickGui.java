@@ -247,7 +247,7 @@ public class ClickGui extends Screen {
 		String name = minecraft.getUser().getName();
 		tb(g, trim(name, SIDE - 46), x0 + 38, py + 3, TEXT);
 		t(g, "View profile", x0 + 38, py + 13, DIM);
-		areas.add(new Area(x0 + 8, py, x0 + SIDE - 8, py + 24, (b, xx, yy) -> go(View.SKINS)));
+		areas.add(new Area(x0 + 8, py, x0 + SIDE - 8, py + 24, (b, xx, yy) -> go(View.HOME)));
 	}
 
 	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
@@ -441,8 +441,9 @@ public class ClickGui extends Screen {
 		int colW = (x2 - x1 - 8) / 2;
 		int[] colY = {top - (int) scroll, top - (int) scroll};
 		if (list.isEmpty()) t(g, "Nothing here yet.", x1, top + 4, SUB);
+		int idx = 0;
 		for (Module m : list) {
-			int col = colY[0] <= colY[1] ? 0 : 1;
+			int col = idx++ % 2; // fixed column per card: opening one must never shuffle the others sideways
 			int cx = x1 + col * (colW + 8);
 			colY[col] = moduleCard(g, mx, my, m, cx, colY[col], cx + colW, top, bottom) + 6;
 		}
@@ -680,10 +681,6 @@ public class ClickGui extends Screen {
 				}
 			} else if (st instanceof Setting.Color c) {
 				int dx = x2 - 6;
-				// rainbow dot
-				drawDot(g, dx, y + 7, 5, 0, true, c.rainbow);
-				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> c.rainbow = !c.rainbow));
-				dx -= 14;
 				// white dot: saturation 0, so any hue renders white/gray
 				boolean white = !c.rainbow && c.sat < 0.05f;
 				Render.round(g, dx - 5, y + 2, dx + 5, y + 12, 5, 0xFFFFFFFF);
@@ -696,19 +693,22 @@ public class ClickGui extends Screen {
 					drawDot(g, dx, y + 7, 5, hue, false, sel);
 					if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.hue = hue; c.rainbow = false; c.sat = 0.75f; }));
 				}
-				// full-spectrum palette strip for anything in between
+				// 2D palette: hue across, white (top) to full colour (bottom) down
 				int hx2 = dx - 12, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 96);
 				if (hx2 - hx1 > 16) {
-					for (int i = hx1; i < hx2; i++) g.fill(i, y + 4, i + 1, y + 11, java.awt.Color.HSBtoRGB((i - hx1) / (float) (hx2 - hx1), 0.85f, 1f) | 0xFF000000);
-					int kx = hx1 + (int) ((hx2 - hx1) * c.hue);
-					g.fill(kx - 1, y + 2, kx + 1, y + 13, 0xFFFFFFFF);
-					if (visible) areas.add(new Area(hx1, y, hx2, y + 15, (btn, xx, yy) -> { c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; c.sat = 0.75f; }));
-					// saturation strip underneath, white (0) to full color (1) at the current hue
-					int sy = y + 18;
-					for (int i = hx1; i < hx2; i++) g.fill(i, sy, i + 1, sy + 7, java.awt.Color.HSBtoRGB(c.hue, (i - hx1) / (float) (hx2 - hx1), 1f) | 0xFF000000);
-					int skx = hx1 + (int) ((hx2 - hx1) * c.sat);
-					g.fill(skx - 1, sy - 2, skx + 1, sy + 9, 0xFFFFFFFF);
-					if (visible) areas.add(new Area(hx1, sy - 2, hx2, sy + 9, (btn, xx, yy) -> { c.sat = (float) Math.max(0, Math.min(1, (xx - hx1) / (hx2 - hx1))); c.rainbow = false; }));
+					int py1 = y + 2, py2 = y + 30;
+					for (int i = hx1; i < hx2; i++) {
+						float hh = (i - hx1) / (float) (hx2 - hx1);
+						g.fillGradient(i, py1, i + 1, py2, 0xFFFFFFFF, java.awt.Color.HSBtoRGB(hh, 1f, 1f) | 0xFF000000);
+					}
+					int kx = hx1 + (int) ((hx2 - hx1) * c.hue), ky = py1 + (int) ((py2 - py1) * c.sat);
+					Render.round(g, kx - 4, ky - 4, kx + 4, ky + 4, 4, 0xFFFFFFFF);
+					Render.round(g, kx - 3, ky - 3, kx + 3, ky + 3, 3, java.awt.Color.HSBtoRGB(c.hue, c.sat, 1f) | 0xFF000000);
+					if (visible) areas.add(new Area(hx1, py1, hx2, py2, (btn, xx, yy) -> {
+						c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1)));
+						c.sat = (float) Math.max(0, Math.min(1, (yy - py1) / (py2 - py1)));
+						c.rainbow = false;
+					}));
 				}
 			}
 			y += rowH(st);

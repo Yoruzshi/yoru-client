@@ -5,15 +5,27 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public final class Render {
 	private Render() {}
 
-	/** Filled rounded rectangle built from horizontal strips (cheap, no shader). */
+	/** Filled rounded rectangle: strips plus anti-aliased corners (edge pixels get partial alpha so circles read as circles). */
 	public static void round(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
 		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
 		g.fill(x1, y1 + r, x2, y2 - r, color);
+		int a0 = color >>> 24;
 		for (int i = 0; i < r; i++) {
-			double dy = r - i - 0.5;
-			int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
-			g.fill(x1 + inset, y1 + i, x2 - inset, y1 + i + 1, color);
-			g.fill(x1 + inset, y2 - i - 1, x2 - inset, y2 - i, color);
+			// average the corner's horizontal inset over 4 sub-rows of this pixel row
+			double inset = 0;
+			for (int k = 0; k < 4; k++) { double dy = r - i - 0.125 - 0.25 * k; inset += r - Math.sqrt(Math.max(0, r * r - dy * dy)); }
+			inset /= 4;
+			int full = (int) Math.ceil(inset);
+			int edge = Math.min(255, Math.round(a0 * (float) (full - inset)));
+			g.fill(x1 + full, y1 + i, x2 - full, y1 + i + 1, color);
+			g.fill(x1 + full, y2 - i - 1, x2 - full, y2 - i, color);
+			if (edge > 0 && full > 0) {
+				int ec = (edge << 24) | (color & 0xFFFFFF);
+				g.fill(x1 + full - 1, y1 + i, x1 + full, y1 + i + 1, ec);
+				g.fill(x2 - full, y1 + i, x2 - full + 1, y1 + i + 1, ec);
+				g.fill(x1 + full - 1, y2 - i - 1, x1 + full, y2 - i, ec);
+				g.fill(x2 - full, y2 - i - 1, x2 - full + 1, y2 - i, ec);
+			}
 		}
 	}
 
