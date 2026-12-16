@@ -683,20 +683,8 @@ public class ClickGui extends Screen {
 				}
 			} else if (st instanceof Setting.Color c) {
 				int dx = x2 - 6;
-				// white dot: saturation 0, so any hue renders white/gray
-				boolean white = !c.rainbow && c.sat < 0.05f;
-				Render.round(g, dx - 5, y + 2, dx + 5, y + 12, 5, 0xFFFFFFFF);
-				Render.outline(g, dx - 5, y + 2, dx + 5, y + 12, 5, white ? accent(255) : LINE);
-				if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.sat = 0f; c.rainbow = false; }));
-				for (int i = DOTS.length - 1; i >= 0; i--) {
-					dx -= 14;
-					float hue = DOTS[i];
-					boolean sel = !c.rainbow && c.sat >= 0.05f && Math.abs(c.hue - hue) < 0.01f;
-					drawDot(g, dx, y + 7, 5, hue, false, sel);
-					if (visible) areas.add(new Area(dx - 6, y, dx + 6, y + 15, (btn, xx, yy) -> { c.hue = hue; c.rainbow = false; c.sat = 0.75f; }));
-				}
 				// 2D palette: hue across, white (top) to full colour (bottom) down
-				int hx2 = dx - 12, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 96);
+				int hx2 = dx, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 110);
 				if (hx2 - hx1 > 16) {
 					int py1 = y + 2, py2 = y + 30;
 					for (int i = hx1; i < hx2; i++) {
