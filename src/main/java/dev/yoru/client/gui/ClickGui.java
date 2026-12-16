@@ -188,6 +188,13 @@ public class ClickGui extends Screen {
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
+		// page switch: content slides up a few px while fading in (the sidebar stays put)
+		int pageKey = view.ordinal() * 100 + (view == View.CATEGORY ? category.ordinal() : 0);
+		if (pageKey != lastPageKey) { lastPageKey = pageKey; pageStart = System.currentTimeMillis(); }
+		float pt = Math.min(1f, (System.currentTimeMillis() - pageStart) / 260f);
+		pt = 1f - (1f - pt) * (1f - pt) * (1f - pt);
+		g.pose().pushMatrix();
+		g.pose().translate(0, (1f - pt) * 8f);
 		// one broken setting/pack/icon must never crash the whole menu (or the game) - fall back to Home instead.
 		try {
 			switch (view) {
@@ -204,7 +211,12 @@ public class ClickGui extends Screen {
 			try { home(g, mx, my, x0, y0, mx1, mx2); } catch (Throwable ignored) {}
 		}
 		g.pose().popMatrix();
+		if (pt < 1f) g.fill(x0 + SIDE + 1, y0 + 4, x0 + W - 4, y0 + H - 4, Render.alpha(bgColor(), (int) ((1f - pt) * 255)));
+		g.pose().popMatrix();
 	}
+
+	private int lastPageKey = -1;
+	private long pageStart;
 
 	private void sampleFps() {
 		long now = System.currentTimeMillis();
