@@ -613,7 +613,7 @@ public class ClickGui extends Screen {
 				toggle(g, x2 - 22, y + 2, b.value);
 				if (visible) areas.add(new Area(x2 - 24, y, x2, y + 16, (btn, xx, yy) -> b.value = !b.value));
 			} else if (st instanceof Setting.Num n) {
-				int sx1 = x2 - Math.min(150, (x2 - x1) / 2 + 20), sx2 = x2 - 36;
+				int sx2 = x2 - 36, sx1 = Math.min(sx2 - 24, Math.max(x2 - Math.min(150, (x2 - x1) / 2 + 20), x1 + w(st.name) + 10));
 				double pct = (n.value - n.min) / (n.max - n.min);
 				int kx = sx1 + (int) ((sx2 - sx1) * pct);
 				Render.round(g, sx1, y + 6, sx2, y + 9, 1, 0xFF34323D);
