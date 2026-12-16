@@ -266,8 +266,15 @@ public class PvpPacks extends Module {
 		String want = String.join("|", pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
 				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
-		if (!want.equals(applied)) { applied = want; apply(want); }
+		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
+		if (!want.equals(pending)) { pending = want; settle = 0; }
+		else if (settle < SETTLE_TICKS) settle++;
+		if (settle >= SETTLE_TICKS && !want.equals(applied)) { applied = want; apply(want); }
 	}
+
+	private static final int SETTLE_TICKS = 10;
+	private String pending;
+	private int settle;
 
 	@Override
 	public void onDisable() {
