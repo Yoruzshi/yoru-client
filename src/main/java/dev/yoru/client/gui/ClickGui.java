@@ -793,12 +793,15 @@ public class ClickGui extends Screen {
 			// shortcut: rebuilt whenever the panel size changes rather than driven by autoRotate/fakeX-Y like before,
 			// so it no longer actually follows the mouse - upgrade if that flourish is missed.
 			int sw = p2 - p1 - 36, sh = bottom - 30 - (top + 8);
-			if (skinWidget == null || skinWidgetW != sw || skinWidgetH != sh) {
-				skinWidget = new net.minecraft.client.gui.components.PlayerSkinWidget(sw, sh, minecraft.getEntityModels(),
+			// The widget renders in real screen pixels and ignores this menu's pose scale (s), which is why the model
+			// floated outside its card: size and place it in screen space instead.
+			int rw = Math.max(1, Math.round(sw * s)), rh = Math.max(1, Math.round(sh * s));
+			if (skinWidget == null || skinWidgetW != rw || skinWidgetH != rh) {
+				skinWidget = new net.minecraft.client.gui.components.PlayerSkinWidget(rw, rh, minecraft.getEntityModels(),
 						minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false));
-				skinWidgetW = sw; skinWidgetH = sh;
+				skinWidgetW = rw; skinWidgetH = rh;
 			}
-			skinWidget.setPosition(p1 + 18, top + 8);
+			skinWidget.setPosition(Math.round((p1 + 18) * s), Math.round((top + 8) * s));
 			spinSkin(mx, my, p1 + 18, top + 8, sw, sh);
 			skinWidget.extractRenderState(g);
 		} else {
