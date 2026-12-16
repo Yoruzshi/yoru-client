@@ -17,7 +17,7 @@ public class GlassFloor extends Module implements World3D.Renderer {
 	private final Setting.Num radius = add(new Setting.Num("Radius", 10, 4, 24, 1));
 
 	public GlassFloor() {
-		super("Glass Block Floor", "Draws a glowing glass grid floor under your feet.", Category.VISUALS, false);
+		super("Glow Floor", "A glowing grid floor under your feet that shimmers softly. Purely visual, no blocks change.", Category.VISUALS, false);
 		INSTANCE = this;
 	}
 
@@ -28,7 +28,8 @@ public class GlassFloor extends Module implements World3D.Renderer {
 		double y = Math.floor(mc.player.getY()) + 0.02;
 		int px = (int) Math.floor(mc.player.getX()), pz = (int) Math.floor(mc.player.getZ());
 		int fill = color.rgb((int) (opacity.value * 60), 0);
-		int line = color.rgb((int) (opacity.value * 255), 0.08f);
+		float glow = 0.75f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 400.0); // slow shimmer so the floor reads as light, not as a glass block
+		int line = color.rgb((int) (opacity.value * 255 * glow), 0.08f);
 		for (int x = -r; x < r; x++) {
 			for (int z = -r; z < r; z++) {
 				double x0 = px + x, z0 = pz + z, x1 = x0 + 1, z1 = z0 + 1;

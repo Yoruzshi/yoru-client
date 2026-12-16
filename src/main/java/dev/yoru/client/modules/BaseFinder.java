@@ -55,6 +55,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 	private volatile List<Hit> hits = List.of();
 	private volatile List<Mark> marks = List.of();
 	private int timer, lastMarks;
+	private final java.util.Map<Long, Double> floorY = new java.util.HashMap<>();
 
 	public BaseFinder() { super("Chunk Finder", "Scans the chunks around you, even underground. Chunk floors with stashes, farms or crowds light up, and lines point you to them.", Category.COMBAT, true); }
 
@@ -62,7 +63,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 	public boolean singleplayerOnly() { return true; }
 
 	@Override
-	public void onDisable() { hits = List.of(); marks = List.of(); beamList = List.of(); lastMarks = 0; }
+	public void onDisable() { hits = List.of(); marks = List.of(); beamList = List.of(); lastMarks = 0; floorY.clear(); }
 
 	@Override
 	public void onTick() {
@@ -131,12 +132,13 @@ public class BaseFinder extends Module implements World3D.Renderer {
 			Draw3D.edges(pose, buf, hit.box, 0.01, 0xE0000000 | hit.color);
 		}
 		// chunk floor only (at your height), plus lines from your crosshair to stashes
-		double y = mc.player.getY() + 0.03;
 		var cam = World3D.camera();
 		var look = mc.player.getViewVector(pt);
 		double sx = cam.x + look.x * 0.6, sy = cam.y + look.y * 0.6, sz = cam.z + look.z * 0.6;
 		for (Mark mk : marks) {
 			double x0 = mk.cx * 16, z0 = mk.cz * 16;
+			// pinned where the chunk was first marked: following the player's height made the floor bob with every jump
+			double y = floorY.computeIfAbsent(key(mk.cx, mk.cz), k -> Math.floor(mc.player.getY()) + 0.03);
 			AABB floor = new AABB(x0, y, z0, x0 + 16, y + 0.02, z0 + 16);
 			int mc2 = (mk.color == STASH ? stashColor : susColor).rgb(255, 0) & 0xFFFFFF;
 			int fa = Math.max(0x22, Math.min(0xB0, (int) (opacity.value * 255 * 1.2)));
