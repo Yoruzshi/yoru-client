@@ -36,15 +36,22 @@ public final class Render {
 		g.fill(x1 + r, y2 - 1, x2 - r, y2, color);
 		g.fill(x1, y1 + r, x1 + 1, y2 - r, color);
 		g.fill(x2 - 1, y1 + r, x2, y2 - r, color);
-		for (int i = 0; i < r; i++) {
-			double dy = r - i - 0.5;
-			int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
-			int next = i + 1 < r ? (int) Math.round(r - Math.sqrt(r * r - (r - i - 1.5) * (r - i - 1.5))) : 0;
-			int len = Math.max(1, inset - next);
-			g.fill(x1 + inset - len + 1, y1 + i, x1 + inset + 1, y1 + i + 1, color);
-			g.fill(x2 - inset - 1, y1 + i, x2 - inset + len - 1, y1 + i + 1, color);
-			g.fill(x1 + inset - len + 1, y2 - i - 1, x1 + inset + 1, y2 - i, color);
-			g.fill(x2 - inset - 1, y2 - i - 1, x2 - inset + len - 1, y2 - i, color);
+		int a0 = color >>> 24;
+		// anti-aliased corner ring: coverage of each pixel between radius r-1 and r (3x3 samples)
+		for (int i = 0; i < r; i++) for (int j = 0; j < r; j++) {
+			double d = Math.hypot(r - j - 0.5, r - i - 0.5);
+			if (d < r - 1.8 || d > r + 0.8) continue;
+			int hit = 0;
+			for (int sy = 0; sy < 3; sy++) for (int sx = 0; sx < 3; sx++) {
+				double dd = Math.hypot(r - j - (sx + 0.5) / 3, r - i - (sy + 0.5) / 3);
+				if (dd <= r && dd > r - 1) hit++;
+			}
+			if (hit == 0) continue;
+			int c = ((a0 * hit / 9) << 24) | (color & 0xFFFFFF);
+			g.fill(x1 + j, y1 + i, x1 + j + 1, y1 + i + 1, c);
+			g.fill(x2 - j - 1, y1 + i, x2 - j, y1 + i + 1, c);
+			g.fill(x1 + j, y2 - i - 1, x1 + j + 1, y2 - i, c);
+			g.fill(x2 - j - 1, y2 - i - 1, x2 - j, y2 - i, c);
 		}
 	}
 
