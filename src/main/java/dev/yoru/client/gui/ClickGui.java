@@ -76,7 +76,15 @@ public class ClickGui extends Screen {
 
 	private static Style font(String name) { return Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(YoruClient.ID, name))); }
 
-	public ClickGui() { super(Component.literal("Yoru")); }
+	// last page shown, so reopening the menu lands where you left (e.g. on Sky) instead of Home
+	private static View lastView = View.HOME;
+	private static Category lastCategory = Category.VISUALS;
+
+	public ClickGui() {
+		super(Component.literal("Yoru"));
+		view = lastView;
+		category = lastCategory;
+	}
 
 	/** Opens straight on a category, optionally with a module's settings expanded. */
 	public ClickGui(Category category, Module expand) {
@@ -189,6 +197,7 @@ public class ClickGui extends Screen {
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
 		// page switch: content slides up a few px while fading in (the sidebar stays put)
 		int pageKey = view.ordinal() * 100 + (view == View.CATEGORY ? category.ordinal() : 0);
+		lastView = view; lastCategory = category;
 		if (pageKey != lastPageKey) { lastPageKey = pageKey; pageStart = System.currentTimeMillis(); }
 		float pt = Math.min(1f, (System.currentTimeMillis() - pageStart) / 260f);
 		pt = 1f - (1f - pt) * (1f - pt) * (1f - pt);
