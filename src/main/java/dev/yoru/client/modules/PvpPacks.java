@@ -94,7 +94,7 @@ public class PvpPacks extends Module {
 
 	/** One gallery tile: the pack's real texture if we could sample one, otherwise the plain item icon. */
 	private static void previewTile(GuiGraphicsExtractor g, String category, String pack, int cx, int cy) {
-		TextureResources thumb = pack.equals("Vanilla") ? null : thumb(category, pack);
+		TextureResources thumb = thumb(category, pack);
 		if (thumb != null) {
 			dev.yoru.client.util.Render.tex(g, thumb, cx - 12, cy - 12, 24, 24, 0, 0, 24, 24, 24, 24);
 			return;
@@ -118,26 +118,41 @@ public class PvpPacks extends Module {
 		return t;
 	}
 
-	private static String thumbSource(String category) {
+	/** Files that show what this picker changes, best first; the first one the pack actually has becomes its tile. */
+	private static String[] thumbSources(String category) {
+		String m = "assets/minecraft/textures/";
 		return switch (category) {
-			case "Pickaxe" -> "assets/minecraft/textures/item/diamond_pickaxe.png";
-			case "Totem" -> "assets/minecraft/textures/item/totem_of_undying.png";
-			case "Crystal" -> "assets/minecraft/textures/entity/end_crystal/end_crystal.png";
-			case "Golden Apple" -> "assets/minecraft/textures/item/golden_apple.png";
-			case "Ender Pearl" -> "assets/minecraft/textures/item/ender_pearl.png";
-			case "Obsidian" -> "assets/minecraft/textures/block/obsidian.png";
-			case "Armor" -> "assets/minecraft/textures/models/armor/diamond_layer_1.png";
-			case "Inventory" -> "assets/minecraft/textures/gui/sprites/container/inventory.png";
-			case "HUD" -> "assets/minecraft/textures/gui/sprites/hud/crosshair.png";
-			case "Sky" -> "assets/minecraft/textures/environment/sun.png";
-			default -> null;
+			case "Pickaxe" -> new String[]{m + "item/netherite_pickaxe.png", m + "item/diamond_pickaxe.png", m + "item/iron_pickaxe.png"};
+			case "Totem" -> new String[]{m + "item/totem_of_undying.png"};
+			case "Crystal" -> new String[]{m + "item/end_crystal.png", m + "entity/end_crystal/end_crystal.png"};
+			case "Golden Apple" -> new String[]{m + "item/golden_apple.png"};
+			case "Ender Pearl" -> new String[]{m + "item/ender_pearl.png"};
+			case "Obsidian" -> new String[]{m + "block/obsidian.png"};
+			case "Armor" -> new String[]{m + "item/diamond_chestplate.png", m + "item/netherite_chestplate.png", m + "item/iron_chestplate.png"};
+			case "Inventory" -> new String[]{m + "gui/container/inventory.png", m + "gui/sprites/container/inventory.png", m + "gui/sprites/container/slot.png"};
+			case "HUD" -> new String[]{m + "gui/sprites/hud/heart/full.png", m + "gui/sprites/hud/food/full.png", m + "gui/sprites/hud/crosshair.png", m + "gui/sprites/hud/hotbar.png"};
+			case "Sky" -> new String[]{m + "environment/sun.png"};
+			default -> new String[0];
 		};
 	}
 
+	/** Same file from the game's own vanilla assets, so the "Vanilla" tile stays vanilla whatever pack is applied. */
+	private static byte[] readVanilla(String rel) {
+		try {
+			var id = net.minecraft.resources.Identifier.withDefaultNamespace(rel.substring("assets/minecraft/".length()));
+			var in = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, id);
+			if (in == null) return null;
+			try (var is = in.get()) { return is.readAllBytes(); }
+		} catch (Exception e) { return null; }
+	}
+
 	private static TextureResources buildThumb(String category, String pack) {
-		String rel = thumbSource(category);
-		byte[] bytes = rel == null ? null : readAsset(packsDir().resolve(pack), rel);
-		if (bytes == null && category.equals("Sky")) bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); // OptiFine-only skies have no sun.png
+		byte[] bytes = null;
+		for (String rel : thumbSources(category)) {
+			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
+			if (bytes != null) break;
+		}
+		if (bytes == null && category.equals("Sky") && !pack.equals("Vanilla")) bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); // OptiFine-only skies have no sun.png
 		if (bytes == null) return null;
 		try (NativeImage full = NativeImage.read(bytes)) {
 			int n = 24, fw = full.getWidth(), fh = Math.min(full.getHeight(), fw); // ignore animation frames below the first square
