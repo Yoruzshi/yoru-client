@@ -56,36 +56,12 @@ def sanitize_pack_bytes(data, label):
                 meta = json.loads(content.decode("utf-8-sig"))
                 pack = meta.get("pack")
                 if isinstance(pack, dict):
-                    fmt = pack.get("pack_format")
-                    supported = pack.get("supported_formats")
-                    low = high = None
-                    if isinstance(supported, list) and supported:
-                        low, high = supported[0], supported[-1]
-                    elif isinstance(supported, dict):
-                        low = supported.get("min_inclusive")
-                        high = supported.get("max_inclusive")
-                    elif isinstance(supported, (int, float)) and not isinstance(supported, bool):
-                        low = high = supported
-                    if low is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
-                        low = int(fmt)
-                    if high is None and isinstance(fmt, (int, float)) and not isinstance(fmt, bool):
-                        high = int(fmt)
-                    if isinstance(low, (int, float)) and float(low).is_integer():
-                        low = int(low)
-                    if isinstance(high, (int, float)) and float(high).is_integer():
-                        high = int(high)
-                    changed = False
-                    if low is not None and "min_format" not in pack:
-                        pack["min_format"] = low
-                        changed = True
-                    if high is not None and "max_format" not in pack:
-                        pack["max_format"] = high
-                        changed = True
-                    if isinstance(low, (int, float)) and low >= 65 and "supported_formats" in pack:
-                        pack.pop("supported_formats", None)
-                        changed = True
-                    if changed:
-                        content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
+                    # the shape 26.4 accepts without flagging the pack red (same as Elfaria): pack_format 64 + a wide supported range, no min/max_format
+                    pack["pack_format"] = 64
+                    pack["supported_formats"] = {"min_inclusive": 30, "max_inclusive": 999}
+                    pack.pop("min_format", None)
+                    pack.pop("max_format", None)
+                    content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
             repaired.append((name, content))
         out = io.BytesIO()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
