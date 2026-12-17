@@ -96,7 +96,7 @@ public class YoruClient implements ClientModInitializer {
 		boolean pollKeys = mc.gui.screen() == null && mc.level != null;
 		for (Module m : ModuleManager.MODULES) {
 			if (pollKeys && m.keyBind >= 0) {
-				boolean down = InputConstants.isKeyDown(m.keyBind) && (Module.heldMods() == m.keyMods || Module.modBit(m.keyBind) != 0);
+				boolean down = m.comboDown();
 				if (down && !m.keyWasDown) m.toggle();
 				m.keyWasDown = down;
 			}

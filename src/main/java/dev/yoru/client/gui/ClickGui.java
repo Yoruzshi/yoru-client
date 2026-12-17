@@ -56,7 +56,7 @@ public class ClickGui extends Screen {
 	private Category category = Category.VISUALS;
 	private Module expanded;
 	private Module capturingKeyFor;
-	private int pendingMod = -1;
+	private final List<Integer> capKeys = new ArrayList<>();
 	private String search = "";
 	private double scroll;
 	private float open;
@@ -593,18 +593,12 @@ public class ClickGui extends Screen {
 			String label;
 			if (capturing) label = "press a key...";
 			else if (m.keyBind < 0) label = "+";
-			else {
-				// a key code that can't be named shouldn't take the whole settings panel down with it (the crash
-				// guard around the view switch would silently bounce back to Home, looking like the button does nothing).
-				try { label = InputConstants.Type.KEYBOARD.getOrCreate(m.keyBind).getDisplayName().getString(); }
-				catch (Throwable ignored) { label = "key " + m.keyBind; }
-				label = Module.modsLabel(m.keyMods) + label;
-			}
+			else label = m.bindLabel();
 			int bw = Math.max(26, w(label) + 14), bx = x2 - bw;
 			boolean hov = Render.hover(mx, my, bx, y, x2, y + 16);
 			Render.round(g, bx, y, x2, y + 16, 6, capturing ? accent(200) : hov ? 0x30FFFFFF : 0x18FFFFFF);
 			g.centeredText(font, Component.literal(label).withStyle(UI), bx + bw / 2, y + 4, capturing ? 0xFF0B0B10 : TEXT);
-			if (visible) areas.add(new Area(bx, y, x2, y + 16, (btn, xx, yy) -> { if (btn == 1) { m.keyBind = -1; m.keyMods = 0; } else { capturingKeyFor = m; pendingMod = -1; } }));
+			if (visible) areas.add(new Area(bx, y, x2, y + 16, (btn, xx, yy) -> { if (btn == 1) { m.keyBind = -1; m.keyExtra = new int[0]; } else { capturingKeyFor = m; capKeys.clear(); } }));
 			y += 20;
 		}
 		for (Setting st : m.settings) {
@@ -935,11 +929,8 @@ public class ClickGui extends Screen {
 	public boolean keyPressed(KeyEvent e) {
 		if (capturingKeyFor != null) {
 			if (e.key() == InputConstants.KEY_ESCAPE) { capturingKeyFor = null; return true; }
-			// a modifier alone waits: it becomes the bind only if released without another key (so Alt + F3 is possible)
-			if (Module.modBit(e.key()) != 0) { pendingMod = e.key(); return true; }
-			capturingKeyFor.keyBind = e.key();
-			capturingKeyFor.keyMods = Module.heldMods();
-			capturingKeyFor = null;
+			// keys are collected while held; the bind is committed when the first one is released
+			if (!capKeys.contains(e.key())) capKeys.add(e.key());
 			return true;
 		}
 		if (e.key() == InputConstants.KEY_ESCAPE && hudEditor) { hudEditor = false; return true; }
@@ -951,9 +942,9 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean keyReleased(KeyEvent e) {
-		if (capturingKeyFor != null && pendingMod == e.key()) {
-			capturingKeyFor.keyBind = e.key();
-			capturingKeyFor.keyMods = 0;
+		if (capturingKeyFor != null && !capKeys.isEmpty()) {
+			capturingKeyFor.keyBind = capKeys.get(capKeys.size() - 1);
+			capturingKeyFor.keyExtra = capKeys.subList(0, capKeys.size() - 1).stream().mapToInt(Integer::intValue).toArray();
 			capturingKeyFor = null;
 			return true;
 		}

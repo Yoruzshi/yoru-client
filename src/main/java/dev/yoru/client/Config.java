@@ -35,7 +35,7 @@ public final class Config {
 				}
 				m.setEnabled(o.get("enabled").getAsBoolean());
 				if (o.has("key")) m.keyBind = o.get("key").getAsInt();
-				if (o.has("mods")) m.keyMods = o.get("mods").getAsInt();
+				if (o.has("extra")) m.keyExtra = java.util.stream.StreamSupport.stream(o.getAsJsonArray("extra").spliterator(), false).mapToInt(x -> x.getAsInt()).toArray();
 			}
 		} catch (Exception e) {
 			YoruClient.LOG.error("Could not read Yoru config, using defaults", e);
@@ -48,7 +48,7 @@ public final class Config {
 			JsonObject o = new JsonObject();
 			o.addProperty("enabled", m.isEnabled());
 			o.addProperty("key", m.keyBind);
-			o.addProperty("mods", m.keyMods);
+			var ex = new com.google.gson.JsonArray(); for (int k : m.keyExtra) ex.add(k); o.add("extra", ex);
 			JsonObject s = new JsonObject();
 			for (Setting st : m.settings) s.add(st.name, st.save());
 			o.add("settings", s);
