@@ -7,6 +7,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.yoru.client.modules.ItemScroller;
+import dev.yoru.client.modules.SlotHighlighter;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +19,16 @@ import net.minecraft.world.inventory.Slot;
 @Mixin(SlotWidget.class)
 public abstract class AbstractContainerScreenMixin {
 	@Shadow public abstract Slot slot();
+
+	// fills the slot before the item is drawn on top of it
+	@Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
+	private void yoru$highlight(net.minecraft.client.gui.GuiGraphicsExtractor g, CallbackInfo ci) {
+		if (SlotHighlighter.INSTANCE == null || !SlotHighlighter.INSTANCE.isEnabled() || slot() == null) return;
+		int c = SlotHighlighter.INSTANCE.colorFor(slot().getItem());
+		if (c == 0) return;
+		var w = (net.minecraft.client.gui.components.AbstractWidget) (Object) this;
+		g.fill(w.getX(), w.getY(), w.getX() + 16, w.getY() + 16, c);
+	}
 
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void yoru$scroll(double mouseX, double mouseY, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
