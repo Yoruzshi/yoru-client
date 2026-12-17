@@ -359,6 +359,11 @@ public class PvpPacks extends Module {
 		if (meta == null) meta = new JsonObject();
 		JsonObject pack = meta.has("pack") ? meta.getAsJsonObject("pack") : new JsonObject();
 		pack.addProperty("description", "Yoru PvP mix: " + want.replace("|", " + "));
+		// the source pack's own format (e.g. 18/34) made 26.4 reject the mix ("requires a supported_formats field"), so packs from older versions never applied
+		pack.addProperty("pack_format", 64);
+		pack.remove("min_format"); pack.remove("max_format");
+		JsonObject sf = new JsonObject(); sf.addProperty("min_inclusive", 30); sf.addProperty("max_inclusive", 999);
+		pack.add("supported_formats", sf);
 		meta = new JsonObject();
 		meta.add("pack", pack); // overlays dropped: their files were already merged into the base folders
 		Files.writeString(dir.resolve("pack.mcmeta"), meta.toString());
