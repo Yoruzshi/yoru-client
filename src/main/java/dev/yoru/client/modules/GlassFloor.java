@@ -17,7 +17,7 @@ public class GlassFloor extends Module implements World3D.Renderer {
 	private final Setting.Num radius = add(new Setting.Num("Radius", 10, 4, 24, 1));
 
 	public GlassFloor() {
-		super("Glow Floor", "A glowing grid floor under your feet that shimmers softly. Purely visual, no blocks change.", Category.VISUALS, false);
+		super("Glass Floor", "A glass floor under your feet that shimmers and reflects the sky. Purely visual, no blocks change.", Category.VISUALS, false);
 		INSTANCE = this;
 	}
 

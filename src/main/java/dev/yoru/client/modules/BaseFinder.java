@@ -44,6 +44,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 	private final Setting.Num opacity = add(new Setting.Num("Opacity", 0.18, 0.1, 1, 0.05));
 	private final Setting.Color stashColor = add(new Setting.Color("Stash color", 0.93f, false));
 	private final Setting.Color susColor = add(new Setting.Color("Suspicious color", 0.6f, false));
+	private final Setting.Bool borderOnly = add(new Setting.Bool("Border only", false));
 	private final Setting.Bool beams = add(new Setting.Bool("Storage beams", true));
 	private final Setting.Bool espTracers = add(new Setting.Bool("Storage tracers", false));
 
@@ -143,7 +144,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 			int mc2 = (mk.color == STASH ? stashColor : susColor).rgb(255, 0) & 0xFFFFFF;
 			int fa = Math.max(0x22, Math.min(0xB0, (int) (opacity.value * 255 * 1.2)));
 			// filled floor split into 16 one-block tiles with gaps, like a grid
-			for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {
+			for (int i = 0; i < 4 && !borderOnly.value; i++) for (int j = 0; j < 4; j++) {
 				AABB tile = new AABB(x0 + i * 4 + 0.08, y, z0 + j * 4 + 0.08, x0 + i * 4 + 3.92, y + 0.02, z0 + j * 4 + 3.92);
 				Draw3D.box(pose, buf, tile, fa << 24 | mc2);
 			}

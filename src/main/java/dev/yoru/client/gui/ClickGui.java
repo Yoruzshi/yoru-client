@@ -744,34 +744,8 @@ public class ClickGui extends Screen {
 	private Cosmetic selectedCos;
 	private boolean autoRotate = true;
 	private double cosScroll;
-	private net.minecraft.client.gui.components.PlayerSkinWidget skinWidget;
-	private int skinWidgetW = -1, skinWidgetH = -1;
-	// shortcut: PlayerSkinWidget only turns via its own private rotationX/Y fields (onDrag is protected, no public
-	// rotate API), so this reflects into them directly; if the field names ever change this just silently stops
-	// spinning instead of crashing.
-	private java.lang.reflect.Field skinRotX, skinRotY;
-	private boolean skinRotFailed;
-
-	private void spinSkin(int mx, int my, int wx, int wy, int ww, int wh) {
-		if (skinRotFailed) return;
-		try {
-			if (skinRotX == null) {
-				skinRotX = net.minecraft.client.gui.components.PlayerSkinWidget.class.getDeclaredField("rotationX");
-				skinRotY = net.minecraft.client.gui.components.PlayerSkinWidget.class.getDeclaredField("rotationY");
-				skinRotX.setAccessible(true);
-				skinRotY.setAccessible(true);
-			}
-			if (autoRotate) {
-				skinRotY.setFloat(skinWidget, (skinRotY.getFloat(skinWidget) + 1.2f) % 360f);
-			} else {
-				// "follow mouse": turn toward the cursor's offset from the preview's center, clamped like a head-turn
-				float yaw = (float) Math.max(-50, Math.min(50, (mx - (wx + ww / 2.0)) * 0.6));
-				float pitch = (float) Math.max(-20, Math.min(30, (my - (wy + wh / 2.0)) * 0.3));
-				skinRotY.setFloat(skinWidget, yaw);
-				skinRotX.setFloat(skinWidget, pitch);
-			}
-		} catch (ReflectiveOperationException e) { skinRotFailed = true; }
-	}
+	private float skinSpin;
+	@SuppressWarnings("unused") private boolean skinPreviewFailed;
 
 	private void skins(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
 		int top = header(g, mx, my, y0, x1, x2, "Skins", "Your look, cosmetics and 4D models", false);
@@ -782,22 +756,26 @@ public class ClickGui extends Screen {
 		card(g, p1, top, p2, bottom);
 		Render.round(g, p1 + 18, bottom - 40, p2 - 18, bottom - 32, 4, accent(40));
 		if (minecraft.player != null) {
-			// 26.4 removed InventoryScreen's static mouse-follow helper entirely; PlayerSkinWidget (already used for
-			// the title screen's own preview) is the closest replacement, so build one sized to this panel.
-			// shortcut: rebuilt whenever the panel size changes rather than driven by autoRotate/fakeX-Y like before,
-			// so it no longer actually follows the mouse - upgrade if that flourish is missed.
+			// The real player entity through the entity renderer, so the cosmetic layers (wings, halo, hats...) show up and
+			// follow the toggles live; PlayerSkinWidget used a bare model without any of them.
+			// The preview renders in real screen pixels and ignores this menu's pose scale (s), so it is sized and placed in screen space.
 			int sw = p2 - p1 - 36, sh = bottom - 30 - (top + 8);
-			// The widget renders in real screen pixels and ignores this menu's pose scale (s), which is why the model
-			// floated outside its card: size and place it in screen space instead.
-			int rw = Math.max(1, Math.round(sw * s)), rh = Math.max(1, Math.round(sh * s));
-			if (skinWidget == null || skinWidgetW != rw || skinWidgetH != rh) {
-				skinWidget = new net.minecraft.client.gui.components.PlayerSkinWidget(rw, rh, minecraft.getEntityModels(),
-						minecraft.getSkinManager().createLookup(minecraft.getGameProfile(), false));
-				skinWidgetW = rw; skinWidgetH = rh;
-			}
-			skinWidget.setPosition(Math.round((p1 + 18) * s), Math.round((top + 8) * s));
-			spinSkin(mx, my, p1 + 18, top + 8, sw, sh);
-			skinWidget.extractRenderState(g);
+			int ex0 = Math.round((p1 + 18) * s), ey0 = Math.round((top + 8) * s), ex1 = Math.round((p1 + 18 + sw) * s), ey1 = Math.round((top + 8 + sh) * s);
+			try {
+				var st = (net.minecraft.client.renderer.entity.state.LivingEntityRenderState) minecraft.getEntityRenderDispatcher().extractEntity(minecraft.player, 1.0F);
+				st.shadowPieces.clear();
+				st.outlineColor = 0;
+				st.displayFireAnimation = false;
+				st.nameTag = null;
+				if (autoRotate) skinSpin = (skinSpin + 1.6f) % 360f;
+				else skinSpin = (float) Math.max(-50, Math.min(50, (mx - (p1 + 18 + sw / 2.0)) * 0.6));
+				st.bodyRot = 180f + skinSpin;
+				st.yRot = 180f + skinSpin;
+				st.xRot = 0f;
+				float scale = (ey1 - ey0) / (Math.max(0.5f, st.boundingBoxHeight) * 1.25f);
+				var rot = new org.joml.Quaternionf().rotateZ((float) Math.PI);
+				g.entity(st, scale, new org.joml.Vector3f(0, st.boundingBoxHeight / 2f, 0), rot, new org.joml.Quaternionf(), ex0, ey0, ex1, ey1);
+			} catch (RuntimeException e) { skinPreviewFailed = true; }
 		} else {
 			g.centeredText(font, Component.literal("Join a world").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2 - 10, SUB);
 			g.centeredText(font, Component.literal("to see your skin").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2, SUB);
