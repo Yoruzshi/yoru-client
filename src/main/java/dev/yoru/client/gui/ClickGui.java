@@ -56,6 +56,7 @@ public class ClickGui extends Screen {
 	private Category category = Category.VISUALS;
 	private Module expanded;
 	private Module capturingKeyFor;
+	private int pendingMod = -1;
 	private String search = "";
 	private double scroll;
 	private float open;
@@ -597,12 +598,13 @@ public class ClickGui extends Screen {
 				// guard around the view switch would silently bounce back to Home, looking like the button does nothing).
 				try { label = InputConstants.Type.KEYBOARD.getOrCreate(m.keyBind).getDisplayName().getString(); }
 				catch (Throwable ignored) { label = "key " + m.keyBind; }
+				label = Module.modsLabel(m.keyMods) + label;
 			}
 			int bw = Math.max(26, w(label) + 14), bx = x2 - bw;
 			boolean hov = Render.hover(mx, my, bx, y, x2, y + 16);
 			Render.round(g, bx, y, x2, y + 16, 6, capturing ? accent(200) : hov ? 0x30FFFFFF : 0x18FFFFFF);
 			g.centeredText(font, Component.literal(label).withStyle(UI), bx + bw / 2, y + 4, capturing ? 0xFF0B0B10 : TEXT);
-			if (visible) areas.add(new Area(bx, y, x2, y + 16, (btn, xx, yy) -> { if (btn == 1) m.keyBind = -1; else capturingKeyFor = m; }));
+			if (visible) areas.add(new Area(bx, y, x2, y + 16, (btn, xx, yy) -> { if (btn == 1) { m.keyBind = -1; m.keyMods = 0; } else { capturingKeyFor = m; pendingMod = -1; } }));
 			y += 20;
 		}
 		for (Setting st : m.settings) {
@@ -932,7 +934,11 @@ public class ClickGui extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent e) {
 		if (capturingKeyFor != null) {
-			if (e.key() != InputConstants.KEY_ESCAPE) capturingKeyFor.keyBind = e.key();
+			if (e.key() == InputConstants.KEY_ESCAPE) { capturingKeyFor = null; return true; }
+			// a modifier alone waits: it becomes the bind only if released without another key (so Alt + F3 is possible)
+			if (Module.modBit(e.key()) != 0) { pendingMod = e.key(); return true; }
+			capturingKeyFor.keyBind = e.key();
+			capturingKeyFor.keyMods = Module.heldMods();
 			capturingKeyFor = null;
 			return true;
 		}
@@ -941,6 +947,17 @@ public class ClickGui extends Screen {
 		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
 		if (YoruClient.menuKey.matches(e) && search.isEmpty()) { onClose(); return true; }
 		return super.keyPressed(e);
+	}
+
+	@Override
+	public boolean keyReleased(KeyEvent e) {
+		if (capturingKeyFor != null && pendingMod == e.key()) {
+			capturingKeyFor.keyBind = e.key();
+			capturingKeyFor.keyMods = 0;
+			capturingKeyFor = null;
+			return true;
+		}
+		return super.keyReleased(e);
 	}
 
 	@Override
