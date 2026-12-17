@@ -599,12 +599,19 @@ public class ClickGui extends Screen {
 		for (Setting st : m.settings) {
 			if (st.hidden) continue;
 			boolean visible = y + 16 > clipTop && y < clipBottom;
-			t(g, st.name, x1, y + 4, 0xFFD4D2DE);
+			boolean rs = st instanceof Setting.Num rn && rn.resettable;
+			t(g, st.name, rs ? x1 + 12 : x1, y + 4, 0xFFD4D2DE);
+			if (rs) {
+				Setting.Num rn = (Setting.Num) st;
+				boolean rh = Render.hover(mx, my, x1 - 2, y, x1 + 10, y + 16);
+				t(g, "↺", x1, y + 4, rh ? 0xFFFFFFFF : SUB);
+				if (visible) areas.add(new Area(x1 - 2, y, x1 + 10, y + 16, (btn, xx, yy) -> rn.reset()));
+			}
 			if (st instanceof Setting.Bool b) {
 				toggle(g, x2 - 22, y + 2, b.value);
 				if (visible) areas.add(new Area(x2 - 24, y, x2, y + 16, (btn, xx, yy) -> b.value = !b.value));
 			} else if (st instanceof Setting.Num n) {
-				int sx2 = x2 - 36, sx1 = Math.min(sx2 - 24, Math.max(x2 - Math.min(150, (x2 - x1) / 2 + 20), x1 + w(st.name) + 10));
+				int sx2 = x2 - 36, sx1 = Math.min(sx2 - 24, Math.max(x2 - Math.min(150, (x2 - x1) / 2 + 20), x1 + w(st.name) + (rs ? 22 : 10)));
 				double pct = (n.value - n.min) / (n.max - n.min);
 				int kx = sx1 + (int) ((sx2 - sx1) * pct);
 				Render.round(g, sx1, y + 6, sx2, y + 9, 1, 0xFF34323D);
@@ -686,9 +693,8 @@ public class ClickGui extends Screen {
 					Render.round(g, kx - 4, ky - 4, kx + 4, ky + 4, 4, 0xFFFFFFFF);
 					Render.round(g, kx - 3, ky - 3, kx + 3, ky + 3, 3, java.awt.Color.HSBtoRGB(c.hue, c.sat, 1f) | 0xFF000000);
 					if (visible) areas.add(new Area(hx1, py1, hx2, py2, (btn, xx, yy) -> {
-						c.hue = (float) Math.max(0, Math.min(0.999, (xx - hx1) / (hx2 - hx1)));
-						c.sat = (float) Math.max(0, Math.min(1, (yy - py1) / (py2 - py1)));
-						c.rainbow = false;
+						dragColor = c; palX1 = hx1; palX2 = hx2; palY1 = py1; palY2 = py2;
+						pickColor(xx, yy);
 					}));
 				}
 			}
@@ -718,6 +724,15 @@ public class ClickGui extends Screen {
 	private static String format(Setting.Num n) {
 		if (n.min == 0 && n.max == 1) return Math.round(n.value * 100) + "%";
 		return n.step >= 1 ? String.valueOf(n.i()) : String.format(Locale.ROOT, "%.2f", n.value);
+	}
+
+	private Setting.Color dragColor;
+	private int palX1, palX2, palY1, palY2;
+
+	private void pickColor(double xx, double yy) {
+		dragColor.hue = (float) Math.max(0, Math.min(0.999, (xx - palX1) / (palX2 - palX1)));
+		dragColor.sat = (float) Math.max(0, Math.min(1, (yy - palY1) / (palY2 - palY1)));
+		dragColor.rainbow = false;
 	}
 
 	private void dragTo(double mx) {
@@ -903,6 +918,7 @@ public class ClickGui extends Screen {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
 		if (dragNum != null) { dragTo(v(e.x())); return true; }
+		if (dragColor != null) { pickColor(v(e.x()), v(e.y())); return true; }
 		if (dragHud != null) {
 			double fw = Math.max(1, width - dragHud.w * dragHud.scale.value), fh = Math.max(1, height - dragHud.h * dragHud.scale.value);
 			dragHud.x.set((e.x() - dragOffX) / fw);
@@ -915,6 +931,7 @@ public class ClickGui extends Screen {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent e) {
 		dragNum = null;
+		dragColor = null;
 		dragHud = null;
 		return super.mouseReleased(e);
 	}

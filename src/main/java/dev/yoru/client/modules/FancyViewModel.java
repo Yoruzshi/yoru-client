@@ -10,9 +10,9 @@ import dev.yoru.client.module.Setting;
 public class FancyViewModel extends Module {
 	public static FancyViewModel INSTANCE;
 	private final Setting.Num scale = add(new Setting.Num("Scale", 1, 0.5, 1.5, 0.02));
-	private final Setting.Num x = add(new Setting.Num("X offset", 0, -0.5, 0.5, 0.01));
-	private final Setting.Num y = add(new Setting.Num("Y offset", 0, -0.5, 0.5, 0.01));
-	private final Setting.Num z = add(new Setting.Num("Z offset", 0, -0.5, 0.5, 0.01));
+	private final Setting.Num x = add(new Setting.Num("X offset", 0, -0.5, 0.5, 0.01).resettable());
+	private final Setting.Num y = add(new Setting.Num("Y offset", 0, -0.5, 0.5, 0.01).resettable());
+	private final Setting.Num z = add(new Setting.Num("Z offset", 0, -0.5, 0.5, 0.01).resettable());
 	private final Setting.Bool breathe = add(new Setting.Bool("Breathe", true));
 	private final Setting.Num breatheSpeed = add(new Setting.Num("Breathe speed", 1, 0.2, 3, 0.1));
 	private final Setting.Num breatheAmount = add(new Setting.Num("Breathe amount", 0.02, 0, 0.08, 0.005));
