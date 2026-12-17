@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 public class Capes extends Module {
 	public static Capes INSTANCE;
 	public final Setting.Mode design = add(new Setting.Mode("Cape", 0, CapePainter.NAMES).tiles(this::preview));
+	public final Setting.Bool hide = add(new Setting.Bool("No cape at all", false));
 	public final Setting.Bool elytra = add(new Setting.Bool("On elytra too", true));
 
 	public Capes() {
@@ -34,7 +35,9 @@ public class Capes extends Module {
 
 	/** Swaps the cape (and elytra) of a skin when the module is on and the textures are uploaded. */
 	public PlayerSkin apply(PlayerSkin skin) {
-		if (!isEnabled() || skin == null || !ready()) return skin;
+		if (!isEnabled() || skin == null) return skin;
+		if (hide.value) return new PlayerSkin(skin.body(), null, elytra.value ? null : skin.elytra(), skin.model(), skin.secure()); // hides your real Mojang cape too
+		if (!ready()) return skin;
 		var id = BgTextures.id("capes", "c" + design.index);
 		ClientAsset.Texture tex = new ClientAsset.ResourceTexture(id, id);
 		return new PlayerSkin(skin.body(), tex, elytra.value ? tex : skin.elytra(), skin.model(), skin.secure());

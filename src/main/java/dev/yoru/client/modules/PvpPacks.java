@@ -95,6 +95,8 @@ public class PvpPacks extends Module {
 	/** One gallery tile: the pack's real texture if we could sample one, otherwise the plain item icon. */
 	private static void previewTile(GuiGraphicsExtractor g, String category, String pack, int cx, int cy) {
 		TextureResources thumb = thumb(category, pack);
+		// sun/moon/sky pngs are light-on-transparent and vanished on the dark tile (the "black square"), so give them a sky to sit on
+		if (category.equals("Sky")) g.fillGradient(cx - 13, cy - 13, cx + 13, cy + 13, 0xFF2E6FD8, 0xFF9CCBFF);
 		if (thumb != null) {
 			dev.yoru.client.util.Render.tex(g, thumb, cx - 12, cy - 12, 24, 24, 0, 0, 24, 24, 24, 24);
 			return;
@@ -288,7 +290,7 @@ public class PvpPacks extends Module {
 		if (settle >= SETTLE_TICKS && !want.equals(applied)) { applied = want; apply(want); }
 	}
 
-	private static final int SETTLE_TICKS = 10;
+	private static final int SETTLE_TICKS = 3;
 	private String pending;
 	private int settle;
 
