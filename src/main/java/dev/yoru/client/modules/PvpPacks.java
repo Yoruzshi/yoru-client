@@ -140,9 +140,10 @@ public class PvpPacks extends Module {
 	private static byte[] readVanilla(String rel) {
 		try {
 			var id = net.minecraft.resources.Identifier.withDefaultNamespace(rel.substring("assets/minecraft/".length()));
-			var in = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, id);
-			if (in == null) return null;
-			try (var is = in.get()) { return is.readAllBytes(); }
+			// resource stack runs lowest priority first, so entry 0 is the vanilla file under any applied pack
+			var stack = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResourceStack(id);
+			if (stack.isEmpty()) return null;
+			try (var is = stack.get(0).open()) { return is.readAllBytes(); }
 		} catch (Exception e) { return null; }
 	}
 
