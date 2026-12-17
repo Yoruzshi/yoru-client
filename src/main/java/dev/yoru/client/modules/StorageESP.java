@@ -3,14 +3,13 @@ package dev.yoru.client.modules;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.phys.Vec3;
 
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
-import dev.yoru.client.render.Draw3D;
-import dev.yoru.client.render.World3D;
+import dev.yoru.client.render.Esp2D;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,10 +20,12 @@ import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.phys.AABB;
 
 /** Scans around you for chests, barrels, shulkers, furnaces and hoppers and boxes them through walls. Same scan pattern as Ancient Debris ESP. */
-public class StorageESP extends Module implements World3D.Renderer {
+public class StorageESP extends Module implements Esp2D.Overlay {
 	private final Setting.Color color = add(new Setting.Color("Color", 0.13f, false));
 	private final Setting.Num range = add(new Setting.Num("Range", 32, 8, 64, 1));
-	private final Setting.Num width = add(new Setting.Num("Width", 0.02, 0.005, 0.06, 0.005));
+
+	private final Setting.Num width = add(new Setting.Num("Line width", 1, 1, 3, 1));
+	private final Setting.Bool tracer = add(new Setting.Bool("Tracer line", true));
 
 	private volatile List<BlockPos> hits = List.of();
 	private int timer;
@@ -61,8 +62,14 @@ public class StorageESP extends Module implements World3D.Renderer {
 	}
 
 	@Override
-	public void render3D(PoseStack.Pose pose, VertexConsumer buf, float pt) {
-		int c = 0xFF000000 | (color.rgb(255, 0) & 0xFFFFFF);
-		for (BlockPos p : hits) Draw3D.edges(pose, buf, new AABB(p).inflate(0.01), width.value, c);
+	public void draw2D(GuiGraphicsExtractor g) {
+		int c = 0xFF000000 | (color.rgb(255, 0) & 0xFFFFFF), th = width.i();
+		for (BlockPos p : hits) {
+			AABB box = new AABB(p).inflate(0.01);
+			Esp2D.box(g, box, c, th);
+			Vec3 mid = box.getCenter();
+			if (tracer.value) Esp2D.tracer(g, mid, c & 0xB0FFFFFF, 1);
+			Esp2D.label(g, new Vec3(mid.x, box.maxY + 0.3, mid.z), "%s %dm".formatted("Chest", (int) mid.distanceTo(mc.player.position())), c);
+		}
 	}
 }

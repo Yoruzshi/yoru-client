@@ -52,6 +52,7 @@ public class YoruClient implements ClientModInitializer {
 			if (mc.gui.screen() instanceof ClickGui) return; // the editor draws them itself
 			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) h.extract(g, false);
 		});
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "esp"), dev.yoru.client.render.Esp2D::drawAll);
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g) -> {
 			if (Crosshair.INSTANCE.isEnabled()) Crosshair.INSTANCE.draw(g);
 			else vanilla.extractRenderState(g);
