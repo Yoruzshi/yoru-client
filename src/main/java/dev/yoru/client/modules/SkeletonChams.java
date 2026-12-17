@@ -17,9 +17,14 @@ public class SkeletonChams extends Cosmetic {
 			{-0.1875, -0.125, -0.125, 0.0625, 0.625, 0.125}, {-0.0625, -0.125, -0.125, 0.1875, 0.625, 0.125},
 			{-0.125, 0, -0.125, 0.125, 0.75, 0.125}, {-0.125, 0, -0.125, 0.125, 0.75, 0.125}};
 
+	public static SkeletonChams INSTANCE;
+	// the skin is opaque and drew over the bones, so they were hidden inside it; with this on the skin parts are not rendered
+	public final Setting.Bool hideSkin = add(new Setting.Bool("Hide skin", true));
+
 	public SkeletonChams() {
 		super("Skeleton", "Shows the bones of your Minecraft character inside the model, as if it were an x-ray.", 0.68f, 0.04f);
 		opacity.value = 1;
+		INSTANCE = this;
 	}
 
 	@Override public Part part() { return Part.LIMBS; }
@@ -50,8 +55,14 @@ public class SkeletonChams extends Cosmetic {
 			Draw3D.tube(p, b, new double[][] {{cx, top + 0.06, cz}, {cx, bot - 0.1, cz}}, new double[] {0.016, 0.016}, 6, new int[] {bone, bone});
 			Draw3D.edges(p, b, new AABB(cx - 0.09, bot - 0.1, cz - 0.07, cx + 0.09, bot - 0.02, cz + 0.07), 0.012, bone);
 		}
-		if (part == 0) { // a jaw-line hint on the head
-			Draw3D.edges(p, b, new AABB(x[0] + 0.05, x[4] - 0.14, x[2] + 0.1, x[3] - 0.05, x[4] - 0.02, x[5] - 0.1), 0.012, bone);
+		if (part == 0) { // skull: solid cranium, dark eye sockets and a nose notch, plus the jaw line
+			Draw3D.box(p, b, new AABB(x[0], x[1], x[2], x[3], x[4] - 0.12, x[5]), bone);
+			int dark = 0xFF16161C;
+			Draw3D.box(p, b, new AABB(-0.19, -0.33, x[2] - 0.012, -0.05, -0.2, x[2] + 0.01), dark);
+			Draw3D.box(p, b, new AABB(0.05, -0.33, x[2] - 0.012, 0.19, -0.2, x[2] + 0.01), dark);
+			Draw3D.box(p, b, new AABB(-0.025, -0.18, x[2] - 0.012, 0.025, -0.1, x[2] + 0.01), dark);
+			Draw3D.edges(p, b, new AABB(x[0] + 0.04, x[4] - 0.14, x[2] + 0.04, x[3] - 0.04, x[4] - 0.01, x[5] - 0.04), 0.014, bone);
+			for (int i = 0; i < 4; i++) Draw3D.box(p, b, new AABB(-0.12 + i * 0.065, x[4] - 0.12, x[2] - 0.005, -0.08 + i * 0.065, x[4] - 0.06, x[2] + 0.01), 0xFFE8E4D8);
 		}
 	}
 }

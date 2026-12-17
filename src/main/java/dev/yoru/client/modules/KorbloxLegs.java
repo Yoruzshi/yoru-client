@@ -9,8 +9,15 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 /** Tall, dark pointed peg-legs replacing your legs - an original design, not a copy of any specific brand's leg cosmetic. */
 public class KorbloxLegs extends Cosmetic {
+	public static KorbloxLegs INSTANCE;
+	private final dev.yoru.client.module.Setting.Mode leg = add(new dev.yoru.client.module.Setting.Mode("Leg", 0, "Right", "Left"));
+
+	/** 4 = right leg, 5 = left leg: the one replaced by the peg. */
+	public int legPart() { return leg.index == 0 ? 4 : 5; }
+
 	public KorbloxLegs() {
 		super("Pointed Legs", "Replaces your legs with tall dark peg-legs tapering to a point.", 0.75f, 0.1f);
+		INSTANCE = this;
 	}
 
 	@Override public Part part() { return Part.LIMBS; }
@@ -18,8 +25,8 @@ public class KorbloxLegs extends Cosmetic {
 
 	@Override
 	public void limbGeometry(int part, PoseStack.Pose p, VertexConsumer b, AvatarRenderState st) {
-		if (part != 4 && part != 5) return; // legs only
-		int c = col(part == 4 ? 0f : 0.5f, 1, time(st));
+		if (part != legPart()) return;
+		int c = col(0f, 1, time(st));
 		int dark = 0xFF101014;
 		// hip (wide) -> ankle -> sharp point extending past the normal foot length
 		Draw3D.tube(p, b, new double[][] {{0, 0, 0}, {0, 0.7, 0}, {0, 1.0, 0}},
