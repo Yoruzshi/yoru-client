@@ -1,5 +1,9 @@
 package dev.yoru.client.gui;
 
+import static dev.yoru.client.Fonts.BIG;
+import static dev.yoru.client.Fonts.BOLD;
+import static dev.yoru.client.Fonts.TITLE;
+import static dev.yoru.client.Fonts.UI;
 import java.util.Random;
 
 import dev.yoru.client.Config;
@@ -29,7 +33,6 @@ import net.minecraft.resources.Identifier;
  * with mouse parallax, the MINECRAFT title, and a Skins button.
  */
 public class YoruTitleScreen extends Screen {
-	public static final Style TITLE_STYLE = style("title"), UI = style("ui"), BOLD = style("ui_bold");
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
 	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4"};
 	private static final int[][] PHOTO_SIZE = {{1434, 736}, {1136, 640}, {1307, 736}, {1308, 736}};
@@ -321,7 +324,6 @@ public class YoruTitleScreen extends Screen {
 
 	// ---------------------------------------------------------------- menu
 	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Quit Game"};
-	static final Style BIG = style("ui_big");
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 

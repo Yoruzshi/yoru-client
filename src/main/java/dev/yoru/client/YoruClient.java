@@ -42,6 +42,7 @@ public class YoruClient implements ClientModInitializer {
 		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), cat));
 
 		Config.load();
+		Fonts.init();
 		Stats.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);

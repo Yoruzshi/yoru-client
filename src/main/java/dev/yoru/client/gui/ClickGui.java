@@ -1,5 +1,8 @@
 package dev.yoru.client.gui;
 
+import static dev.yoru.client.Fonts.BIG;
+import static dev.yoru.client.Fonts.BOLD;
+import static dev.yoru.client.Fonts.UI;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -9,6 +12,7 @@ import java.util.Locale;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.yoru.client.Config;
+import dev.yoru.client.Fonts;
 import dev.yoru.client.YoruClient;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Cosmetic;
@@ -37,10 +41,9 @@ import net.minecraft.resources.Identifier;
  * module cards open in place to show their settings.
  */
 public class ClickGui extends Screen {
-	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS }
+	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS, FONTS }
 
 	private static final int W = 520, H = 326, SIDE = 118;
-	private static final Style UI = font("ui"), BOLD = font("ui_bold"), BIG = font("ui_big");
 	// palette
 	private static final int LINE = 0x14FFFFFF, TEXT = 0xFFECECF1, SUB = 0xFF8D8B98, DIM = 0xFF5C5A68;
 
@@ -212,6 +215,7 @@ public class ClickGui extends Screen {
 				case SKINS -> skins(g, mx, my, x0, y0, mx1, mx2);
 				case CONFIGS -> configs(g, mx, my, y0, mx1, mx2);
 				case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
+				case FONTS -> fonts(g, mx, my, y0, mx1, mx2);
 				case PVP -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; category(g, mx, my, x0, y0, mx1, mx2); }
 			}
 		} catch (Throwable t) {
@@ -259,6 +263,7 @@ public class ClickGui extends Screen {
 		y = nav(g, mx, my, x0, y, "⚔", "PvP Packs", view == View.CATEGORY && category == Category.PACKS, 0, () -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; go(View.CATEGORY); });
 		y = nav(g, mx, my, x0, y, "▣", "HUD Editor", false, 0, () -> hudEditor = true);
 		y = nav(g, mx, my, x0, y, "☰", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
+		y = nav(g, mx, my, x0, y, "Aa", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
 		nav(g, mx, my, x0, y, "⚙", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
 
 		// profile
@@ -510,16 +515,7 @@ public class ClickGui extends Screen {
 		boolean hov = Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y1 + ch, clipBottom));
 		Render.round(g, x1, y1, x2, y2, 8, Render.lerp(hov && t < 0.5f ? cardHover() : cardColor(), accent(255), 0.08f * t));
 		Render.outline(g, x1, y1, x2, y2, 8, Render.lerp(m.isEnabled() ? accent(60) : LINE, accent(140), t));
-		var icon = Icons.of(m);
 		int tx = x1 + 10;
-		if (!icon.isEmpty()) {
-			g.pose().pushMatrix();
-			g.pose().translate(x1 + 8, y1 + 10);
-			g.pose().scale(0.95f);
-			g.item(icon, 0, 0);
-			g.pose().popMatrix();
-			tx = x1 + 30;
-		}
 		tb(g, trim(m.name, x2 - tx - 48), tx, y1 + 8, TEXT);
 		if (ch > 36) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 8, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
 		else t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
@@ -867,6 +863,57 @@ public class ClickGui extends Screen {
 		tb(g, "Theme", x1 + 12, y + 9, TEXT);
 		t(g, "Accent color and panel style live in Client › Themes.", x1 + 12, y + 22, SUB);
 		button(g, mx, my, x2 - 80, y + 12, "Open", () -> { category = Category.CLIENT; expanded = Theme.INSTANCE; go(View.CATEGORY); });
+	}
+
+	// ---------------------------------------------------------------- fonts
+	private void fonts(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
+		int top = header(g, mx, my, y0, x1, x2, "Fonts", "Pick the menu and title fonts. Applies instantly.", false);
+		int bottom = y0 + H - 6;
+		g.enableScissor(x1 - 2, top, x2 + 2, bottom);
+		int y = top - (int) scroll;
+		y = fontCard(g, mx, my, x1, x2, y, "Menu font", "Menus, buttons and text", true) + 8;
+		y = fontCard(g, mx, my, x1, x2, y, "Title font", "MINECRAFT title screen", false) + 8;
+		card(g, x1, y, x2, y + 50);
+		tb(g, "Add your own", x1 + 12, y + 9, TEXT);
+		t(g, "Drop a .ttf or .otf file onto this window. It is copied to the client's fonts folder.", x1 + 12, y + 22, SUB);
+		t(g, "The game reloads once to load it.", x1 + 12, y + 33, DIM);
+		y += 58;
+		g.disableScissor();
+		int content = y + (int) scroll - top;
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - top))));
+	}
+
+	private int fontCard(GuiGraphicsExtractor g, int mx, int my, int x1, int x2, int y, String name, String sub, boolean menu) {
+		var list = Fonts.all();
+		String cur = menu ? Fonts.menu : Fonts.title;
+		// lay the chips out first so the card is as tall as its rows
+		int cx = x1 + 12, cy = y + 34, right = x2 - 12;
+		record Chip(Fonts.Entry e, int x, int y, int w) {}
+		List<Chip> chips = new ArrayList<>();
+		for (var e : list) {
+			Style st = Fonts.style(e.id(), menu ? "bold" : "title");
+			int cw = font.width(Component.literal(e.label()).withStyle(st)) + 18;
+			if (cx + cw > right) { cx = x1 + 12; cy += 24; }
+			chips.add(new Chip(e, cx, cy, cw));
+			cx += cw + 6;
+		}
+		int y2 = cy + 28;
+		card(g, x1, y, x2, y2);
+		tb(g, name, x1 + 12, y + 9, TEXT);
+		t(g, sub, x1 + 12, y + 21, SUB);
+		for (Chip c : chips) {
+			boolean sel = c.e().id().equals(cur), hov = Render.hover(mx, my, c.x(), c.y(), c.x() + c.w(), c.y() + 20);
+			Render.round(g, c.x(), c.y(), c.x() + c.w(), c.y() + 20, 7, sel ? accent(255) : hov ? 0xFF34323E : 0xFF2A2933);
+			g.text(font, Component.literal(c.e().label()).withStyle(Fonts.style(c.e().id(), menu ? "bold" : "title")), c.x() + 9, c.y() + 6, sel ? 0xFF16141C : TEXT, false);
+			String id = c.e().id();
+			areas.add(new Area(c.x(), Math.max(c.y(), 0), c.x() + c.w(), c.y() + 20, (b, xx, yy) -> Fonts.select(menu, id)));
+		}
+		return y2;
+	}
+
+	@Override
+	public void onFilesDrop(List<java.nio.file.Path> paths) {
+		if (view == View.FONTS) Fonts.add(paths);
 	}
 
 	private int button(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, Runnable r) {
