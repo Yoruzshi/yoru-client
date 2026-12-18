@@ -8,7 +8,7 @@ public final class ModuleManager {
 	public static final List<Module> MODULES = List.of(
 			new Theme(), new HudTheme(), new MainMenu(), new FpsBoost(), new AutoPickup(), new AutoTrader(), new CycleTrader(), new AutoElytra(), new PvpPacks(), new SkyPacks(), new LowFire(), new LowShield(), new FovChanger(),
 			new Zoom(), new Fullbright(), new FancyViewModel(),
-			new NoVignette(), new ParticleLimiter(), new ToggleKeys(), new SnapLook(), new LowHealthWarning(), new Hitboxes(), new ItemScroller(), new NoShadows(), new PlayerInfo(), new SlotHighlighter(), new CleanWater(), new NoBreakSound(), new MotionBlur(), new Saturation(),
+			new NoVignette(), new ParticleLimiter(), new ToggleKeys(), new SnapLook(), new LowHealthWarning(), new Hitboxes(), new ItemScroller(), new NoShadows(), new PlayerInfo(), new SlotHighlighter(), new CleanWater(), new NoBreakSound(), new StretchedRes(), new MotionBlur(), new Saturation(),
 			new BlockOverlay(), new JumpCircles(), new Trails(), new HitParticles(), new KillEffects(), new SwingSpeed(), new AncientDebrisESP(), new StorageESP(), new LightESP(), new SpawnerBeam(), new BlockEntityDebug(), new PlaytimeHud(), new Weather(), new GlassFloor(),
 			new Fireflies(), new Butterflies(),
 			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new Knife(), new CatEars(), new SkeletonChams(), new Headless(), new KorbloxLegs(),

@@ -263,6 +263,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("13c_fonts_poppins");
 			ctx.runOnClient(mc -> { dev.yoru.client.Fonts.select(true, "outfit"); dev.yoru.client.Fonts.select(false, "lilita"); });
+			ctx.setScreen(() -> null);
+			ctx.takeScreenshot("13d_normal_view");
+			ctx.runOnClient(mc -> mod("Stretched Res").setEnabled(true));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("13e_stretched_4_3");
+			ctx.runOnClient(mc -> mod("Stretched Res").setEnabled(false));
+			ctx.waitTicks(10);
 			// DIAGNOSTIC: does the left "<" of a mode pill really step backwards? Replays mouseClicked's hit-test (last-added area wins).
 			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Wings")));
 			ctx.waitTicks(20);
