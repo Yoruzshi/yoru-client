@@ -106,6 +106,7 @@ public class ClickGui extends Screen {
 			case 3 -> hudEditor = true;
 			case 4 -> view = View.CONFIGS;
 			case 5 -> view = View.SETTINGS;
+			case 6 -> view = View.FONTS;
 			default -> view = View.HOME;
 		}
 		return this;
@@ -263,7 +264,7 @@ public class ClickGui extends Screen {
 		y = nav(g, mx, my, x0, y, "⚔", "PvP Packs", view == View.CATEGORY && category == Category.PACKS, 0, () -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; go(View.CATEGORY); });
 		y = nav(g, mx, my, x0, y, "▣", "HUD Editor", false, 0, () -> hudEditor = true);
 		y = nav(g, mx, my, x0, y, "☰", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
-		y = nav(g, mx, my, x0, y, "Aa", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
+		y = nav(g, mx, my, x0, y, "T", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
 		nav(g, mx, my, x0, y, "⚙", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
 
 		// profile
@@ -277,7 +278,7 @@ public class ClickGui extends Screen {
 	}
 
 	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
-		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 15;
+		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 14;
 		boolean hov = Render.hover(mx, my, x1, y, x2, y + h);
 		if (sel) { Render.round(g, x1, y, x2, y + h, 5, 0x1AFFFFFF); g.fill(x1, y + 3, x1 + 2, y + h - 3, accent(255)); }
 		else if (hov) Render.round(g, x1, y, x2, y + h, 5, 0x0DFFFFFF);
@@ -517,7 +518,7 @@ public class ClickGui extends Screen {
 		Render.outline(g, x1, y1, x2, y2, 8, Render.lerp(m.isEnabled() ? accent(60) : LINE, accent(140), t));
 		int tx = x1 + 10;
 		tb(g, trim(m.name, x2 - tx - 48), tx, y1 + 8, TEXT);
-		if (ch > 36) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 8, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
+		if (ch > 36) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 50, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
 		else t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
 		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, y1 + ch / 2 - 3, t > 0.5f ? TEXT : DIM, false);
 		toggle(g, x2 - 32, y1 + (ch - 12) / 2, m.isEnabled());
