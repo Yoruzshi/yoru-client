@@ -74,6 +74,12 @@ jobs:
           VERSION=$(grep '^version=' gradle.properties | cut -d= -f2)-b${{ github.run_number }}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           LOADER=$(grep '^loader_version=' gradle.properties | cut -d= -f2) VERSION=$VERSION python3 .github/scripts/make_mrpack.py
+      - name: dump Easy Freecam jar (for the Freecam module)
+        if: steps.gametest.outcome == 'success'
+        run: |
+          J=$(find . -name 'Easy-freecam*.jar' | head -1); mkdir -p /tmp/fc/x && cd /tmp/fc && unzip -q -o "$OLDPWD/$J" -d x || true
+          (cd x && cat fabric.mod.json; find . -name '*.class' | sed 's|^\./||;s|\.class$||;s|/|.|g' | while read c; do javap -p -c -cp . "$c"; done) > fc.txt 2>&1 || true
+          git init -q -b ci-api && git add fc.txt && git -c user.name=ci -c user.email=ci@localhost commit -qm "freecam dump" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-api || true
       - name: upload mrpack
         if: steps.gametest.outcome == 'success'
         uses: actions/upload-artifact@v5
