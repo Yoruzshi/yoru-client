@@ -497,16 +497,17 @@ public class ClickGui extends Screen {
 	/** Draws one module card (expanded if selected) and returns its bottom y. */
 	private int moduleCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int clipTop, int clipBottom) {
 		boolean exp = m == expanded;
+		int ch = 2 + Theme.INSTANCE.columns.index >= 3 ? 46 : 36; // narrow cards are taller so the description can wrap to two lines instead of being cut to "Remov..."
 		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
 		// shortcut: used to animate this card's height open/closed, but that meant every module below it kept
 		// sliding down/up mid-animation and the scroll clamp kept re-fighting that - snap instantly instead so
 		// nothing below ever moves on its own.
 		float t = exp ? 1f : 0f;
 		expandAnim.put(m, t);
-		int y2 = y1 + 36 + (int) (t * (settingsHeight(m) + 6));
+		int y2 = y1 + ch + (int) (t * (settingsHeight(m) + 6));
 		boolean vis = y2 > clipTop && y1 < clipBottom;
 		if (!vis) return y2;
-		boolean hov = Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y1 + 36, clipBottom));
+		boolean hov = Render.hover(mx, my, x1, Math.max(y1, clipTop), x2, Math.min(y1 + ch, clipBottom));
 		Render.round(g, x1, y1, x2, y2, 8, Render.lerp(hov && t < 0.5f ? cardHover() : cardColor(), accent(255), 0.08f * t));
 		Render.outline(g, x1, y1, x2, y2, 8, Render.lerp(m.isEnabled() ? accent(60) : LINE, accent(140), t));
 		var icon = Icons.of(m);
@@ -519,11 +520,12 @@ public class ClickGui extends Screen {
 			g.pose().popMatrix();
 			tx = x1 + 30;
 		}
-		tb(g, trim(m.name, x2 - tx - 50), tx, y1 + 8, TEXT);
-		t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
-		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, y1 + 15, t > 0.5f ? TEXT : DIM, false);
-		toggle(g, x2 - 32, y1 + 12, m.isEnabled());
-		int hy1 = Math.max(y1, clipTop), hy2 = Math.min(y1 + 36, clipBottom);
+		tb(g, trim(m.name, x2 - tx - 48), tx, y1 + 8, TEXT);
+		if (ch > 36) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 8, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
+		else t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
+		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, y1 + ch / 2 - 3, t > 0.5f ? TEXT : DIM, false);
+		toggle(g, x2 - 32, y1 + (ch - 12) / 2, m.isEnabled());
+		int hy1 = Math.max(y1, clipTop), hy2 = Math.min(y1 + ch, clipBottom);
 		if (hy2 > hy1) {
 			areas.add(new Area(x1, hy1, x2 - 36, hy2, (b, xx, yy) -> {
 				if (b == 1 || hasSettings) { expanded = exp ? null : m; } else m.toggle();
@@ -531,9 +533,9 @@ public class ClickGui extends Screen {
 			areas.add(new Area(x2 - 36, hy1, x2, hy2, (b, xx, yy) -> m.toggle()));
 		}
 		if (t > 0.02f) {
-			g.fill(x1 + 10, y1 + 36, x2 - 10, y1 + 37, LINE);
+			g.fill(x1 + 10, y1 + ch, x2 - 10, y1 + ch + 1, LINE);
 			List<String> story = wrap(m.description, x2 - x1 - 24, 3);
-			int sy = y1 + 42;
+			int sy = y1 + ch + 6;
 			for (String line : story) { t(g, line, x1 + 12, sy, SUB); sy += 10; }
 			drawSettings(g, mx, my, m, x1 + 12, x2 - 12, sy + 4, clipTop, clipBottom);
 			if (m instanceof JumpCircles jc) jumpPreview(g, jc, x1 + 12, y2 - 6 - PREVIEW_H, x2 - 12, y2 - 6);
