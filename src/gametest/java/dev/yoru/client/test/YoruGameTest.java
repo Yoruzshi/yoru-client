@@ -209,6 +209,19 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("15_pvp_packs_menu");
 			ctx.setScreen(() -> null);
 
+			// Sky picker preview with real anime packs (picked in the model only: the module is off so nothing is applied)
+			ctx.runOnClient(mc -> mod("Sky Packs").setEnabled(false));
+			for (String sky : new String[]{"Akame", "_bAnimeSky", "Code_Geass"}) {
+				ctx.runOnClient(mc -> {
+					var sp2 = dev.yoru.client.modules.SkyPacks.INSTANCE; sp2.rescan();
+					var pk = sp2.picker();
+					for (int i = 0; i < pk.modes.length; i++) if (pk.modes[i].contains(sky)) pk.index = i;
+				});
+				ctx.setScreen(() -> new ClickGui().tab(7));
+				ctx.waitTicks(200); // the big sky image decodes in the background
+				ctx.takeScreenshot("15b_sky_preview_" + sky);
+				ctx.setScreen(() -> null);
+			}
 			// FOV Changer at 140
 			ctx.runOnClient(mc -> { mod("FOV Changer").setEnabled(true); mod("FOV Changer").settings.stream().filter(st -> st.name.equals("FOV"))
 					.forEach(st -> ((dev.yoru.client.module.Setting.Num) st).set(140)); });
@@ -265,11 +278,6 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { dev.yoru.client.Fonts.select(true, "outfit"); dev.yoru.client.Fonts.select(false, "lilita"); });
 			ctx.setScreen(() -> null);
 			ctx.takeScreenshot("13d_normal_view");
-			ctx.waitTicks(10);
-			ctx.setScreen(() -> new ClickGui().tab(7));
-			ctx.waitTicks(30);
-			ctx.takeScreenshot("13f_sky_picker");
-			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> mod("Stretched Res").setEnabled(true));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13e_stretched_4_3");

@@ -1,7 +1,11 @@
 package dev.yoru.client.modules;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
@@ -16,17 +20,23 @@ import net.minecraft.client.renderer.texture.TextureResources;
  */
 public final class SkyPreview {
 	private record Img(TextureResources tex, int w, int h) {}
-	private record Layers(Img sun, Img moon, Img clouds, Img box) {}
+	/** box = the pack's own OptiFine sky (bottom row of its 3x2 cube image, a 3-face horizon strip), filled in once the background load finishes. */
+	private static final class Layers {
+		final Img sun, moon, clouds;
+		Img box;
+		boolean loading;
+		Layers(Img sun, Img moon, Img clouds) { this.sun = sun; this.moon = moon; this.clouds = clouds; }
+	}
 
 	private static final Map<String, Layers> CACHE = new HashMap<>();
 	private static final float DAY_MS = 30000f;
 
 	private SkyPreview() {}
 
-	private static Img load(byte[] bytes) {
+	private static Img load(byte[] bytes, int cap) {
 		if (bytes == null) return null;
 		try (NativeImage src = NativeImage.read(bytes)) {
-			int w = src.getWidth(), h = src.getHeight(), k = Math.max(1, (Math.max(w, h) + 255) / 256); // keep previews small
+			int w = src.getWidth(), h = src.getHeight(), k = Math.max(1, (Math.max(w, h) + cap - 1) / cap); // keep previews small
 			int nw = Math.max(1, w / k), nh = Math.max(1, h / k);
 			NativeImage out = new NativeImage(nw, nh, false);
 			for (int y = 0; y < nh; y++) for (int x = 0; x < nw; x++) out.setPixel(x, y, src.getPixel(x * k, y * k));
@@ -38,20 +48,61 @@ public final class SkyPreview {
 		return pack.equals("Vanilla") ? PvpPacks.readVanilla(rel) : PvpPacks.readAsset(PvpPacks.packsDir().resolve(pack), rel);
 	}
 
+	private static final Map<String, byte[]> READY = new ConcurrentHashMap<>();
+	private static final Set<String> STARTED = ConcurrentHashMap.newKeySet();
+
+	/** Packs ship their sky as a huge image (some are 9600x6400), so decode it off the render thread, sub-sampled, and hand back a small PNG. */
+	private static void loadBoxAsync(String pack) {
+		if (!STARTED.add(pack)) return;
+		Thread t = new Thread(() -> {
+			byte[] out = new byte[0];
+			try {
+				byte[] src = PvpPacks.firstFileBytes(PvpPacks.packsDir().resolve(pack), PvpPacks.OPTIFINE_SKY_DIR);
+				if (src != null) out = strip(src);
+			} catch (Throwable ignored) { }
+			READY.put(pack, out);
+		}, "yoru-sky-preview");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	private static byte[] strip(byte[] src) throws Exception {
+		var in = javax.imageio.ImageIO.createImageInputStream(new ByteArrayInputStream(src));
+		var readers = javax.imageio.ImageIO.getImageReadersByFormatName("png");
+		if (!readers.hasNext()) return new byte[0];
+		var r = readers.next();
+		try {
+			r.setInput(in, true, true);
+			int w = r.getWidth(0), h = r.getHeight(0), k = Math.max(1, w / 1536);
+			var par = r.getDefaultReadParam();
+			if (Math.abs(h * 3 - w * 2) <= w / 40) par.setSourceRegion(new java.awt.Rectangle(0, h / 2, w, h - h / 2)); // 3x2 cube: the bottom row is the three side faces
+			par.setSourceSubsampling(k, k, 0, 0);
+			var img = r.read(0, par);
+			var bo = new ByteArrayOutputStream();
+			javax.imageio.ImageIO.write(img, "png", bo);
+			return bo.toByteArray();
+		} finally { r.dispose(); in.close(); }
+	}
+
 	private static Layers layers(String pack) {
-		return CACHE.computeIfAbsent(pack, p -> {
+		Layers l = CACHE.computeIfAbsent(pack, p -> {
 			String m = "assets/minecraft/textures/environment/";
-			Img box = null;
-			if (!p.equals("Vanilla")) box = load(PvpPacks.firstFileBytes(PvpPacks.packsDir().resolve(p), PvpPacks.OPTIFINE_SKY_DIR));
-			// a pack that ships a full custom sky shows that sky; otherwise sun, moon and clouds go over a gradient
-			boolean custom = box != null && bytes(p, m + "sun.png") == null;
-			return new Layers(load(bytes(p, m + "sun.png")), load(bytes(p, m + "moon_phases.png")), load(bytes(p, m + "clouds.png")), custom ? box : null);
+			Layers n = new Layers(load(bytes(p, m + "sun.png"), 256), load(bytes(p, m + "moon_phases.png"), 256), load(bytes(p, m + "clouds.png"), 256));
+			// a pack with no sun of its own is a full custom (OptiFine) sky: show that sky instead
+			if (!p.equals("Vanilla") && n.sun == null) { n.loading = true; loadBoxAsync(p); }
+			return n;
 		});
+		if (l.loading) {
+			byte[] b = READY.remove(pack);
+			if (b != null) { l.loading = false; if (b.length > 0) l.box = load(b, 1024); }
+		}
+		return l;
 	}
 
 	private static float smooth(float a, float b, float x) { float t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
-	public static void paint(GuiGraphicsExtractor g, String pack, int x1, int y1, int x2, int y2) {
+	/** Returns true while the pack's sky image is still loading. */
+	public static boolean paint(GuiGraphicsExtractor g, String pack, int x1, int y1, int x2, int y2) {
 		Layers l = layers(pack);
 		int w = x2 - x1, h = y2 - y1;
 		long now = System.currentTimeMillis();
@@ -60,30 +111,35 @@ public final class SkyPreview {
 		float s = q >= 0 ? (float) Math.sin(q * Math.PI) : -(float) Math.sin(nq * Math.PI);
 		float day = smooth(0.0f, 0.25f, s), dusk = q >= 0 ? 1f - smooth(0.05f, 0.35f, s) : 0f;
 		g.enableScissor(x1, y1, x2, y2);
-		if (l.box() != null) {
-			int off = (int) ((now / 60) % w); // slow pan: two copies side by side
-			for (int k = 0; k < 2; k++) Render.tex(g, l.box().tex(), x1 - off + k * w, y1, w, h, 0, 0, l.box().w(), l.box().h(), l.box().w(), l.box().h());
+		if (l.box != null) {
+			// pan slowly across the pack's horizon strip (back and forth, the strip does not tile)
+			Img b = l.box;
+			int dw = Math.max(w * 5 / 4, h * b.w() / b.h()), dh = dw * b.h() / b.w();
+			if (dh < h) { dh = h; dw = h * b.w() / b.h(); }
+			float ph = (now % 40000L) / 40000f, pp = ph < 0.5f ? ph * 2 : 2 - ph * 2;
+			Render.tex(g, b.tex(), x1 - (int) ((dw - w) * pp), y1 - (int) ((dh - h) * 0.55f), dw, dh, 0, 0, b.w(), b.h(), b.w(), b.h());
 		} else {
 			int top = Render.lerp(0xFF060A22, 0xFF2E6FD8, day), bot = Render.lerp(0xFF161C40, 0xFF9CCBFF, day);
 			bot = Render.lerp(bot, 0xFFF0905E, dusk * 0.55f);
 			g.fillGradient(x1, y1, x2, y2, top, bot);
-			if (l.sun() != null && q >= 0) {
+			if (l.sun != null && q >= 0) {
 				int sz = 28, sx = x1 + (int) (w * (0.08f + 0.84f * q)) - sz / 2, sy = y2 - 8 - (int) ((h - 22) * Math.max(0, s)) - sz / 2;
-				Render.tex(g, l.sun().tex(), sx, sy, sz, sz, 0, 0, l.sun().w(), l.sun().h(), l.sun().w(), l.sun().h());
+				Render.tex(g, l.sun.tex(), sx, sy, sz, sz, 0, 0, l.sun.w(), l.sun.h(), l.sun.w(), l.sun.h());
 			}
-			if (l.moon() != null && nq >= 0) {
+			if (l.moon != null && nq >= 0) {
 				int sz = 24, sx = x1 + (int) (w * (0.08f + 0.84f * nq)) - sz / 2, sy = y2 - 8 - (int) ((h - 22) * Math.max(0, -s)) - sz / 2;
-				int cw = l.moon().w() / 4, ch = l.moon().h() / 2;
-				Render.tex(g, l.moon().tex(), sx, sy, sz, sz, 0, 0, cw, ch, l.moon().w(), l.moon().h());
+				int cw = l.moon.w() / 4, ch = l.moon.h() / 2;
+				Render.tex(g, l.moon.tex(), sx, sy, sz, sz, 0, 0, cw, ch, l.moon.w(), l.moon.h());
 			}
-			if (l.clouds() != null) {
+			if (l.clouds != null) {
 				// keep the texture's proportions: a band of cloud pattern tiled and drifting sideways
-				Img c = l.clouds();
+				Img c = l.clouds;
 				int bandH = h * 2 / 5, ch = Math.min(c.h(), Math.max(8, c.h() / 4)), tileW = Math.max(16, bandH * c.w() / ch), off = (int) ((now / 70) % tileW);
 				for (int x = x1 - off; x < x2; x += tileW) Render.tex(g, c.tex(), x, y1 + 8, tileW, bandH, 0, 0, c.w(), ch, c.w(), c.h());
 			}
 			if (day < 1f) g.fill(x1, y1, x2, y2, Render.alpha(0x02030C, (int) ((1f - day) * 70)));
 		}
 		g.disableScissor();
+		return l.loading;
 	}
 }

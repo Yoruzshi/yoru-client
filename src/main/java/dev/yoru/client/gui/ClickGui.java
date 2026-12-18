@@ -88,6 +88,7 @@ public class ClickGui extends Screen {
 		super(Component.literal("Yoru"));
 		view = lastView;
 		category = lastCategory;
+		if (dev.yoru.client.modules.SkyPacks.INSTANCE != null) dev.yoru.client.modules.SkyPacks.INSTANCE.rescan();
 	}
 
 	/** Opens straight on a category, optionally with a module's settings expanded. */
@@ -654,7 +655,8 @@ public class ClickGui extends Screen {
 					int by = y + 16;
 					if (by + SKY_BANNER > clipTop && by < clipBottom) {
 						Render.round(g, x1, by, x2, by + SKY_BANNER, 8, 0xFF1A1920);
-						dev.yoru.client.modules.SkyPreview.paint(g, md.modes[pv], x1 + 1, by + 1, x2 - 1, by + SKY_BANNER - 1);
+						if (dev.yoru.client.modules.SkyPreview.paint(g, md.modes[pv], x1 + 1, by + 1, x2 - 1, by + SKY_BANNER - 1))
+							t(g, "loading sky...", x1 + (x2 - x1 - w("loading sky...")) / 2, by + SKY_BANNER / 2 - 3, 0xFFE6E4F0);
 						String nm = md.modes[pv].replaceAll("(?i)\\.zip$", "").replace('_', ' ').replaceAll("[ ]*\\d+(\\.\\d+)+$", "");
 						nm = trim(nm, x2 - x1 - 70);
 						Render.round(g, x1 + 6, by + 6, x1 + 6 + w(nm) + 46, by + 20, 6, 0xB0101014);
