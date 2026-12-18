@@ -458,15 +458,24 @@ public class ClickGui extends Screen {
 		int top = header(g, mx, my, y0, x1, x2, title, sub, true);
 		int bottom = y0 + H - 10;
 		g.enableScissor(x1 - 2, top, x2 + 2, bottom);
-		int colW = (x2 - x1 - 8) / 2;
-		int[] colY = {top - (int) scroll, top - (int) scroll};
+		int cols = 2 + Theme.INSTANCE.columns.index, gap = 8;
+		int colW = (x2 - x1 - gap * (cols - 1)) / cols;
+		int y = top - (int) scroll;
 		if (list.isEmpty()) t(g, "Nothing here yet.", x1, top + 4, SUB);
-		int idx = 0;
-		for (Module m : list) {
-			int col = idx++ % 2; // fixed column per card: opening one must never shuffle the others sideways
-			int cx = x1 + col * (colW + 8);
-			colY[col] = moduleCard(g, mx, my, m, cx, colY[col], cx + colW, top, bottom) + 6;
+		// rows of `cols` cards; an opened card takes a whole row to itself so its settings have room
+		for (int i = 0; i < list.size(); ) {
+			Module m = list.get(i);
+			if (m == expanded) { y = moduleCard(g, mx, my, m, x1, y, x2, top, bottom) + 6; i++; continue; }
+			int rowEnd = y;
+			int n = 0;
+			while (n < cols && i < list.size() && list.get(i) != expanded) {
+				int cx = x1 + n * (colW + gap);
+				rowEnd = Math.max(rowEnd, moduleCard(g, mx, my, list.get(i), cx, y, cx + colW, top, bottom) + 6);
+				n++; i++;
+			}
+			y = rowEnd;
 		}
+		int[] colY = {y, y};
 		g.disableScissor();
 		int content = Math.max(colY[0], colY[1]) + (int) scroll - top;
 		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - top))));
