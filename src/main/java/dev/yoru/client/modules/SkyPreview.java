@@ -75,8 +75,10 @@ public final class SkyPreview {
 				Render.tex(g, l.moon().tex(), sx, sy, sz, sz, 0, 0, cw, ch, l.moon().w(), l.moon().h());
 			}
 			if (l.clouds() != null) {
-				int off = (int) ((now / 45) % w), ch = Math.max(8, l.clouds().h() / 4);
-				for (int k = 0; k < 2; k++) Render.tex(g, l.clouds().tex(), x1 - off + k * w, y1 + 8, w, h / 3, 0, 0, l.clouds().w(), ch, l.clouds().w(), l.clouds().h());
+				// keep the texture's proportions: a band of cloud pattern tiled and drifting sideways
+				Img c = l.clouds();
+				int bandH = h * 2 / 5, ch = Math.min(c.h(), Math.max(8, c.h() / 4)), tileW = Math.max(16, bandH * c.w() / ch), off = (int) ((now / 70) % tileW);
+				for (int x = x1 - off; x < x2; x += tileW) Render.tex(g, c.tex(), x, y1 + 8, tileW, bandH, 0, 0, c.w(), ch, c.w(), c.h());
 			}
 			if (day < 1f) g.fill(x1, y1, x2, y2, Render.alpha(0x02030C, (int) ((1f - day) * 70)));
 		}
