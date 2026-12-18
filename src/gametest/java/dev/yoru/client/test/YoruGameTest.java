@@ -265,6 +265,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { dev.yoru.client.Fonts.select(true, "outfit"); dev.yoru.client.Fonts.select(false, "lilita"); });
 			ctx.setScreen(() -> null);
 			ctx.takeScreenshot("13d_normal_view");
+			ctx.setScreen(() -> new ClickGui().tab(7));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("13f_sky_picker");
+			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> mod("Stretched Res").setEnabled(true));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13e_stretched_4_3");

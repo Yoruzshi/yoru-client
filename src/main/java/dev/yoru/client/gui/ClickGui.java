@@ -107,6 +107,7 @@ public class ClickGui extends Screen {
 			case 4 -> view = View.CONFIGS;
 			case 5 -> view = View.SETTINGS;
 			case 6 -> view = View.FONTS;
+			case 7 -> { category = Category.SKY; expanded = dev.yoru.client.modules.SkyPacks.INSTANCE; view = View.CATEGORY; }
 			default -> view = View.HOME;
 		}
 		return this;
@@ -587,8 +588,12 @@ public class ClickGui extends Screen {
 	private static final int TILE = 30;
 
 	/** Height of one setting row; tile pickers need a grid below their name. */
+	private static final int SKY_BANNER = 70;
+
+	private static boolean isSkyPicker(Setting st) { return dev.yoru.client.modules.SkyPacks.INSTANCE != null && st == dev.yoru.client.modules.SkyPacks.INSTANCE.picker(); }
+
 	private int rowH(Setting st) {
-		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + ((md.modes.length + 3) / 4) * (TILE + 14) + 4;
+		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + (isSkyPicker(st) ? SKY_BANNER + 6 : 0) + ((md.modes.length + 3) / 4) * (TILE + 14) + 4;
 		if (st instanceof Setting.Color) return 34; // hue strip + a saturation strip under it
 		return 20;
 	}
@@ -637,8 +642,32 @@ public class ClickGui extends Screen {
 			} else if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) {
 				// grid of preview tiles, 4 per row, label under each
 				int cols = 4, gapX = 6, tw = Math.min(TILE + 22, (x2 - x1 - gapX * (cols - 1)) / cols);
+				int off = 0;
+				if (isSkyPicker(st)) {
+					// live preview: the tile under the cursor (or the applied sky) plays in the banner; nothing is applied until you click
+					off = SKY_BANNER + 6;
+					int pv = md.index;
+					for (int i = 0; i < md.modes.length; i++) {
+						int tx = x1 + (i % cols) * (tw + gapX), ty = y + 16 + off + (i / cols) * (TILE + 14);
+						if (Render.hover(mx, my, tx, ty, tx + tw, ty + TILE)) pv = i;
+					}
+					int by = y + 16;
+					if (by + SKY_BANNER > clipTop && by < clipBottom) {
+						Render.round(g, x1, by, x2, by + SKY_BANNER, 8, 0xFF1A1920);
+						dev.yoru.client.modules.SkyPreview.paint(g, md.modes[pv], x1 + 1, by + 1, x2 - 1, by + SKY_BANNER - 1);
+						String nm = md.modes[pv].replaceAll("(?i)\\.zip$", "").replace('_', ' ').replaceAll("[ ]*\\d+(\\.\\d+)+$", "");
+						nm = trim(nm, x2 - x1 - 70);
+						Render.round(g, x1 + 6, by + 6, x1 + 6 + w(nm) + 46, by + 20, 6, 0xB0101014);
+						if ((System.currentTimeMillis() / 600) % 2 == 0) Render.round(g, x1 + 11, by + 11, x1 + 15, by + 15, 2, 0xFFFF4D5E);
+						tb(g, "LIVE", x1 + 19, by + 9, 0xFFFFFFFF);
+						t(g, nm, x1 + 45, by + 9, 0xFFBDBBC8);
+						String hint = md.index == pv ? "applied" : "click to apply";
+						Render.round(g, x2 - 14 - w(hint), by + SKY_BANNER - 19, x2 - 6, by + SKY_BANNER - 6, 6, 0xB0101014);
+						t(g, hint, x2 - 10 - w(hint), by + SKY_BANNER - 16, 0xFFE6E4F0);
+					}
+				}
 				for (int i = 0; i < md.modes.length; i++) {
-					int tx = x1 + (i % cols) * (tw + gapX), ty = y + 16 + (i / cols) * (TILE + 14);
+					int tx = x1 + (i % cols) * (tw + gapX), ty = y + 16 + off + (i / cols) * (TILE + 14);
 					boolean sel = md.index == i, hov = Render.hover(mx, my, tx, ty, tx + tw, ty + TILE);
 					Render.round(g, tx, ty, tx + tw, ty + TILE, 6, sel ? 0xFF2C2A36 : hov ? 0xFF25242C : 0xFF1F1E25);
 					Render.outline(g, tx, ty, tx + tw, ty + TILE, 6, sel ? accent(255) : LINE);

@@ -64,7 +64,7 @@ public class PvpPacks extends Module {
 	public static void setSky(String name) { skyWant = name; }
 	public static final String[] SKY_PROBE = FIXED.get("Sky");
 	/** OptiFine-style sky packs (a custom starfield folder, rendered by the bundled Nuit mod) don't have any of the vanilla files above. */
-	private static final String OPTIFINE_SKY_DIR = "assets/minecraft/optifine/sky";
+	static final String OPTIFINE_SKY_DIR = "assets/minecraft/optifine/sky";
 	public static final String[] SKY_PROBE_ALL = java.util.stream.Stream.concat(
 			java.util.Arrays.stream(SKY_PROBE), java.util.stream.Stream.of(OPTIFINE_SKY_DIR + "/world0/sky6.properties")
 	).toArray(String[]::new);
@@ -139,7 +139,7 @@ public class PvpPacks extends Module {
 	}
 
 	/** Same file from the game's own vanilla assets, so the "Vanilla" tile stays vanilla whatever pack is applied. */
-	private static byte[] readVanilla(String rel) {
+	static byte[] readVanilla(String rel) {
 		try {
 			var id = net.minecraft.resources.Identifier.withDefaultNamespace(rel.substring("assets/minecraft/".length()));
 			// resource stack runs lowest priority first, so entry 0 is the vanilla file under any applied pack
@@ -216,7 +216,7 @@ public class PvpPacks extends Module {
 	}
 
 	/** First .png found under a folder inside a pack (zip or plain dir) - for a thumbnail when there's no single fixed filename to probe (OptiFine skies). */
-	private static byte[] firstFileBytes(Path pack, String relDir) {
+	static byte[] firstFileBytes(Path pack, String relDir) {
 		FileSystem zip = null;
 		try {
 			zip = pack.toString().endsWith(".zip") ? FileSystems.newFileSystem(pack) : null;

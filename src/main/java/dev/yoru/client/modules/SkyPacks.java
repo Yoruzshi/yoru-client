@@ -10,6 +10,8 @@ public class SkyPacks extends Module {
 	private final Setting.Mode sky = add(PvpPacks.tiled("Sky"));
 	private int scan;
 
+	public Setting.Mode picker() { return sky; }
+
 	public SkyPacks() {
 		super("Sky Packs", "Picks which bundled pack provides your sky, sun, moon and clouds - including OptiFine-style custom skies (needs Nuit, bundled).", Category.SKY, true);
 		INSTANCE = this;
