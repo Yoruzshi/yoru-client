@@ -1,0 +1,1 @@
+Freecam by hashalite and Matt Sturgeon (MIT), https://github.com/MinecraftFreecam/Freecam - shipped unmodified in the Yoru modpack (vendor/mods); its LICENSE is inside the jar.
