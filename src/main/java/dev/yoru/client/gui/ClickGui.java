@@ -247,8 +247,10 @@ public class ClickGui extends Screen {
 		Render.round(g, x0 + 1, y0 + 1, x0 + SIDE, y0 + H - 1, 11, sidebarColor());
 		// logo
 		int lx = x0 + 12, ly = y0 + 12;
-		Render.round(g, lx, ly, lx + 18, ly + 18, 5, accent(255));
-		tb(g, "Y", lx + 6, ly + 5, 0xFF16141C);
+		if (!dev.yoru.client.util.Logo.draw(g, lx - 1, ly - 1, 20)) {
+			Render.round(g, lx, ly, lx + 18, ly + 18, 5, accent(255));
+			tb(g, "Y", lx + 6, ly + 5, 0xFF16141C);
+		}
 		tb(g, "Yoru Client", lx + 24, ly + 1, TEXT);
 		t(g, "Version " + version(), lx + 24, ly + 11, DIM);
 
@@ -257,13 +259,15 @@ public class ClickGui extends Screen {
 		t(g, "MODULES", x0 + 12, y + 4, DIM);
 		y += 13;
 		for (Category c : Category.values()) {
+			if (c == Category.CLIENT) continue; // lives under CLIENT below
 			long on = ModuleManager.in(c).stream().filter(Module::isEnabled).count();
 			y = nav(g, mx, my, x0, y, c.icon, c.title, view == View.CATEGORY && category == c && search.isEmpty(), (int) on, () -> { category = c; expanded = null; go(View.CATEGORY); });
 		}
 		t(g, "CLIENT", x0 + 12, y + 4, DIM);
 		y += 13;
+		long clientOn = ModuleManager.in(Category.CLIENT).stream().filter(Module::isEnabled).count();
+		y = nav(g, mx, my, x0, y, Category.CLIENT.icon, Category.CLIENT.title, view == View.CATEGORY && category == Category.CLIENT && search.isEmpty(), (int) clientOn, () -> { category = Category.CLIENT; expanded = null; go(View.CATEGORY); });
 		y = nav(g, mx, my, x0, y, "✧", "Skins", view == View.SKINS, 0, () -> go(View.SKINS));
-		y = nav(g, mx, my, x0, y, "⚔", "PvP Packs", view == View.CATEGORY && category == Category.PACKS, 0, () -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; go(View.CATEGORY); });
 		y = nav(g, mx, my, x0, y, "▣", "HUD Editor", false, 0, () -> hudEditor = true);
 		y = nav(g, mx, my, x0, y, "☰", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
 		y = nav(g, mx, my, x0, y, "T", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
@@ -288,9 +292,9 @@ public class ClickGui extends Screen {
 		t(g, label, x1 + 18, y + 4, sel ? TEXT : 0xFFB9B7C4);
 		if (count > 0) {
 			String cs = String.valueOf(count);
-			int bw = Math.max(13, w(cs) + 8);
-			Render.round(g, x2 - bw, y + 2, x2 - 2, y + h - 2, 6, accent(sel ? 220 : 90));
-			t(g, cs, x2 - bw + (bw - w(cs)) / 2 - 1, y + 4, sel ? 0xFF16141C : 0xFFF5F5F8);
+			int bw = Math.max(12, w(cs) + 7);
+			Render.round(g, x2 - bw - 2, y + 1, x2 - 2, y + h - 1, 6, accent(sel ? 220 : 90));
+			t(g, cs, x2 - bw - 2 + (bw - w(cs)) / 2, y + 3, sel ? 0xFF16141C : 0xFFF5F5F8);
 		}
 		areas.add(new Area(x1, y, x2, y + h, (b, xx, yy) -> r.run()));
 		return y + h + 1;

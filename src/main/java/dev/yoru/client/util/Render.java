@@ -5,8 +5,36 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public final class Render {
 	private Render() {}
 
-	/** Filled rounded rectangle: strips plus anti-aliased corners (edge pixels get partial alpha so circles read as circles). */
+	/** Physical pixels per GUI pixel. Rounded shapes are drawn at this finer grid so their anti-aliasing is real, not blocky. */
+	private static int scale() {
+		try { return Math.max(1, (int) Math.round(net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale())); } catch (Throwable t) { return 1; }
+	}
+
+	/** Filled rounded rectangle with smooth, anti-aliased corners (drawn at physical-pixel resolution). */
 	public static void round(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
+		int s = scale();
+		if (s <= 1) { roundPx(g, x1, y1, x2, y2, r, color); return; }
+		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
+		g.pose().pushMatrix();
+		g.pose().scale(1f / s, 1f / s);
+		roundPx(g, x1 * s, y1 * s, x2 * s, y2 * s, r * s, color);
+		g.pose().popMatrix();
+	}
+
+	/** Rounded outline, 1 GUI pixel thick, with smooth corners. */
+	public static void outline(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
+		int s = scale();
+		if (s <= 1) { outlinePx(g, x1, y1, x2, y2, r, color); return; }
+		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
+		g.pose().pushMatrix();
+		g.pose().scale(1f / s, 1f / s);
+		// thickness of one GUI pixel = s physical pixels: ring between two filled rounded shapes would need alpha holes, so stack s thin outlines
+		for (int k = 0; k < s; k++) outlinePx(g, x1 * s + k, y1 * s + k, x2 * s - k, y2 * s - k, Math.max(0, r * s - k), color);
+		g.pose().popMatrix();
+	}
+
+	/** Filled rounded rectangle: strips plus anti-aliased corners (edge pixels get partial alpha so circles read as circles). */
+	private static void roundPx(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
 		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
 		g.fill(x1, y1 + r, x2, y2 - r, color);
 		int a0 = color >>> 24;
@@ -30,7 +58,7 @@ public final class Render {
 	}
 
 	/** 1px rounded outline. */
-	public static void outline(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
+	private static void outlinePx(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
 		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
 		g.fill(x1 + r, y1, x2 - r, y1 + 1, color);
 		g.fill(x1 + r, y2 - 1, x2 - r, y2, color);

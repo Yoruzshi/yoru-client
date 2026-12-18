@@ -16,9 +16,10 @@ public final class Hud {
 	}
 
 	public static int text(GuiGraphicsExtractor g, String s, int x, int y, int color) {
-		g.text(Minecraft.getInstance().font, s, x, y, color);
-		return Minecraft.getInstance().font.width(s);
+		var c = net.minecraft.network.chat.Component.literal(s).withStyle(dev.yoru.client.Fonts.UI);
+		g.text(Minecraft.getInstance().font, c, x, y, color);
+		return Minecraft.getInstance().font.width(c);
 	}
 
-	public static int width(String s) { return Minecraft.getInstance().font.width(s); }
+	public static int width(String s) { return Minecraft.getInstance().font.width(net.minecraft.network.chat.Component.literal(s).withStyle(dev.yoru.client.Fonts.UI)); }
 }
