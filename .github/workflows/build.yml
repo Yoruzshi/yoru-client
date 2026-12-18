@@ -77,7 +77,8 @@ jobs:
       - name: dump Easy Freecam jar (for the Freecam module)
         if: steps.gametest.outcome == 'success'
         run: |
-          J=$(find . -name 'Easy-freecam*.jar' | head -1); mkdir -p /tmp/fc/x && cd /tmp/fc && unzip -q -o "$OLDPWD/$J" -d x || true
+          python3 .github/scripts/make_mrpack.py --fetch /tmp/fcmods > /dev/null 2>&1 || true
+          J=$(find /tmp/fcmods -iname 'Easy-freecam*.jar' | head -1); mkdir -p /tmp/fc/x && cd /tmp/fc && unzip -q -o "$J" -d x || true
           (cd x && cat fabric.mod.json; find . -name '*.class' | sed 's|^\./||;s|\.class$||;s|/|.|g' | while read c; do javap -p -c -cp . "$c"; done) > fc.txt 2>&1 || true
           git init -q -b ci-api && git add fc.txt && git -c user.name=ci -c user.email=ci@localhost commit -qm "freecam dump" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-api || true
       - name: upload mrpack
