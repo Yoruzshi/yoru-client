@@ -17,10 +17,10 @@ public class CameraMixin {
 	@Shadow @Final private Projection projection;
 
 	@Inject(method = "setupPerspective", at = @At("HEAD"), cancellable = true)
-	private void yoru$stretch(float fov, float width, float height, float near, float far, CallbackInfo ci) {
+	private void yoru$stretch(float near, float far, float fov, float width, float height, CallbackInfo ci) {
 		StretchedRes m = StretchedRes.INSTANCE;
 		if (m == null || !m.isEnabled()) return;
-		projection.setupPerspective(fov, height * m.ratio(), height, near, far);
+		projection.setupPerspective(near, far, fov, height * m.ratio(), height); // argument order as Camera.update calls it: near, far, fov, width, height
 		ci.cancel();
 	}
 }
