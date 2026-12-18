@@ -268,6 +268,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mod("Stretched Res").setEnabled(true));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("13e_stretched_4_3");
+			ctx.runOnClient(mc -> {
+				try {
+					var f = net.minecraft.client.Camera.class.getDeclaredField("projection"); f.setAccessible(true);
+					var p = (net.minecraft.client.renderer.Projection) f.get(mc.gameRenderer.mainCamera());
+					System.out.println("YORU-ASPECT stretched w=" + p.width() + " h=" + p.height() + " ratio=" + (p.width() / p.height()));
+				} catch (Exception e) { System.out.println("YORU-ASPECT failed " + e); }
+			});
 			ctx.runOnClient(mc -> mod("Stretched Res").setEnabled(false));
 			ctx.waitTicks(10);
 			// DIAGNOSTIC: does the left "<" of a mode pill really step backwards? Replays mouseClicked's hit-test (last-added area wins).
