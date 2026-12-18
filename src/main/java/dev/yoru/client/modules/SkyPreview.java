@@ -55,8 +55,10 @@ public final class SkyPreview {
 		Layers l = layers(pack);
 		int w = x2 - x1, h = y2 - y1;
 		long now = System.currentTimeMillis();
-		float p = (now % (long) DAY_MS) / DAY_MS, s = (float) Math.sin(p * Math.PI * 2);
-		float day = smooth(-0.15f, 0.35f, s), dusk = 1f - smooth(0.05f, 0.4f, Math.abs(s));
+		// three quarters of the cycle is day (sun crossing), the rest night (moon crossing), so a preview is rarely dark
+		float p = (now % (long) DAY_MS) / DAY_MS, q = p < 0.75f ? p / 0.75f : -1f, nq = p >= 0.75f ? (p - 0.75f) / 0.25f : -1f;
+		float s = q >= 0 ? (float) Math.sin(q * Math.PI) : -(float) Math.sin(nq * Math.PI);
+		float day = smooth(0.0f, 0.25f, s), dusk = q >= 0 ? 1f - smooth(0.05f, 0.35f, s) : 0f;
 		g.enableScissor(x1, y1, x2, y2);
 		if (l.box() != null) {
 			int off = (int) ((now / 60) % w); // slow pan: two copies side by side
@@ -65,12 +67,12 @@ public final class SkyPreview {
 			int top = Render.lerp(0xFF060A22, 0xFF2E6FD8, day), bot = Render.lerp(0xFF161C40, 0xFF9CCBFF, day);
 			bot = Render.lerp(bot, 0xFFF0905E, dusk * 0.55f);
 			g.fillGradient(x1, y1, x2, y2, top, bot);
-			if (l.sun() != null && s > -0.12f) {
-				float u = p * 2; int sz = 26, sx = x1 + (int) (w * u) - sz / 2, sy = y2 - 6 - (int) ((h - 14) * Math.max(0, s)) - sz / 2;
+			if (l.sun() != null && q >= 0) {
+				int sz = 28, sx = x1 + (int) (w * (0.08f + 0.84f * q)) - sz / 2, sy = y2 - 8 - (int) ((h - 22) * Math.max(0, s)) - sz / 2;
 				Render.tex(g, l.sun().tex(), sx, sy, sz, sz, 0, 0, l.sun().w(), l.sun().h(), l.sun().w(), l.sun().h());
 			}
-			if (l.moon() != null && s < 0.12f) {
-				float u = (p - 0.5f) * 2; int sz = 22, sx = x1 + (int) (w * u) - sz / 2, sy = y2 - 6 - (int) ((h - 14) * Math.max(0, -s)) - sz / 2;
+			if (l.moon() != null && nq >= 0) {
+				int sz = 24, sx = x1 + (int) (w * (0.08f + 0.84f * nq)) - sz / 2, sy = y2 - 8 - (int) ((h - 22) * Math.max(0, -s)) - sz / 2;
 				int cw = l.moon().w() / 4, ch = l.moon().h() / 2;
 				Render.tex(g, l.moon().tex(), sx, sy, sz, sz, 0, 0, cw, ch, l.moon().w(), l.moon().h());
 			}
