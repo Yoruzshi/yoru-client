@@ -589,12 +589,12 @@ public class ClickGui extends Screen {
 	private static final int TILE = 30;
 
 	/** Height of one setting row; tile pickers need a grid below their name. */
-	private static final int SKY_BANNER = 70;
+	private static final int SKY_BANNER = 70, TILE_COLS = 6;
 
 	private static boolean isSkyPicker(Setting st) { return dev.yoru.client.modules.SkyPacks.INSTANCE != null && st == dev.yoru.client.modules.SkyPacks.INSTANCE.picker(); }
 
 	private int rowH(Setting st) {
-		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + (isSkyPicker(st) ? SKY_BANNER + 6 : 0) + ((md.modes.length + 3) / 4) * (TILE + 14) + 4;
+		if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) return 16 + (isSkyPicker(st) ? SKY_BANNER + 6 : 0) + ((md.modes.length + TILE_COLS - 1) / TILE_COLS) * (TILE + 14) + 4;
 		if (st instanceof Setting.Color) return 34; // hue strip + a saturation strip under it
 		return 20;
 	}
@@ -642,7 +642,7 @@ public class ClickGui extends Screen {
 				if (visible) areas.add(new Area(sx1 - 4, y, sx2 + 4, y + 16, (btn, xx, yy) -> { dragNum = n; dragX1 = a; dragX2 = bb; dragTo(xx); }));
 			} else if (st instanceof Setting.Mode md && md.look == Setting.Mode.Look.TILES) {
 				// grid of preview tiles, 4 per row, label under each
-				int cols = 4, gapX = 6, tw = Math.min(TILE + 22, (x2 - x1 - gapX * (cols - 1)) / cols);
+				int cols = TILE_COLS, gapX = 6, tw = (x2 - x1 - gapX * (cols - 1)) / cols; // tiles stretch to fill the row
 				int off = 0;
 				if (isSkyPicker(st)) {
 					// live preview: the tile under the cursor (or the applied sky) plays in the banner; nothing is applied until you click
