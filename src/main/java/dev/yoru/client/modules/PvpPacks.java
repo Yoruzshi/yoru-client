@@ -281,13 +281,51 @@ public class PvpPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
-		String want = String.join("|", pickaxe.get(), totem.get(), crystal.get(), goldenApple.get(),
+		String pk = pickaxe.get();
+		boolean fastPick = patchPickaxe(pk); // plain-texture pickaxes swap in place with no reload
+		String want = String.join("|", fastPick ? "Vanilla" : pk, totem.get(), crystal.get(), goldenApple.get(),
 				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
 		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
 		if (!want.equals(pending)) { pending = want; settle = 0; }
 		else if (settle < SETTLE_TICKS) settle++;
 		if (settle >= SETTLE_TICKS && !want.equals(applied)) { applied = want; apply(want); }
+	}
+
+	private String pickPatched; // pack whose pickaxes are currently written into the atlas (null = untouched)
+	private Object pickToken;
+	private final java.util.Map<String, java.util.Map<String, byte[]>> pickCache = new java.util.HashMap<>();
+
+	/** Pickaxe textures of a pack, or null when it also ships items/models for them (needs the real reload route). */
+	private java.util.Map<String, byte[]> pickTextures(String pack) {
+		return pickCache.computeIfAbsent(pack, p -> {
+			var out = new java.util.LinkedHashMap<String, byte[]>();
+			for (String t : TIERS) {
+				String n = t + "_pickaxe";
+				if (pack.equals("Vanilla")) { out.put(n, readVanilla("assets/minecraft/textures/item/" + n + ".png")); continue; }
+				Path dir = packsDir().resolve(pack);
+				if (readAsset(dir, "assets/minecraft/items/" + n + ".json") != null || readAsset(dir, "assets/minecraft/models/item/" + n + ".json") != null) return java.util.Collections.emptyMap();
+				byte[] b = readAsset(dir, "assets/minecraft/textures/item/" + n + ".png");
+				if (b != null) out.put(n, b);
+			}
+			return out;
+		});
+	}
+
+	/** True when the pickaxe choice is handled in place (no reload needed). Re-applies after any reload that re-stitched the atlas. */
+	private boolean patchPickaxe(String pack) {
+		var tex = pickTextures(pack);
+		if (tex.isEmpty()) return false;
+		Object token = SpritePatch.atlasToken();
+		if (token == null) return false;
+		if (pack.equals("Vanilla") && pickPatched == null) return true; // nothing was changed, nothing to restore
+		if (!pack.equals(pickPatched) || token != pickToken) {
+			for (var e : tex.entrySet()) if (e.getValue() != null) SpritePatch.item("item/" + e.getKey(), e.getValue());
+			YoruClient.LOG.info("PvP Packs: pickaxe '{}' swapped in place ({} textures, no reload)", pack, tex.size());
+			pickPatched = pack.equals("Vanilla") ? null : pack;
+			pickToken = token;
+		}
+		return true;
 	}
 
 	private static final int SETTLE_TICKS = 3;
