@@ -75,6 +75,16 @@ public class YoruGameTest implements FabricClientGameTest {
 			on(ctx, "Keystrokes", "Block Overlay", "Crosshair", "Inventory HUD");
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
+			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
+			ctx.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeDisplay(); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03b_hud_scale2");
+			ctx.setScreen(() -> new ClickGui());
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("03c_menu_scale2");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> { mc.options.guiScale().set(0); mc.resizeDisplay(); });
+			ctx.waitTicks(10);
 
 			on(ctx, "Wings", "Halo", "Cat Ears", "Jump Circles", "Highlight", "Chunk Finder", "Totem Pops", "Fireflies");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
