@@ -38,8 +38,12 @@ public final class InstantSky {
 	private static String loaded; // pack the GPU data belongs to
 	private static TextureResources tex;
 	private static GpuBuffer buf;
-	/** Which tile of the 3x2 image each of the six cube faces (vanilla End-sky order) shows: {column, row}. */
-	private static final int[][] TILE = {{0, 0}, {1, 0}, {2, 0}, {0, 1}, {1, 1}, {2, 1}};
+	/**
+	 * Per cube face (vanilla End-sky order: down, north, south, up, east, west): {tile column, tile row, orientation bits}.
+	 * Orientation: 1 = swap u/v, 2 = flip u, 4 = flip v (applied in that order). Worked out by matching the pixels along the
+	 * cube's seams on real packs (cleanest: Code Geass, cost ~0.5) so the sky is upright and unmirrored.
+	 */
+	private static final int[][] FACE = {{0, 0, 6}, {2, 0, 0}, {1, 1, 6}, {1, 0, 1}, {0, 1, 5}, {2, 1, 3}};
 
 	/** Test hook: pretend every pack is unsupported so the old reload route (Nuit) can be compared against the cube. */
 	public static volatile boolean forceReload;
@@ -107,7 +111,7 @@ public final class InstantSky {
 		NativeImage img = new NativeImage(d.w(), d.h(), false);
 		for (int y = 0; y < d.h(); y++) for (int x = 0; x < d.w(); x++) img.setPixel(x, y, d.argb()[y * d.w() + x]);
 		tex = TextureResources.from2dImage(() -> "yoru instant sky", img);
-		buf = buildCube();
+		buf = buildCube(d.w(), d.h());
 		loaded = want;
 	}
 
@@ -117,7 +121,7 @@ public final class InstantSky {
 		tex = null; buf = null; loaded = null;
 	}
 
-	private static GpuBuffer buildCube() {
+	private static GpuBuffer buildCube(int w, int h) {
 		try (ByteBufferBuilder bb = ByteBufferBuilder.exactlySized(24 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
 			BufferBuilder b = new BufferBuilder(bb, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 			for (int i = 0; i < 6; i++) {
@@ -130,11 +134,16 @@ public final class InstantSky {
 					case 5 -> m.rotationZ((float) (-Math.PI / 2));
 					default -> { }
 				}
-				float u0 = TILE[i][0] / 3f, u1 = (TILE[i][0] + 1) / 3f, v0 = TILE[i][1] / 2f, v1 = (TILE[i][1] + 1) / 2f;
-				b.addVertex(m, -100, -100, -100).setUv(u0, v0).setColor(-1);
-				b.addVertex(m, -100, -100, 100).setUv(u0, v1).setColor(-1);
-				b.addVertex(m, 100, -100, 100).setUv(u1, v1).setColor(-1);
-				b.addVertex(m, 100, -100, -100).setUv(u1, v0).setColor(-1);
+				int[] f = FACE[i];
+				float ex = 0.5f / w, ey = 0.5f / h; // half-texel inset so linear filtering doesn't bleed the neighbouring tile
+				float[][] corner = {{0, 0, -100, -100}, {0, 1, -100, 100}, {1, 1, 100, 100}, {1, 0, 100, -100}};
+				for (float[] c : corner) {
+					float u = c[0], v = c[1];
+					if ((f[2] & 1) != 0) { float t = u; u = v; v = t; }
+					if ((f[2] & 2) != 0) u = 1 - u;
+					if ((f[2] & 4) != 0) v = 1 - v;
+					b.addVertex(m, c[2], -100, c[3]).setUv((f[0] + u) / 3f + (u == 0 ? ex : -ex), (f[1] + v) / 2f + (v == 0 ? ey : -ey)).setColor(-1);
+				}
 			}
 			try (MeshData mesh = b.buildOrThrow()) {
 				ByteBuffer vb = mesh.vertexBuffer();

@@ -232,27 +232,26 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.takeScreenshot("15b_sky_preview_" + sky);
 				ctx.setScreen(() -> null);
 			}
-			// Instant sky vs the old reload route (Nuit), same pack, looking around: face orientation must match
+			// Instant sky (own cube, no reload) looking around, two real packs
 			sp.getServer().runCommand("/time set 18000");
-			for (boolean instant : new boolean[]{false, true}) {
+			for (String pack : new String[]{"Akame", "Code_Geass"}) {
 				ctx.runOnClient(mc -> {
-					dev.yoru.client.modules.InstantSky.forceReload = !instant;
 					var sp2 = dev.yoru.client.modules.SkyPacks.INSTANCE; sp2.rescan();
 					var pk = sp2.picker();
-					for (int i = 0; i < pk.modes.length; i++) if (pk.modes[i].contains("Akame")) pk.index = i;
+					for (int i = 0; i < pk.modes.length; i++) if (pk.modes[i].contains(pack)) pk.index = i;
 					mod("Sky Packs").setEnabled(true);
 				});
-				ctx.waitTicks(instant ? 200 : 400);
+				ctx.waitTicks(200);
 				for (int yaw : new int[]{0, 90, 180, 270}) {
-					ctx.runOnClient(mc -> { mc.player.setYRot(yaw); mc.player.setYHeadRot(yaw); mc.player.setXRot(-10); });
+					ctx.runOnClient(mc -> { mc.player.setYRot(yaw); mc.player.setYHeadRot(yaw); mc.player.setXRot(-25); });
 					ctx.waitTicks(10);
-					ctx.takeScreenshot("15c_sky_" + (instant ? "cube" : "nuit") + "_" + yaw);
+					ctx.takeScreenshot("15c_sky_" + pack + "_" + yaw);
 				}
-				ctx.runOnClient(mc -> { mc.player.setXRot(-80); });
+				ctx.runOnClient(mc -> mc.player.setXRot(-85));
 				ctx.waitTicks(10);
-				ctx.takeScreenshot("15c_sky_" + (instant ? "cube" : "nuit") + "_up");
+				ctx.takeScreenshot("15c_sky_" + pack + "_up");
 				ctx.runOnClient(mc -> { mc.player.setXRot(0); mod("Sky Packs").setEnabled(false); });
-				ctx.waitTicks(instant ? 20 : 300);
+				ctx.waitTicks(20);
 			}
 			// FOV Changer at 140
 			ctx.runOnClient(mc -> { mod("FOV Changer").setEnabled(true); mod("FOV Changer").settings.stream().filter(st -> st.name.equals("FOV"))
