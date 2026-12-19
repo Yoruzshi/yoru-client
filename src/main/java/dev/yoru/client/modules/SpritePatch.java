@@ -18,7 +18,7 @@ public final class SpritePatch {
 
 	/** Changes whenever the atlas is re-stitched (a resource reload), so patches know to re-apply. */
 	static Object atlasToken() {
-		try { return atlas().getTexture().texture(); } catch (Throwable t) { dev.yoru.client.YoruClient.LOG.warn("item atlas unavailable", t); return null; }
+		try { return atlas().getTexture().texture(); } catch (Throwable t) { return null; } // not stitched yet (mid-reload)
 	}
 
 	private static TextureAtlas atlas() { return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.ITEMS); }

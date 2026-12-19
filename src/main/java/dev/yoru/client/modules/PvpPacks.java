@@ -281,10 +281,10 @@ public class PvpPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
-		String pk = pickaxe.get();
-		boolean fastPick = patchPickaxe(pk); // plain-texture pickaxes swap in place with no reload
-		String want = String.join("|", fastPick ? "Vanilla" : pk, totem.get(), crystal.get(), goldenApple.get(),
-				enderPearl.get(), obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
+		// plain-texture item packs swap in place with no reload; those pickers then count as Vanilla for the mix
+		String pk = fast("Pickaxe", pickaxe.get()), tt = fast("Totem", totem.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
+		String want = String.join("|", pk, tt, crystal.get(), ga,
+				ep, obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
 		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
 		if (!want.equals(pending)) { pending = want; settle = 0; }
@@ -292,16 +292,26 @@ public class PvpPacks extends Module {
 		if (settle >= SETTLE_TICKS && !want.equals(applied)) { applied = want; apply(want); }
 	}
 
-	private String pickPatched; // pack whose pickaxes are currently written into the atlas (null = untouched)
-	private Object pickToken;
-	private final java.util.Map<String, java.util.Map<String, byte[]>> pickCache = new java.util.HashMap<>();
+	/** Item textures that can be swapped in place per picker, by sprite name (a pack that also ships a model/items file for one needs the real reload). */
+	private static String[] spriteNames(String kind) {
+		return switch (kind) {
+			case "Pickaxe" -> java.util.Arrays.stream(TIERS).map(t -> t + "_pickaxe").toArray(String[]::new);
+			case "Totem" -> new String[]{"totem_of_undying"};
+			case "Golden Apple" -> new String[]{"golden_apple", "enchanted_golden_apple"};
+			default -> new String[]{"ender_pearl"};
+		};
+	}
 
-	/** Pickaxe textures of a pack, or null when it also ships items/models for them (needs the real reload route). */
-	private java.util.Map<String, byte[]> pickTextures(String pack) {
-		return pickCache.computeIfAbsent(pack, p -> {
+	private String fast(String kind, String pack) { return patchItems(kind, pack) ? "Vanilla" : pack; }
+
+	private static final class Live { String pack; Object token; }
+	private final java.util.Map<String, Live> live = new java.util.HashMap<>();
+	private final java.util.Map<String, java.util.Map<String, byte[]>> texCache = new java.util.HashMap<>();
+
+	private java.util.Map<String, byte[]> itemTextures(String kind, String pack) {
+		return texCache.computeIfAbsent(kind + "|" + pack, k -> {
 			var out = new java.util.LinkedHashMap<String, byte[]>();
-			for (String t : TIERS) {
-				String n = t + "_pickaxe";
+			for (String n : spriteNames(kind)) {
 				if (pack.equals("Vanilla")) { out.put(n, readVanilla("assets/minecraft/textures/item/" + n + ".png")); continue; }
 				Path dir = packsDir().resolve(pack);
 				if (readAsset(dir, "assets/minecraft/items/" + n + ".json") != null || readAsset(dir, "assets/minecraft/models/item/" + n + ".json") != null) return java.util.Collections.emptyMap();
@@ -312,18 +322,19 @@ public class PvpPacks extends Module {
 		});
 	}
 
-	/** True when the pickaxe choice is handled in place (no reload needed). Re-applies after any reload that re-stitched the atlas. */
-	private boolean patchPickaxe(String pack) {
-		var tex = pickTextures(pack);
+	/** True when this picker's choice is handled in place (no reload needed). Re-applies after any reload that re-stitched the atlas. */
+	private boolean patchItems(String kind, String pack) {
+		var tex = itemTextures(kind, pack);
 		if (tex.isEmpty()) return false;
 		Object token = SpritePatch.atlasToken();
 		if (token == null) return false;
-		if (pack.equals("Vanilla") && pickPatched == null) return true; // nothing was changed, nothing to restore
-		if (!pack.equals(pickPatched) || token != pickToken) {
+		Live st = live.computeIfAbsent(kind, k -> new Live());
+		if (pack.equals("Vanilla") && st.pack == null) return true; // nothing was changed, nothing to restore
+		if (!pack.equals(st.pack == null ? "Vanilla" : st.pack) || token != st.token) {
 			for (var e : tex.entrySet()) if (e.getValue() != null) SpritePatch.item("item/" + e.getKey(), e.getValue());
-			YoruClient.LOG.info("PvP Packs: pickaxe '{}' swapped in place ({} textures, no reload)", pack, tex.size());
-			pickPatched = pack.equals("Vanilla") ? null : pack;
-			pickToken = token;
+			YoruClient.LOG.info("PvP Packs: {} '{}' swapped in place ({} textures, no reload)", kind, pack, tex.size());
+			st.pack = pack.equals("Vanilla") ? null : pack;
+			st.token = token;
 		}
 		return true;
 	}
@@ -334,6 +345,7 @@ public class PvpPacks extends Module {
 
 	@Override
 	public void onDisable() {
+		for (var e : new java.util.ArrayList<>(live.entrySet())) if (e.getValue().pack != null) patchItems(e.getKey(), "Vanilla"); // put the in-place swaps back
 		applied = null;
 		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
 	}
