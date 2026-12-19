@@ -1,0 +1,17 @@
+Compiled from "CompareOp.java"
+public final class com.mojang.renderpearl.api.pipeline.CompareOp extends java.lang.Enum<com.mojang.renderpearl.api.pipeline.CompareOp> {
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp ALWAYS_PASS;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp LESS_THAN;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp LESS_THAN_OR_EQUAL;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp EQUAL;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp NOT_EQUAL;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp GREATER_THAN_OR_EQUAL;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp GREATER_THAN;
+  public static final com.mojang.renderpearl.api.pipeline.CompareOp NEVER_PASS;
+  private static final com.mojang.renderpearl.api.pipeline.CompareOp[] $VALUES;
+  public static com.mojang.renderpearl.api.pipeline.CompareOp[] values();
+  public static com.mojang.renderpearl.api.pipeline.CompareOp valueOf(java.lang.String);
+  private com.mojang.renderpearl.api.pipeline.CompareOp();
+  private static com.mojang.renderpearl.api.pipeline.CompareOp[] $values();
+  static {};
+}

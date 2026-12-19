@@ -1,0 +1,15 @@
+Compiled from "DebugPrimitiveRenderPipelineVariant.java"
+public final class net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant extends java.lang.Record {
+  private final java.lang.String name;
+  private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology primitiveTopology;
+  public static final net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant POINTS;
+  public static final net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant QUADS;
+  public static final net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant TRIANGLE_FAN;
+  public net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant(java.lang.String, com.mojang.renderpearl.api.pipeline.PrimitiveTopology);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String name();
+  public com.mojang.renderpearl.api.pipeline.PrimitiveTopology primitiveTopology();
+  static {};
+}

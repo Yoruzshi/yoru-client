@@ -1,0 +1,42 @@
+Compiled from "TextureAtlas.java"
+public class net.minecraft.client.renderer.texture.TextureAtlas implements java.lang.AutoCloseable,net.fabricmc.fabric.api.client.renderer.v1.sprite.FabricTextureAtlas {
+  private static final org.slf4j.Logger LOGGER;
+  public static final net.minecraft.resources.Identifier LOCATION_BLOCKS;
+  public static final net.minecraft.resources.Identifier LOCATION_ITEMS;
+  public static final net.minecraft.resources.Identifier LOCATION_PARTICLES;
+  private java.util.List<net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites;
+  private java.util.List<net.minecraft.client.renderer.texture.SpriteContents$AnimationState> animatedTexturesStates;
+  private java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureAtlasSprite> texturesByName;
+  private net.minecraft.client.renderer.texture.TextureAtlasSprite missingSprite;
+  private net.minecraft.client.renderer.texture.TextureResources texture;
+  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
+  private final net.minecraft.resources.Identifier location;
+  private final int maxSupportedTextureSize;
+  private int width;
+  private int height;
+  private int maxMipLevel;
+  private int mipLevelCount;
+  private com.mojang.renderpearl.api.textures.GpuTextureView[] mipViews;
+  private com.mojang.renderpearl.api.buffers.GpuBuffer spriteUbos;
+  public net.minecraft.client.renderer.texture.TextureAtlas(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.resources.Identifier);
+  private void createTexture(int, int, int);
+  public void upload(net.minecraft.client.renderer.texture.SpriteLoader$Preparations);
+  private void uploadInitialContents();
+  public void dumpSpriteNames(net.minecraft.resources.Identifier, java.nio.file.Path);
+  public void cycleAnimationFrames();
+  private void uploadAnimationFrames();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.Identifier);
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite missingSprite();
+  public void clearTextureData();
+  public void close();
+  public net.minecraft.resources.Identifier location();
+  public int maxSupportedTextureSize();
+  public net.minecraft.client.renderer.texture.TextureResources getTexture();
+  private java.lang.String lambda$uploadAnimationFrames$0();
+  private java.lang.String lambda$uploadInitialContents$3();
+  private static java.lang.String lambda$uploadInitialContents$2();
+  private static java.lang.String lambda$uploadInitialContents$1(net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private static boolean lambda$uploadInitialContents$0(net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private java.lang.String lambda$upload$0();
+  static {};
+}

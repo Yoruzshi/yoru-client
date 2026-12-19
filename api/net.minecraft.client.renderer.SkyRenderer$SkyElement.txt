@@ -1,0 +1,15 @@
+Compiled from "SkyRenderer.java"
+public final class net.minecraft.client.renderer.SkyRenderer$SkyElement extends java.lang.Enum<net.minecraft.client.renderer.SkyRenderer$SkyElement> {
+  public static final net.minecraft.client.renderer.SkyRenderer$SkyElement SKY_DISC;
+  public static final net.minecraft.client.renderer.SkyRenderer$SkyElement SKY_OCCLUDER;
+  public static final net.minecraft.client.renderer.SkyRenderer$SkyElement SUNRISE_SUNSET;
+  public static final net.minecraft.client.renderer.SkyRenderer$SkyElement CELESTIAL;
+  public static final net.minecraft.client.renderer.SkyRenderer$SkyElement STARS;
+  public static final net.minecraft.client.renderer.SkyRenderer$SkyElement END_SKY;
+  private static final net.minecraft.client.renderer.SkyRenderer$SkyElement[] $VALUES;
+  public static net.minecraft.client.renderer.SkyRenderer$SkyElement[] values();
+  public static net.minecraft.client.renderer.SkyRenderer$SkyElement valueOf(java.lang.String);
+  private net.minecraft.client.renderer.SkyRenderer$SkyElement();
+  private static net.minecraft.client.renderer.SkyRenderer$SkyElement[] $values();
+  static {};
+}

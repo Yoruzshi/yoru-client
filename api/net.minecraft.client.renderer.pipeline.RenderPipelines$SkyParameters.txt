@@ -1,0 +1,9 @@
+Compiled from "RenderPipelines.java"
+public final class net.minecraft.client.renderer.pipeline.RenderPipelines$SkyParameters extends java.lang.Record {
+  private final net.minecraft.client.renderer.SkyRenderer$SkyElement element;
+  public net.minecraft.client.renderer.pipeline.RenderPipelines$SkyParameters(net.minecraft.client.renderer.SkyRenderer$SkyElement);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.client.renderer.SkyRenderer$SkyElement element();
+}

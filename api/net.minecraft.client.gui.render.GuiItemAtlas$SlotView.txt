@@ -1,0 +1,17 @@
+Compiled from "GuiItemAtlas.java"
+public final class net.minecraft.client.gui.render.GuiItemAtlas$SlotView extends java.lang.Record {
+  private final com.mojang.renderpearl.api.textures.GpuTextureView textureView;
+  private final float u0;
+  private final float v0;
+  private final float u1;
+  private final float v1;
+  public net.minecraft.client.gui.render.GuiItemAtlas$SlotView(com.mojang.renderpearl.api.textures.GpuTextureView, float, float, float, float);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.mojang.renderpearl.api.textures.GpuTextureView textureView();
+  public float u0();
+  public float v0();
+  public float u1();
+  public float v1();
+}

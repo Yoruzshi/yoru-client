@@ -1,0 +1,21 @@
+Compiled from "TextureResources.java"
+public final class net.minecraft.client.renderer.texture.TextureResources extends java.lang.Record implements net.minecraft.client.renderer.texture.TextureHandle {
+  private final com.mojang.renderpearl.api.textures.GpuTexture texture;
+  private final com.mojang.renderpearl.api.textures.GpuTextureView textureView;
+  private final com.mojang.renderpearl.api.textures.GpuSampler sampler;
+  private final java.util.function.IntUnaryOperator dumpModifier;
+  public net.minecraft.client.renderer.texture.TextureResources(com.mojang.renderpearl.api.textures.GpuTexture, com.mojang.renderpearl.api.textures.GpuTextureView, com.mojang.renderpearl.api.textures.GpuSampler);
+  public net.minecraft.client.renderer.texture.TextureResources(com.mojang.renderpearl.api.textures.GpuTexture, com.mojang.renderpearl.api.textures.GpuTextureView, com.mojang.renderpearl.api.textures.GpuSampler, java.util.function.IntUnaryOperator);
+  public void dumpContents(net.minecraft.resources.Identifier, java.nio.file.Path);
+  public static net.minecraft.client.renderer.texture.TextureResources from2dImage(java.util.function.Supplier<java.lang.String>, com.mojang.blaze3d.platform.NativeImage);
+  public static net.minecraft.client.renderer.texture.TextureResources from2dImage(java.util.function.Supplier<java.lang.String>, com.mojang.blaze3d.platform.NativeImage, com.mojang.renderpearl.api.textures.GpuSampler);
+  public void close();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.mojang.renderpearl.api.textures.GpuTexture texture();
+  public com.mojang.renderpearl.api.textures.GpuTextureView textureView();
+  public com.mojang.renderpearl.api.textures.GpuSampler sampler();
+  public java.util.function.IntUnaryOperator dumpModifier();
+  private static int lambda$new$0(int);
+}
