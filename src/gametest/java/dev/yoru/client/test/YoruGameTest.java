@@ -218,6 +218,17 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "BestSaturation"));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("15_pvp_pickaxe_inplace");
+			// unmistakable proof the atlas write works: a solid magenta pickaxe
+			ctx.runOnClient(mc -> {
+				try {
+					var bi = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+					for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) bi.setRGB(x, y, 0xFFFF00FF);
+					var bo = new java.io.ByteArrayOutputStream(); javax.imageio.ImageIO.write(bi, "png", bo);
+					dev.yoru.client.YoruClient.LOG.info("[test] magenta patch ok={}", dev.yoru.client.modules.SpritePatch.item("item/netherite_pickaxe", bo.toByteArray()));
+				} catch (Exception e) { throw new RuntimeException(e); }
+			});
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("15_pvp_pickaxe_magenta");
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "Vanilla"));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("15_pvp_pickaxe_vanilla_again");

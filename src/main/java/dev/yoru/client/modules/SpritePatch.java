@@ -13,18 +13,18 @@ import net.minecraft.resources.Identifier;
  * (callers compare {@link #atlasToken()}). Call from the client tick, never while a render pass is open.
  * shortcut: padding pixels around the sprite keep the old colors, a faint fringe at far mip levels; upgrade by rewriting them too.
  */
-final class SpritePatch {
+public final class SpritePatch {
 	private SpritePatch() {}
 
 	/** Changes whenever the atlas is re-stitched (a resource reload), so patches know to re-apply. */
 	static Object atlasToken() {
-		try { return atlas().getTexture().texture(); } catch (Throwable t) { return null; }
+		try { return atlas().getTexture().texture(); } catch (Throwable t) { dev.yoru.client.YoruClient.LOG.warn("item atlas unavailable", t); return null; }
 	}
 
-	private static TextureAtlas atlas() { return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_ITEMS); }
+	private static TextureAtlas atlas() { return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.ITEMS); }
 
 	/** Writes png over the item sprite (e.g. "item/netherite_pickaxe"); false when the sprite or atlas isn't available. */
-	static boolean item(String sprite, byte[] png) {
+	public static boolean item(String sprite, byte[] png) {
 		try (NativeImage src = NativeImage.read(png)) {
 			TextureAtlas atlas = atlas();
 			var s = atlas.getSprite(Identifier.withDefaultNamespace(sprite));
