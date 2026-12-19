@@ -4,7 +4,7 @@
   python3 make_mrpack.py            -> writes the .mrpack (needs build/libs jar)
   python3 make_mrpack.py --fetch D  -> downloads the same mods to D/mods and packs to D/resourcepacks (for CI tests)
 """
-import hashlib, io, json, os, sys, urllib.request, zipfile, glob, urllib.parse
+import re, hashlib, io, json, os, sys, urllib.request, zipfile, glob, urllib.parse
 
 MC = "26.4"
 # Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
@@ -99,6 +99,11 @@ def versions(project, loader=True, mc=True):
     if mc: q["game_versions"] = f'["{MC}"]'
     return json.loads(get(f"{API}/project/{urllib.parse.quote(project)}/version?{urllib.parse.urlencode(q)}"))
 
+def too_new(v):
+    """Some authors tag a build for MC 26.4 but its jar needs 26.4.1+ (Fabric then refuses to boot: 'incompatible mods'); skip those."""
+    m = re.search(r"(?<![\d.])26\.(\d+)(?:\.(\d+))?", v.get("version_number", "") + " " + " ".join(f["filename"] for f in v["files"]))
+    return bool(m) and (int(m.group(1)), int(m.group(2) or 0)) > (4, 0)
+
 def entry(v, folder):
     f = next((x for x in v["files"] if x.get("primary")), v["files"][0])
     return {
@@ -118,6 +123,7 @@ while queue:
         vs = versions(slug)
     except Exception as e:
         missing.append(f"{slug} ({e})"); continue
+    vs = [x for x in vs if not too_new(x)]
     if not vs:
         missing.append(f"{slug} (no {MC} build)"); continue
     v = vs[0]
