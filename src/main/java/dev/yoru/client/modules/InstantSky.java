@@ -54,6 +54,7 @@ public final class InstantSky {
 		if (forceReload) return State.UNSUPPORTED;
 		if (!pack.equals(want)) { want = pack; unsupported = false; ready = null; }
 		if (unsupported) return State.UNSUPPORTED;
+		if (ready != null) upload(); // client tick: textures can't be written while a render pass is open
 		if (active()) return State.ACTIVE;
 		if (ready == null && busy.compareAndSet(false, true)) {
 			final String p = pack;
@@ -97,7 +98,7 @@ public final class InstantSky {
 		} finally { r.dispose(); in.close(); }
 	}
 
-	/** Render thread: uploads freshly decoded data. */
+	/** Client thread, outside any render pass: uploads freshly decoded data. */
 	private static void upload() {
 		Decoded d = ready;
 		if (d == null) return;
@@ -144,7 +145,6 @@ public final class InstantSky {
 
 	/** Mixin entry (render thread, inside the sky pass). Returns true when the cube was drawn. */
 	public static boolean draw(RenderPass p) {
-		if (!want.equals("Vanilla") && ready != null) upload();
 		if (!active()) return false;
 		var idx = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		GpuBuffer ib = idx.getBuffer(36);

@@ -233,6 +233,7 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.setScreen(() -> null);
 			}
 			// Instant sky vs the old reload route (Nuit), same pack, looking around: face orientation must match
+			sp.getServer().runCommand("/time set 18000");
 			for (boolean instant : new boolean[]{false, true}) {
 				ctx.runOnClient(mc -> {
 					dev.yoru.client.modules.InstantSky.forceReload = !instant;
