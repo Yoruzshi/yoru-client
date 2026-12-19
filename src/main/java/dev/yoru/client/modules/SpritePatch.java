@@ -23,6 +23,18 @@ public final class SpritePatch {
 
 	private static TextureAtlas atlas() { return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.ITEMS); }
 
+	/** True when png is the same square size as the stitched sprite, so nothing is resampled or loses animation frames. */
+	public static boolean fits(String sprite, byte[] png) {
+		try {
+			TextureAtlas atlas = atlas();
+			var s = atlas.getSprite(Identifier.withDefaultNamespace(sprite));
+			if (s == null || s == atlas.missingSprite() || png.length < 24) return false;
+			int w = ((png[16] & 255) << 24) | ((png[17] & 255) << 16) | ((png[18] & 255) << 8) | (png[19] & 255); // PNG IHDR
+			int h = ((png[20] & 255) << 24) | ((png[21] & 255) << 16) | ((png[22] & 255) << 8) | (png[23] & 255);
+			return w == h && w == s.contents().width() && h == s.contents().height();
+		} catch (Throwable t) { return false; }
+	}
+
 	/** Writes png over the item sprite (e.g. "item/netherite_pickaxe"); false when the sprite or atlas isn't available. */
 	public static boolean item(String sprite, byte[] png) {
 		try (NativeImage src = NativeImage.read(png)) {

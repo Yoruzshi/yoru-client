@@ -229,6 +229,23 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("15_pvp_pickaxe_magenta");
+			// same proof for the other in-place sprites, shown as hotbar icons
+			sp.getServer().runCommand("/item replace entity @a hotbar.1 with minecraft:totem_of_undying");
+			sp.getServer().runCommand("/item replace entity @a hotbar.2 with minecraft:golden_apple");
+			sp.getServer().runCommand("/item replace entity @a hotbar.3 with minecraft:ender_pearl");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("15_hotbar_before");
+			ctx.runOnClient(mc -> {
+				try {
+					var bi = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+					for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) bi.setRGB(x, y, 0xFFFF00FF);
+					var bo = new java.io.ByteArrayOutputStream(); javax.imageio.ImageIO.write(bi, "png", bo);
+					for (String n : new String[]{"totem_of_undying", "golden_apple", "ender_pearl"})
+						dev.yoru.client.YoruClient.LOG.info("[test] magenta {} ok={}", n, dev.yoru.client.modules.SpritePatch.item("item/" + n, bo.toByteArray()));
+				} catch (Exception e) { throw new RuntimeException(e); }
+			});
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("15_hotbar_magenta");
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "Vanilla"));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("15_pvp_pickaxe_vanilla_again");

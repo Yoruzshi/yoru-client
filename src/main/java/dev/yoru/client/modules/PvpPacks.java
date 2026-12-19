@@ -139,6 +139,16 @@ public class PvpPacks extends Module {
 	}
 
 	/** Same file from the game's own vanilla assets, so the "Vanilla" tile stays vanilla whatever pack is applied. */
+	/** The file the game currently loads (highest-priority pack), i.e. what "no PvP Packs pick" shows. */
+	static byte[] readTop(String rel) {
+		try {
+			var id = net.minecraft.resources.Identifier.withDefaultNamespace(rel.substring("assets/minecraft/".length()));
+			var stack = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResourceStack(id);
+			if (stack.isEmpty()) return null;
+			try (var is = stack.get(stack.size() - 1).open()) { return is.readAllBytes(); }
+		} catch (Exception e) { return null; }
+	}
+
 	static byte[] readVanilla(String rel) {
 		try {
 			var id = net.minecraft.resources.Identifier.withDefaultNamespace(rel.substring("assets/minecraft/".length()));
@@ -312,7 +322,7 @@ public class PvpPacks extends Module {
 		return texCache.computeIfAbsent(kind + "|" + pack, k -> {
 			var out = new java.util.LinkedHashMap<String, byte[]>();
 			for (String n : spriteNames(kind)) {
-				if (pack.equals("Vanilla")) { out.put(n, readVanilla("assets/minecraft/textures/item/" + n + ".png")); continue; }
+				if (pack.equals("Vanilla")) { out.put(n, readTop("assets/minecraft/textures/item/" + n + ".png")); continue; }
 				Path dir = packsDir().resolve(pack);
 				if (readAsset(dir, "assets/minecraft/items/" + n + ".json") != null || readAsset(dir, "assets/minecraft/models/item/" + n + ".json") != null) return java.util.Collections.emptyMap();
 				byte[] b = readAsset(dir, "assets/minecraft/textures/item/" + n + ".png");
@@ -331,8 +341,10 @@ public class PvpPacks extends Module {
 		Live st = live.computeIfAbsent(kind, k -> new Live());
 		if (pack.equals("Vanilla") && st.pack == null) return true; // nothing was changed, nothing to restore
 		if (!pack.equals(st.pack == null ? "Vanilla" : st.pack) || token != st.token) {
-			for (var e : tex.entrySet()) if (e.getValue() != null) SpritePatch.item("item/" + e.getKey(), e.getValue());
-			YoruClient.LOG.info("PvP Packs: {} '{}' swapped in place ({} textures, no reload)", kind, pack, tex.size());
+			for (var e : tex.entrySet()) if (e.getValue() != null && !SpritePatch.fits("item/" + e.getKey(), e.getValue())) return false; // HD / animated / unknown sprite: needs the real reload
+			int done = 0;
+			for (var e : tex.entrySet()) if (e.getValue() != null && SpritePatch.item("item/" + e.getKey(), e.getValue())) done++;
+			YoruClient.LOG.info("PvP Packs: {} '{}' swapped in place ({} textures, no reload)", kind, pack, done);
 			st.pack = pack.equals("Vanilla") ? null : pack;
 			st.token = token;
 		}
@@ -345,6 +357,7 @@ public class PvpPacks extends Module {
 
 	@Override
 	public void onDisable() {
+		texCache.clear();
 		for (var e : new java.util.ArrayList<>(live.entrySet())) if (e.getValue().pack != null) patchItems(e.getKey(), "Vanilla"); // put the in-place swaps back
 		applied = null;
 		apply("Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla|Vanilla");
