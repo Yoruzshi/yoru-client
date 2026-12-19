@@ -54,7 +54,7 @@ public final class InstantSky {
 
 	/** Called every tick by Sky Packs with the selected pack. */
 	public static State set(String pack) {
-		if (pack == null || pack.equals("Vanilla")) { want = "Vanilla"; return State.NONE; }
+		if (pack == null || pack.equals("Vanilla")) { want = "Vanilla"; if (tex != null) free(); return State.NONE; } // client tick: safe to release GPU data
 		if (forceReload) return State.UNSUPPORTED;
 		if (!pack.equals(want)) { want = pack; unsupported = false; ready = null; }
 		if (unsupported) return State.UNSUPPORTED;
