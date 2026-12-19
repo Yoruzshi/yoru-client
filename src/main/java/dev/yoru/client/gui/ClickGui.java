@@ -50,7 +50,7 @@ public class ClickGui extends Screen {
 	// Read the active client theme at draw time so Glass/Solid/Gradient/Transparent changes apply immediately.
 	private static int bgColor() { return Theme.INSTANCE.panel(); }
 	private static int sidebarColor() { return Render.alpha(0x000000, Theme.INSTANCE.style.is("Transparent") ? 28 : Theme.INSTANCE.style.is("Solid") ? 150 : 72); }
-	private static int cardColor() { return Render.lerp(Theme.INSTANCE.panel(), 0xFF393743, Theme.INSTANCE.style.is("Transparent") ? 0.18f : 0.34f); }
+	private static int cardColor() { return Render.lerp(Theme.INSTANCE.panel(), Theme.INSTANCE.style.is("Cozy") ? 0xFF4A3646 : 0xFF393743, Theme.INSTANCE.style.is("Transparent") ? 0.18f : 0.34f); }
 	private static int cardHover() { return Render.lerp(cardColor(), accent(255), 0.16f); }
 	private static final float[] DOTS = {0.92f, 0.78f, 0.67f, 0.58f, 0.36f, 0.12f, 0.0f};
 

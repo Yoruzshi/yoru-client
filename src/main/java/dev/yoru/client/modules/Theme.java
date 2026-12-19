@@ -10,7 +10,7 @@ public class Theme extends Module {
 	public static Theme INSTANCE;
 
 	public final Setting.Color accent = add(new Setting.Color("Accent", 0.67f, false));
-	public final Setting.Mode style = add(new Setting.Mode("Style", 0, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel", "Midnight", "Crimson", "Mono", "Hacker"));
+	public final Setting.Mode style = add(new Setting.Mode("Style", 11, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel", "Midnight", "Crimson", "Mono", "Hacker", "Cozy"));
 	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
 	public final Setting.Num radius = add(new Setting.Num("Corner radius", 12, 0, 20, 1));
 	/** How many module cards per row in the menu: 2, 3 or 4. */
@@ -41,6 +41,7 @@ public class Theme extends Module {
 		if (style.is("Crimson")) return Render.alpha(java.awt.Color.HSBtoRGB(0.98f, 0.85f, 0.95f), a);
 		if (style.is("Hacker")) return Render.alpha(java.awt.Color.HSBtoRGB(0.33f, 0.9f, 0.9f), a);
 		if (style.is("Mono")) return Render.alpha(0xFFE8E8E8, a);
+		if (style.is("Cozy")) return Render.alpha(0xFFF3B8D4, a); // soft pink
 		float sat = style.is("Neon") ? 1f : style.is("Pastel") ? 0.22f : style.is("Midnight") ? 0.65f : 0.5f;
 		int base = accent.rainbow ? accent.rgb(a, offset) : Render.alpha(java.awt.Color.HSBtoRGB(accent.hue, sat, 0.97f), a); // soft lavender-style accent
 		if (style.is("Gradient")) {
@@ -52,15 +53,15 @@ public class Theme extends Module {
 
 	/** "Glass" is a look (clean edges, soft sheen), not literal see-through glass - it stays opaque like Solid. */
 	public int panel() {
-		int a = style.is("Transparent") ? 30 : style.is("Glass") || style.is("Solid") ? 245 : (int) (opacity.value * 255);
+		int a = style.is("Transparent") ? 30 : style.is("Glass") || style.is("Solid") ? 245 : style.is("Cozy") ? 238 : (int) (opacity.value * 255);
 		int bg = style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : style.is("Midnight") ? 0x05070F
-				: style.is("Crimson") ? 0x140508 : style.is("Mono") ? 0x121212 : style.is("Hacker") ? 0x000400 : 0x0C0D14;
+				: style.is("Cozy") ? 0x211822 : style.is("Crimson") ? 0x140508 : style.is("Mono") ? 0x121212 : style.is("Hacker") ? 0x000400 : 0x0C0D14;
 		return Render.alpha(bg, a);
 	}
 
 	public int card() {
 		if (style.is("Glass") || style.is("Solid")) return 0xF01A1A22;
-		int a = style.is("Transparent") ? 10 : style.is("Neon") || style.is("Hacker") ? 22 : style.is("Pastel") ? 20
+		int a = style.is("Transparent") ? 10 : style.is("Neon") || style.is("Hacker") ? 22 : style.is("Pastel") || style.is("Cozy") ? 20
 				: style.is("Crimson") ? 18 : style.is("Mono") ? 14 : 16;
 		return Render.alpha(0xFFFFFF, a);
 	}
