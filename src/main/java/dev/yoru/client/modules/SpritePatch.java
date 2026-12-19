@@ -55,6 +55,7 @@ public final class SpritePatch {
 				for (int y = 0; y < nh; y++) for (int x = 0; x < nw; x++) next.setPixel(x, y, avg(cur, x * 2, y * 2));
 				cur.close(); cur = next;
 			}
+			((dev.yoru.client.mixin.GuiRendererAccessor) ((dev.yoru.client.mixin.GameRendererAccessor) Minecraft.getInstance().gameRenderer).yoru$guiRenderer()).yoru$invalidateItemAtlas();
 			return true;
 		} catch (Throwable e) { dev.yoru.client.YoruClient.LOG.warn("sprite patch {} failed", sprite, e); return false; }
 	}
