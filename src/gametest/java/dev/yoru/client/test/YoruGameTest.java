@@ -214,6 +214,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:netherite_pickaxe");
 			ctx.waitTicks(300); // builds the mix and reloads resources
 			ctx.takeScreenshot("15_pvp_pickaxe");
+			// a plain-texture pack: swapped in place (no reload), so 40 ticks is plenty
+			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "BestSaturation"));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("15_pvp_pickaxe_inplace");
+			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "Vanilla"));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("15_pvp_pickaxe_vanilla_again");
 			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("PvP Packs")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("15_pvp_packs_menu");
