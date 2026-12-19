@@ -26,9 +26,11 @@ public class SkyPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
-		PvpPacks.setSky(sky.get());
+		// OptiFine cube skies apply instantly (own renderer); anything else still goes through the pack mix
+		String sel = sky.get();
+		PvpPacks.setSky(InstantSky.set(sel) == InstantSky.State.UNSUPPORTED ? sel : "Vanilla");
 	}
 
 	@Override
-	public void onDisable() { PvpPacks.setSky("Vanilla"); }
+	public void onDisable() { InstantSky.set("Vanilla"); PvpPacks.setSky("Vanilla"); }
 }
