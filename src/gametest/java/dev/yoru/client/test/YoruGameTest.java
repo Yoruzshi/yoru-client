@@ -288,6 +288,14 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.runOnClient(mc -> { mc.player.setXRot(0); mod("Sky Packs").setEnabled(false); });
 				ctx.waitTicks(20);
 			}
+			// Cozy restyle of the vanilla world / server screens
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(null));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("16_select_world");
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(null));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("16_multiplayer");
+			ctx.setScreen(() -> null);
 			// FOV Changer at 140
 			ctx.runOnClient(mc -> { mod("FOV Changer").setEnabled(true); mod("FOV Changer").settings.stream().filter(st -> st.name.equals("FOV"))
 					.forEach(st -> ((dev.yoru.client.module.Setting.Num) st).set(140)); });

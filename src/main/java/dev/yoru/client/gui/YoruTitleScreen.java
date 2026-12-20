@@ -334,7 +334,7 @@ public class YoruTitleScreen extends Screen {
 	private int colCx() { return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)); }
 	private int colW() { return Math.min(210, (int) (width * 0.36f)); }
 	private int step() { return Math.max(22, Math.min(40, (height - 95) / 5)); }
-	private int logoH() { return Math.max(36, Math.min(80, height / 5)); }
+	private int logoH() { return Math.max(36, Math.min(80, height * 6 / 25)); }
 	private int top() { return Math.max(6, (height - (logoH() + 16 + ITEMS.length * step())) / 2); }
 	private int itemY(int i) { return top() + logoH() + 16 + i * step(); }
 	private int itemX() { return colCx() - colW() / 2; }
