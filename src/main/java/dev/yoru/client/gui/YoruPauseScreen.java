@@ -26,13 +26,16 @@ public class YoruPauseScreen extends Screen {
 		int mx = g.mouseX(), my = g.mouseY();
 		g.fill(0, 0, width, height, 0xB0070610);
 		int cx = width / 2, t = top();
-		g.centeredText(font, Component.literal("YORU CLIENT").withStyle(dev.yoru.client.Fonts.BIG), cx, t - 34, 0xFFFFFFFF);
+		int lh = Math.min(48, Math.max(30, t - 14));
+		if (dev.yoru.client.util.Logo.hasFull()) dev.yoru.client.util.Logo.drawFull(g, cx - dev.yoru.client.util.Logo.fullWidth(lh) / 2, t - lh - 8, lh);
+		else g.centeredText(font, Component.literal("YORU CLIENT").withStyle(dev.yoru.client.Fonts.BIG), cx, t - 34, 0xFFFFFFFF);
 		for (int i = 0; i < ITEMS.length; i++) {
 			int x1 = cx - BW / 2, y1 = t + i * (BH + GAP);
 			boolean hov = Render.hover(mx, my, x1, y1, x1 + BW, y1 + BH);
 			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.25f;
-			Render.round(g, x1, y1, x1 + BW, y1 + BH, 3, Render.lerp(0xCC12101C, 0xCC2A2540, hover[i]));
-			if (hover[i] > 0.02f) g.fill(x1, y1 + 3, x1 + 2, y1 + BH - 3, Theme.INSTANCE.accent((int) (255 * hover[i]), i * 0.08f));
+			Render.round(g, x1, y1 + 1, x1 + BW, y1 + BH + 1, BH / 2, Render.alpha(0x000000, 50));
+			Render.round(g, x1, y1, x1 + BW, y1 + BH, BH / 2, Render.alpha(Render.lerp(0xFF1E1822, 0xFFFFFFFF, hover[i] * 0.2f), 190));
+			Render.outline(g, x1, y1, x1 + BW, y1 + BH, BH / 2, Render.alpha(0xFFFFFF, (int) (45 + 65 * hover[i])));
 			g.centeredText(font, Component.literal(ITEMS[i]).withStyle(dev.yoru.client.Fonts.BOLD), cx, y1 + 7, 0xFFFFFFFF);
 		}
 	}

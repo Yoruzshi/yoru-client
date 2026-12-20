@@ -289,6 +289,9 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.waitTicks(20);
 			}
 			// Cozy restyle of the vanilla world / server screens
+			ctx.setScreen(dev.yoru.client.gui.YoruPauseScreen::new);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("16_pause");
 			ctx.setScreen(() -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(null));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("16_select_world");
