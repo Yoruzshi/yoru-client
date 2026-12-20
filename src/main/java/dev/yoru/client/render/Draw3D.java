@@ -59,6 +59,19 @@ public final class Draw3D {
 		for (double x : new double[] {x0, x1}) for (double z : new double[] {z0, z1}) box(p, b, new AABB(x - w, y0, z - w, x + w, y1, z + w), c);
 	}
 
+	/** Nested cube: outer edges, a smaller inner cube and a joint along each of the 8 corner diagonals. */
+	public static void doubleCube(PoseStack.Pose p, VertexConsumer b, AABB a, double w, int c) {
+		double in = Math.min(0.2, Math.min(a.getXsize(), Math.min(a.getYsize(), a.getZsize())) * 0.3);
+		AABB inner = a.deflate(in);
+		edges(p, b, a, w, c);
+		edges(p, b, inner, w * 0.75, c);
+		for (double x : new double[] {0, 1}) for (double y : new double[] {0, 1}) for (double z : new double[] {0, 1}) {
+			double[] o = {x == 0 ? a.minX : a.maxX, y == 0 ? a.minY : a.maxY, z == 0 ? a.minZ : a.maxZ};
+			double[] i = {x == 0 ? inner.minX : inner.maxX, y == 0 ? inner.minY : inner.maxY, z == 0 ? inner.minZ : inner.maxZ};
+			tube(p, b, new double[][] {o, i}, new double[] {w * 0.6, w * 0.6}, 4, new int[] {c, c});
+		}
+	}
+
 	/** Corner brackets only (no full edges): a short L on each of the box's 8 corners, like a target-lock ESP. */
 	public static void corners(PoseStack.Pose p, VertexConsumer b, AABB a, double w, double len, int c) {
 		double x0 = a.minX, y0 = a.minY, z0 = a.minZ, x1 = a.maxX, y1 = a.maxY, z1 = a.maxZ;
