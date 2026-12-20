@@ -35,12 +35,14 @@ public final class Logo {
 		return true;
 	}
 
-	/** The full logo centred on cx, height h, keeping its proportions. */
-	public static boolean drawFull(GuiGraphicsExtractor g, int cx, int y, int h) {
+	public static boolean hasFull() { return load("logo_full.png") != null; }
+
+	/** The full logo with its left edge at x, height h, keeping its proportions. Returns its width, or 0 when the file is missing. */
+	public static int drawFull(GuiGraphicsExtractor g, int x, int y, int h) {
 		Img i = load("logo_full.png");
-		if (i == null) return false;
+		if (i == null) return 0;
 		int w = h * i.w() / i.h();
-		g.blit(i.tex().textureView(), i.tex().sampler(), cx - w / 2, y, cx + w / 2, y + h, 0f, 1f, 0f, 1f);
-		return true;
+		g.blit(i.tex().textureView(), i.tex().sampler(), x, y, x + w, y + h, 0f, 1f, 0f, 1f);
+		return w;
 	}
 }
