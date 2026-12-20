@@ -333,10 +333,10 @@ public class YoruTitleScreen extends Screen {
 	/** Menu column: logo, then glass buttons, centred between the screen edge and the character (mirrored with it). */
 	private int colCx() { return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)); }
 	private int colW() { return Math.min(210, (int) (width * 0.36f)); }
-	private int step() { return Math.max(22, Math.min(40, (height - 150) / 5)); }
-	private int logoH() { return Math.min(80, step() * 5 / 2 + 6); }
-	private int top() { return Math.max(6, (height - (logoH() + 20 + ITEMS.length * step())) / 2); }
-	private int itemY(int i) { return top() + logoH() + 20 + i * step(); }
+	private int step() { return Math.max(22, Math.min(40, (height - 95) / 5)); }
+	private int logoH() { return Math.max(36, Math.min(80, height / 5)); }
+	private int top() { return Math.max(6, (height - (logoH() + 16 + ITEMS.length * step())) / 2); }
+	private int itemY(int i) { return top() + logoH() + 16 + i * step(); }
 	private int itemX() { return colCx() - colW() / 2; }
 
 	private void addSkin() {
@@ -376,7 +376,7 @@ public class YoruTitleScreen extends Screen {
 		int cx = colCx() + (int) ((1 - ease) * -20), lh = logoH(), bh = step() - 4, bw = colW();
 		if (Logo.hasFull()) { if (ease > 0.5f) Logo.drawFull(g, cx - Logo.fullWidth(lh) / 2, top(), lh); }
 		else g.centeredText(font, Component.literal("Yoru Client").withStyle(BIG), cx, top() + lh / 2 - 4, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))));
-		g.centeredText(font, Component.literal("Minecraft 26.4").withStyle(UI), cx, top() + lh + 4, Render.alpha(0xC8C6D2, Math.max(5, (int) (200 * ease))));
+		g.centeredText(font, Component.literal("Minecraft 26.4").withStyle(UI), cx, top() + lh + 2, Render.alpha(0xC8C6D2, Math.max(5, (int) (200 * ease))));
 
 		for (int i = 0; i < ITEMS.length; i++) {
 			float d = Math.max(0, Math.min(1, (in * 900 - 120 - i * 70) / 450f));
@@ -387,10 +387,10 @@ public class YoruTitleScreen extends Screen {
 			Render.round(g, x1, iy + 1, x2, iy + bh + 1, r, Render.alpha(0x000000, (int) (60 * d))); // soft drop shadow
 			Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFF1E1822, 0xFFFFFFFF, hover[i] * 0.22f), (int) ((140 + 60 * hover[i]) * d)));
 			Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((38 + 60 * hover[i]) * d)));
-			boolean sub = bh >= 34; // two lines need room; otherwise the title is centred alone (text is drawn ~7px below its y)
-			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), x1 + 14, sub ? iy - 2 : iy + (bh - 12) / 2 - 7, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
-			if (sub) g.text(font, Component.literal(SUBS[i]).withStyle(UI), x1 + 14, iy + 12, Render.alpha(0xB4B2C0, (int) (200 * d)), false);
-			g.text(font, Component.literal("\u203a").withStyle(BOLD), x2 - 16 + (int) (hover[i] * 3), iy + bh / 2 - 9, Render.alpha(Theme.INSTANCE.accent(255, i * 0.08f), (int) (150 * d + 100 * hover[i])), false);
+			boolean sub = bh >= 25; // two lines need room (GUI units); otherwise the title is centred alone
+			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), x1 + 14, sub ? iy + 3 : iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
+			if (sub) g.text(font, Component.literal(SUBS[i]).withStyle(UI), x1 + 14, iy + 13, Render.alpha(0xB4B2C0, (int) (200 * d)), false);
+			g.text(font, Component.literal("\u203a").withStyle(BOLD), x2 - 16 + (int) (hover[i] * 3), iy + (bh - 9) / 2, Render.alpha(Theme.INSTANCE.accent(255, i * 0.08f), (int) (150 * d + 100 * hover[i])), false);
 		}
 
 		int pby = height - 26;
