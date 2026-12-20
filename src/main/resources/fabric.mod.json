@@ -3,6 +3,7 @@
 	"id": "yoru",
 	"version": "${version}",
 	"name": "Yoru Client",
+  "icon": "assets/yoru/icon.png",
 	"description": "Visual client for Minecraft 26.4",
 	"authors": ["Yoruzshi"],
 	"license": "All-Rights-Reserved",
