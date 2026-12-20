@@ -26,7 +26,7 @@ public class YoruPauseScreen extends Screen {
 		int mx = g.mouseX(), my = g.mouseY();
 		g.fill(0, 0, width, height, 0xB0070610);
 		int cx = width / 2, t = top();
-		int lh = Math.min(48, Math.max(30, t - 14));
+		int lh = Math.min(64, Math.max(30, t - 14));
 		if (dev.yoru.client.util.Logo.hasFull()) dev.yoru.client.util.Logo.drawFull(g, cx - dev.yoru.client.util.Logo.fullWidth(lh) / 2, t - lh - 8, lh);
 		else g.centeredText(font, Component.literal("YORU CLIENT").withStyle(dev.yoru.client.Fonts.BIG), cx, t - 34, 0xFFFFFFFF);
 		for (int i = 0; i < ITEMS.length; i++) {
