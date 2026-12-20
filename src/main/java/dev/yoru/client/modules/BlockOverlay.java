@@ -86,7 +86,6 @@ public class BlockOverlay extends Module implements Esp2D.Overlay {
 				fillC = color.rgb((int) (fill.value * 255 * pulse), 0);
 				lineC = color.rgb((int) (230 * Math.max(0.4f, pulse)), 0.1f);
 			}
-			if (through.value && System.nanoTime() % 20 == 0) System.out.println("[yoru-bo] hook through box=" + box); // TEMP diag
 			throughBox = box; throughColor = lineC; throughNs = System.nanoTime();
 			boolean corners = outlineShape.is("Corners") || anim.is("Corner Pulse");
 			AABB fb = box;
@@ -108,7 +107,6 @@ public class BlockOverlay extends Module implements Esp2D.Overlay {
 	/** shortcut: through-walls mode draws the full 12-edge outline (no Corners style) as a screen overlay; the fill stays depth-tested. */
 	@Override
 	public void draw2D(GuiGraphicsExtractor g) {
-		if (through.value) System.out.println("[yoru-bo] draw2D box=" + throughBox + " age=" + (System.nanoTime() - throughNs) / 1000000); // TEMP diag
 		if (!through.value || !outline.value || throughBox == null || System.nanoTime() - throughNs > 150_000_000L) return;
 		Esp2D.box(g, throughBox, throughColor, throughWidth.i());
 	}

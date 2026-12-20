@@ -79,6 +79,8 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/setblock 0 -59 4 minecraft:stone");
 			sp.getServer().runCommand("/tp @a 0.5 -59 0.5 0 14");
 			ctx.waitTicks(25);
+			ctx.runOnClient(mc -> setMode("Block Overlay", "Animation", 0)); // steady fill so shots compare
+			ctx.waitTicks(5);
 			ctx.takeScreenshot("03_block_normal");
 			ctx.runOnClient(mc -> setBool("Block Overlay", "Render through blocks", true));
 			ctx.waitTicks(10);

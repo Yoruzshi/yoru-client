@@ -37,7 +37,7 @@ public final class Esp2D {
 		double yaw = Math.toRadians(cam.yRot()), pitch = Math.toRadians(cam.xRot());
 		double fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch);
 		double rx = -Math.cos(yaw), rz = -Math.sin(yaw);
-		double ux = rz * fy, uy = rz * fx - rx * fz, uz = -rx * fy; // right x forward
+		double ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy; // right x forward (x and z had the wrong sign, so boxes slid down/up when pitched)
 		double dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z;
 		return new double[] {dx * rx + dz * rz, dx * ux + dy * uy + dz * uz, dx * fx + dy * fy + dz * fz};
 	}
