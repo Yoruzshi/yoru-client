@@ -102,6 +102,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mod("Clean Water").setEnabled(true));
 			ctx.waitTicks(80);
 			ctx.takeScreenshot("03_water_clean");
+			// ItemPhysic: dropped sword lies flat on the ground, seen from close
+			sp.getServer().runCommand("/tp @a 5.5 -60 -4.5 0 35");
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("03_itemphysic");
 			ctx.runOnClient(mc -> { mod("Clean Water").setEnabled(false); mod("Block Overlay").setEnabled(true); });
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
