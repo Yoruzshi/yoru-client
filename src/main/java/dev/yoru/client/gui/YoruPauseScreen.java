@@ -4,7 +4,6 @@ import dev.yoru.client.modules.Theme;
 import dev.yoru.client.util.Render;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -62,8 +61,7 @@ public class YoruPauseScreen extends Screen {
 				case "Options" -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
 				case "Mods" -> openMods();
 				default -> {
-					if (minecraft.isMultiplayerServer()) { minecraft.disconnectFromWorld(Component.translatable("menu.disconnect")); minecraft.gui.setScreen(new TitleScreen()); }
-					else minecraft.disconnectWithSavingScreen();
+					minecraft.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE); // same call as vanilla: closes the connection first, then saves/leaves
 				}
 			}
 			return true;
