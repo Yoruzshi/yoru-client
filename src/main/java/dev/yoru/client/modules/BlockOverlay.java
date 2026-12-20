@@ -4,6 +4,8 @@ import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
 import dev.yoru.client.render.Draw3D;
+import dev.yoru.client.render.Esp2D;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -12,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Custom highlight for the block you look at: fill + outline, color/RGB, animations. */
-public class BlockOverlay extends Module {
+public class BlockOverlay extends Module implements Esp2D.Overlay {
 	private final Setting.Color color = add(new Setting.Color("Color", 0.92f, false));
 	private final Setting.Num fill = add(new Setting.Num("Fill", 0.22, 0, 1, 0.02));
 	private final Setting.Bool outline = add(new Setting.Bool("Outline", true));
@@ -20,10 +22,16 @@ public class BlockOverlay extends Module {
 	private final Setting.Mode anim = add(new Setting.Mode("Animation", 1, "None", "Pulse", "Breathe", "Grow", "Heartbeat", "Flow", "Strobe", "Corner Pulse", "Shake", "Fade"));
 	private final Setting.Mode outlineShape = add(new Setting.Mode("Outline Style", 0, "Full", "Corners"));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 4, 0.1));
+	private final Setting.Bool through = add(new Setting.Bool("Render through blocks", false));
+	private final Setting.Num throughWidth = add(new Setting.Num("Through width", 2, 1, 4, 1));
 	private final Setting.Bool hideVanilla = add(new Setting.Bool("Hide vanilla outline", true));
 	private final Setting.Bool smooth = add(new Setting.Bool("Smooth move", true));
 	private final Setting.Num smoothSpeed = add(new Setting.Num("Smooth speed", 14, 2, 40, 1));
 
+	// last box/color the 3D hook produced; the screen overlay draws it through walls
+	private AABB throughBox;
+	private int throughColor;
+	private long throughNs;
 	private AABB shown;
 	private long lastFrame;
 
@@ -78,6 +86,7 @@ public class BlockOverlay extends Module {
 				fillC = color.rgb((int) (fill.value * 255 * pulse), 0);
 				lineC = color.rgb((int) (230 * Math.max(0.4f, pulse)), 0.1f);
 			}
+			throughBox = box; throughColor = lineC; throughNs = System.nanoTime();
 			boolean corners = outlineShape.is("Corners") || anim.is("Corner Pulse");
 			AABB fb = box;
 			var ps = ctx.poseStack();
@@ -85,7 +94,7 @@ public class BlockOverlay extends Module {
 			ps.translate(-cam.x, -cam.y, -cam.z);
 			ctx.submitNodeCollector().submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> {
 				if (fill.value > 0) Draw3D.box(pose, buf, fb, fillC);
-				if (outline.value) {
+				if (outline.value && !through.value) {
 					if (corners) Draw3D.corners(pose, buf, fb, width.value, 0.22, lineC);
 					else Draw3D.edges(pose, buf, fb, width.value, lineC);
 				}
@@ -93,6 +102,13 @@ public class BlockOverlay extends Module {
 			ps.popPose();
 			return !hideVanilla.value;
 		});
+	}
+
+	/** shortcut: through-walls mode draws the full 12-edge outline (no Corners style) as a screen overlay; the fill stays depth-tested. */
+	@Override
+	public void draw2D(GuiGraphicsExtractor g) {
+		if (!through.value || !outline.value || throughBox == null || System.nanoTime() - throughNs > 150_000_000L) return;
+		Esp2D.box(g, throughBox, throughColor, throughWidth.i());
 	}
 
 }

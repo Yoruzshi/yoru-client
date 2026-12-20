@@ -75,13 +75,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			on(ctx, "Keystrokes", "Block Overlay", "Crosshair", "Inventory HUD");
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("03_ingame_overlay");
-			// Block Overlay "Double cube": look down at the floor at a close block
-			ctx.runOnClient(mc -> setMode("Block Overlay", "Outline Style", 2));
+			// Block Overlay "Render through blocks": aim at a stone block, with and without it
 			sp.getServer().runCommand("/setblock 0 -59 4 minecraft:stone");
-			sp.getServer().runCommand("/tp @a 0.5 -59 0.5 0 14"); // 4 blocks away, aimed at the stone block
+			sp.getServer().runCommand("/tp @a 0.5 -59 0.5 0 14");
 			ctx.waitTicks(25);
-			ctx.takeScreenshot("03_block_double_cube");
-			ctx.runOnClient(mc -> setMode("Block Overlay", "Outline Style", 0));
+			ctx.takeScreenshot("03_block_normal");
+			ctx.runOnClient(mc -> setBool("Block Overlay", "Render through blocks", true));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03_block_through");
+			ctx.runOnClient(mc -> setBool("Block Overlay", "Render through blocks", false));
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
 			ctx.waitTicks(10);
@@ -414,6 +416,10 @@ public class YoruGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mod("Main Menu").setEnabled(false));
 		ctx.setScreen(TitleScreen::new);
 		ctx.waitTicks(2);
+	}
+
+	private static void setBool(String module, String setting, boolean v) {
+		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> ((dev.yoru.client.module.Setting.Bool) st).value = v);
 	}
 
 	private static void setMode(String module, String setting, int idx) {
