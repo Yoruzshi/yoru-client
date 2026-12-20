@@ -35,6 +35,11 @@ public final class Logo {
 		return true;
 	}
 
+	public static int fullWidth(int h) {
+		Img i = load("logo_full.png");
+		return i == null ? 0 : h * i.w() / i.h();
+	}
+
 	public static boolean hasFull() { return load("logo_full.png") != null; }
 
 	/** The full logo with its left edge at x, height h, keeping its proportions. Returns its width, or 0 when the file is missing. */
