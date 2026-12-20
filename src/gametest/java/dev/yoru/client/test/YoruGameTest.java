@@ -88,6 +88,19 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("03_block_through2");
 			ctx.runOnClient(mc -> setBool("Block Overlay", "Render through blocks", false));
+			// Clean Water: a pool with gold/diamond on its floor, seen from above, off vs on
+			sp.getServer().runCommand("/fill 3 -62 3 8 -61 8 minecraft:water");
+			sp.getServer().runCommand("/setblock 5 -63 5 minecraft:gold_block");
+			sp.getServer().runCommand("/setblock 4 -63 6 minecraft:diamond_block");
+			sp.getServer().runCommand("/setblock 6 -63 4 minecraft:redstone_block");
+			sp.getServer().runCommand("/tp @a 5.5 -58 0.5 0 50");
+			ctx.runOnClient(mc -> mod("Block Overlay").setEnabled(false));
+			ctx.waitTicks(60);
+			ctx.takeScreenshot("03_water_vanilla");
+			ctx.runOnClient(mc -> mod("Clean Water").setEnabled(true));
+			ctx.waitTicks(80);
+			ctx.takeScreenshot("03_water_clean");
+			ctx.runOnClient(mc -> { mod("Clean Water").setEnabled(false); mod("Block Overlay").setEnabled(true); });
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
 			ctx.waitTicks(10);
