@@ -18,7 +18,7 @@ public class BlockOverlay extends Module {
 	private final Setting.Bool outline = add(new Setting.Bool("Outline", true));
 	private final Setting.Num width = add(new Setting.Num("Outline width", 0.008, 0.002, 0.03, 0.001));
 	private final Setting.Mode anim = add(new Setting.Mode("Animation", 1, "None", "Pulse", "Breathe", "Grow", "Heartbeat", "Flow", "Strobe", "Corner Pulse", "Shake", "Fade"));
-	private final Setting.Mode outlineShape = add(new Setting.Mode("Outline Style", 0, "Full", "Corners", "Double cube"));
+	private final Setting.Mode outlineShape = add(new Setting.Mode("Outline Style", 0, "Full", "Corners"));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 4, 0.1));
 	private final Setting.Bool hideVanilla = add(new Setting.Bool("Hide vanilla outline", true));
 	private final Setting.Bool smooth = add(new Setting.Bool("Smooth move", true));
@@ -87,7 +87,6 @@ public class BlockOverlay extends Module {
 				if (fill.value > 0) Draw3D.box(pose, buf, fb, fillC);
 				if (outline.value) {
 					if (corners) Draw3D.corners(pose, buf, fb, width.value, 0.22, lineC);
-					else if (outlineShape.is("Double cube")) Draw3D.doubleCube(pose, buf, fb, width.value, lineC);
 					else Draw3D.edges(pose, buf, fb, width.value, lineC);
 				}
 			});
