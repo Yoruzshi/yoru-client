@@ -93,7 +93,8 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/setblock 5 -63 5 minecraft:gold_block");
 			sp.getServer().runCommand("/setblock 4 -63 6 minecraft:diamond_block");
 			sp.getServer().runCommand("/setblock 6 -63 4 minecraft:redstone_block");
-			sp.getServer().runCommand("/tp @a 5.5 -58 0.5 0 50");
+			sp.getServer().runCommand("/fill 5 -56 1 5 -50 1 minecraft:stone"); // pillar: look down on the pool from above
+			sp.getServer().runCommand("/tp @a 5.5 -49 1.5 0 62");
 			ctx.runOnClient(mc -> mod("Block Overlay").setEnabled(false));
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("03_water_vanilla");
