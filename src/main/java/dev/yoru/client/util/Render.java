@@ -33,26 +33,64 @@ public final class Render {
 		g.pose().popMatrix();
 	}
 
+	/** Per-radius corner shape, computed once: rows with the same inset are merged so a rounded rect costs a handful of fills instead of ~6 per row. */
+	private record Fill(int i0, int i1, int full, int q) {}
+	private record Ring(int j0, int j1, int i, int hit) {}
+	private static final java.util.Map<Integer, Fill[]> FILLS = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final java.util.Map<Integer, Ring[]> RINGS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static Fill[] fills(int r) {
+		return FILLS.computeIfAbsent(r, rr -> {
+			java.util.List<Fill> out = new java.util.ArrayList<>();
+			for (int i = 0; i < rr; i++) {
+				// average the corner's horizontal inset over 4 sub-rows of this pixel row
+				double inset = 0;
+				for (int k = 0; k < 4; k++) { double dy = rr - i - 0.125 - 0.25 * k; inset += rr - Math.sqrt(Math.max(0, rr * rr - dy * dy)); }
+				inset /= 4;
+				int full = (int) Math.ceil(inset), q = Math.round(255 * (float) (full - inset));
+				Fill last = out.isEmpty() ? null : out.get(out.size() - 1);
+				if (last != null && last.full == full && last.q == q) out.set(out.size() - 1, new Fill(last.i0, i + 1, full, q));
+				else out.add(new Fill(i, i + 1, full, q));
+			}
+			return out.toArray(new Fill[0]);
+		});
+	}
+
+	private static Ring[] ring(int r) {
+		return RINGS.computeIfAbsent(r, rr -> {
+			java.util.List<Ring> out = new java.util.ArrayList<>();
+			for (int i = 0; i < rr; i++) for (int j = 0; j < rr; j++) {
+				double d = Math.hypot(rr - j - 0.5, rr - i - 0.5);
+				if (d < rr - 1.8 || d > rr + 0.8) continue;
+				int hit = 0;
+				for (int sy = 0; sy < 3; sy++) for (int sx = 0; sx < 3; sx++) {
+					double dd = Math.hypot(rr - j - (sx + 0.5) / 3, rr - i - (sy + 0.5) / 3);
+					if (dd <= rr && dd > rr - 1) hit++;
+				}
+				if (hit == 0) continue;
+				Ring last = out.isEmpty() ? null : out.get(out.size() - 1);
+				if (last != null && last.i == i && last.j1 == j && last.hit == hit) out.set(out.size() - 1, new Ring(last.j0, j + 1, i, hit));
+				else out.add(new Ring(j, j + 1, i, hit));
+			}
+			return out.toArray(new Ring[0]);
+		});
+	}
+
 	/** Filled rounded rectangle: strips plus anti-aliased corners (edge pixels get partial alpha so circles read as circles). */
 	private static void roundPx(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int color) {
 		r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
 		g.fill(x1, y1 + r, x2, y2 - r, color);
 		int a0 = color >>> 24;
-		for (int i = 0; i < r; i++) {
-			// average the corner's horizontal inset over 4 sub-rows of this pixel row
-			double inset = 0;
-			for (int k = 0; k < 4; k++) { double dy = r - i - 0.125 - 0.25 * k; inset += r - Math.sqrt(Math.max(0, r * r - dy * dy)); }
-			inset /= 4;
-			int full = (int) Math.ceil(inset);
-			int edge = Math.min(255, Math.round(a0 * (float) (full - inset)));
-			g.fill(x1 + full, y1 + i, x2 - full, y1 + i + 1, color);
-			g.fill(x1 + full, y2 - i - 1, x2 - full, y2 - i, color);
-			if (edge > 0 && full > 0) {
+		for (Fill f : fills(r)) {
+			g.fill(x1 + f.full, y1 + f.i0, x2 - f.full, y1 + f.i1, color);
+			g.fill(x1 + f.full, y2 - f.i1, x2 - f.full, y2 - f.i0, color);
+			int edge = Math.min(255, a0 * f.q / 255);
+			if (edge > 0 && f.full > 0) {
 				int ec = (edge << 24) | (color & 0xFFFFFF);
-				g.fill(x1 + full - 1, y1 + i, x1 + full, y1 + i + 1, ec);
-				g.fill(x2 - full, y1 + i, x2 - full + 1, y1 + i + 1, ec);
-				g.fill(x1 + full - 1, y2 - i - 1, x1 + full, y2 - i, ec);
-				g.fill(x2 - full, y2 - i - 1, x2 - full + 1, y2 - i, ec);
+				g.fill(x1 + f.full - 1, y1 + f.i0, x1 + f.full, y1 + f.i1, ec);
+				g.fill(x2 - f.full, y1 + f.i0, x2 - f.full + 1, y1 + f.i1, ec);
+				g.fill(x1 + f.full - 1, y2 - f.i1, x1 + f.full, y2 - f.i0, ec);
+				g.fill(x2 - f.full, y2 - f.i1, x2 - f.full + 1, y2 - f.i0, ec);
 			}
 		}
 	}
@@ -65,21 +103,12 @@ public final class Render {
 		g.fill(x1, y1 + r, x1 + 1, y2 - r, color);
 		g.fill(x2 - 1, y1 + r, x2, y2 - r, color);
 		int a0 = color >>> 24;
-		// anti-aliased corner ring: coverage of each pixel between radius r-1 and r (3x3 samples)
-		for (int i = 0; i < r; i++) for (int j = 0; j < r; j++) {
-			double d = Math.hypot(r - j - 0.5, r - i - 0.5);
-			if (d < r - 1.8 || d > r + 0.8) continue;
-			int hit = 0;
-			for (int sy = 0; sy < 3; sy++) for (int sx = 0; sx < 3; sx++) {
-				double dd = Math.hypot(r - j - (sx + 0.5) / 3, r - i - (sy + 0.5) / 3);
-				if (dd <= r && dd > r - 1) hit++;
-			}
-			if (hit == 0) continue;
-			int c = ((a0 * hit / 9) << 24) | (color & 0xFFFFFF);
-			g.fill(x1 + j, y1 + i, x1 + j + 1, y1 + i + 1, c);
-			g.fill(x2 - j - 1, y1 + i, x2 - j, y1 + i + 1, c);
-			g.fill(x1 + j, y2 - i - 1, x1 + j + 1, y2 - i, c);
-			g.fill(x2 - j - 1, y2 - i - 1, x2 - j, y2 - i, c);
+		for (Ring p : ring(r)) {
+			int c = ((a0 * p.hit / 9) << 24) | (color & 0xFFFFFF);
+			g.fill(x1 + p.j0, y1 + p.i, x1 + p.j1, y1 + p.i + 1, c);
+			g.fill(x2 - p.j1, y1 + p.i, x2 - p.j0, y1 + p.i + 1, c);
+			g.fill(x1 + p.j0, y2 - p.i - 1, x1 + p.j1, y2 - p.i, c);
+			g.fill(x2 - p.j1, y2 - p.i - 1, x2 - p.j0, y2 - p.i, c);
 		}
 	}
 
