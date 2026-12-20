@@ -97,7 +97,6 @@ public final class InstantSky {
 			int iw = img.getWidth() / 3 * 3, ih = img.getHeight() / 2 * 2; // whole tiles only
 			int[] px = new int[iw * ih];
 			img.getRGB(0, 0, iw, ih, px, 0, iw);
-			for (int i = 0; i < px.length; i++) { int c = px[i]; px[i] = (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF); } // ARGB -> ABGR
 			return new Decoded(iw, ih, px);
 		} finally { r.dispose(); in.close(); }
 	}

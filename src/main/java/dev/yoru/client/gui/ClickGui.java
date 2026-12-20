@@ -818,7 +818,7 @@ public class ClickGui extends Screen {
 				if (autoRotate) skinSpin = (skinSpin + 1.6f) % 360f;
 				else skinSpin = (float) Math.max(-50, Math.min(50, (mx - (p1 + 18 + sw / 2.0)) * 0.6));
 				st.bodyRot = 180f + skinSpin;
-				st.yRot = 180f + skinSpin;
+				st.yRot = 0f; // head yaw is relative to the body: 180+spin here turned the head away from the body
 				st.xRot = 0f;
 				float scale = (ey1 - ey0) / (Math.max(0.5f, st.boundingBoxHeight) * 1.25f);
 				var rot = new org.joml.Quaternionf().rotateZ((float) Math.PI);

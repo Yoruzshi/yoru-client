@@ -11,7 +11,7 @@ public class Theme extends Module {
 
 	public final Setting.Color accent = add(new Setting.Color("Accent", 0.67f, false));
 	public final Setting.Mode style = add(new Setting.Mode("Style", 11, "Glass", "Solid", "Gradient", "RGB", "Transparent", "Neon", "Pastel", "Midnight", "Crimson", "Mono", "Hacker", "Cozy"));
-	public final Setting.Num opacity = add(new Setting.Num("Panel opacity", 0.62, 0.2, 1, 0.05));
+	public final Setting.Num opacity = add(new Setting.Num("Opacity", 0.95, 0.2, 1, 0.05));
 	public final Setting.Num radius = add(new Setting.Num("Corner radius", 12, 0, 20, 1));
 	/** How many module cards per row in the menu: 2, 3 or 4. */
 	public final Setting.Mode columns = add(new Setting.Mode("Module columns", 0, "2", "3", "4"));
@@ -53,7 +53,7 @@ public class Theme extends Module {
 
 	/** "Glass" is a look (clean edges, soft sheen), not literal see-through glass - it stays opaque like Solid. */
 	public int panel() {
-		int a = style.is("Transparent") ? 30 : style.is("Glass") || style.is("Solid") ? 245 : style.is("Cozy") ? 238 : (int) (opacity.value * 255);
+		int a = (int) (opacity.value * 255 * (style.is("Transparent") ? 0.12 : 1)); // the slider drives every style (it only affected a few before)
 		int bg = style.is("Neon") ? 0x05060C : style.is("Pastel") ? 0x1C1A22 : style.is("Midnight") ? 0x05070F
 				: style.is("Cozy") ? 0x211822 : style.is("Crimson") ? 0x140508 : style.is("Mono") ? 0x121212 : style.is("Hacker") ? 0x000400 : 0x0C0D14;
 		return Render.alpha(bg, a);

@@ -12,7 +12,7 @@ public class HitCounter extends HudModule {
 	private long last = 0;
 
 	public HitCounter() {
-		super("Hit Counter", "Counts your hits on the entity you're attacking.", dev.yoru.client.module.Category.COMBAT, true, 0.5, 0.12);
+		super("Hit Counter", "Counts your hits on the entity you're attacking.", dev.yoru.client.module.Category.HUD, true, 0.5, 0.12);
 		INSTANCE = this;
 	}
 

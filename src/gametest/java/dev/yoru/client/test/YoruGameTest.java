@@ -281,9 +281,9 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "Vanilla"));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("15_pvp_pickaxe_vanilla_again");
-			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("PvP Packs")));
+			ctx.setScreen(() -> new ClickGui(Category.PACKS, mod("PvP Packs")));
 			ctx.waitTicks(20);
-			ctx.takeScreenshot("15_pvp_packs_menu");
+			ctx.takeScreenshot("15_pvp_packs_menu_packs");
 			ctx.setScreen(() -> null);
 
 			// Sky picker preview with real anime packs (picked in the model only: the module is off so nothing is applied)
