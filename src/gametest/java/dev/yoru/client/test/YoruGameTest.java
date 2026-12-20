@@ -96,6 +96,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/fill 5 -56 1 5 -50 1 minecraft:stone"); // pillar: look down on the pool from above
 			sp.getServer().runCommand("/tp @a 5.5 -49 1.5 0 62");
 			ctx.runOnClient(mc -> mod("Block Overlay").setEnabled(false));
+			sp.getServer().runCommand("/summon minecraft:item 5.5 -59 -1.5 {Item:{id:\"minecraft:diamond_sword\",count:1}}"); // ItemPhysic: should lie flat
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("03_water_vanilla");
 			ctx.runOnClient(mc -> mod("Clean Water").setEnabled(true));
