@@ -59,15 +59,14 @@ public final class Draw3D {
 		for (double x : new double[] {x0, x1}) for (double z : new double[] {z0, z1}) box(p, b, new AABB(x - w, y0, z - w, x + w, y1, z + w), c);
 	}
 
-	/** Nested cube: outer edges, a smaller inner cube and a joint along each of the 8 corner diagonals. */
+	/** Nested cube: the box's edges, a larger cube around it and a joint along each of the 8 corner diagonals (an shell cube would sit inside the solid block and be hidden). */
 	public static void doubleCube(PoseStack.Pose p, VertexConsumer b, AABB a, double w, int c) {
-		double in = Math.min(0.2, Math.min(a.getXsize(), Math.min(a.getYsize(), a.getZsize())) * 0.3);
-		AABB inner = a.deflate(in);
+		AABB shell = a.inflate(0.16);
 		edges(p, b, a, w, c);
-		edges(p, b, inner, w * 0.75, c);
+		edges(p, b, shell, w * 0.75, c);
 		for (double x : new double[] {0, 1}) for (double y : new double[] {0, 1}) for (double z : new double[] {0, 1}) {
 			double[] o = {x == 0 ? a.minX : a.maxX, y == 0 ? a.minY : a.maxY, z == 0 ? a.minZ : a.maxZ};
-			double[] i = {x == 0 ? inner.minX : inner.maxX, y == 0 ? inner.minY : inner.maxY, z == 0 ? inner.minZ : inner.maxZ};
+			double[] i = {x == 0 ? shell.minX : shell.maxX, y == 0 ? shell.minY : shell.maxY, z == 0 ? shell.minZ : shell.maxZ};
 			tube(p, b, new double[][] {o, i}, new double[] {w * 0.6, w * 0.6}, 4, new int[] {c, c});
 		}
 	}
