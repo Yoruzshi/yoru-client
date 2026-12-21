@@ -22,7 +22,8 @@ public final class Config {
 		if (!Files.exists(FILE)) return;
 		try {
 			JsonObject root = GSON.fromJson(Files.readString(FILE), JsonObject.class);
-			for (Module m : ModuleManager.MODULES) {
+			java.util.List<Module> enableLater = new java.util.ArrayList<>();
+			for (Module m : ModuleManager.MODULES) try {
 				if (!root.has(m.name)) continue;
 				JsonObject o = root.getAsJsonObject(m.name);
 				JsonObject s = o.getAsJsonObject("settings");
@@ -33,9 +34,19 @@ public final class Config {
 						YoruClient.LOG.warn("Bad value for {}.{}", m.name, st.name);
 					}
 				}
-				m.setEnabled(o.get("enabled").getAsBoolean());
+				if (o.get("enabled").getAsBoolean()) enableLater.add(m); // onEnable() often needs mc.options, which doesn't exist yet at load time (an NPE here aborted the whole config)
 				if (o.has("key")) m.keyBind = o.get("key").getAsInt();
 				if (o.has("extra")) m.keyExtra = java.util.stream.StreamSupport.stream(o.getAsJsonArray("extra").spliterator(), false).mapToInt(x -> x.getAsInt()).toArray();
+			} catch (RuntimeException e) {
+				YoruClient.LOG.warn("Could not load config of {}", m.name, e);
+			}
+			if (!enableLater.isEmpty()) {
+				boolean[] done = {false};
+				net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+					if (done[0] || mc.options == null) return;
+					done[0] = true;
+					for (Module m : enableLater) try { m.setEnabled(true); } catch (RuntimeException e) { YoruClient.LOG.warn("Could not enable {}", m.name, e); }
+				});
 			}
 		} catch (Exception e) {
 			YoruClient.LOG.error("Could not read Yoru config, using defaults", e);

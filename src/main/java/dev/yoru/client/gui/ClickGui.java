@@ -61,6 +61,8 @@ public class ClickGui extends Screen {
 	private Module capturingKeyFor;
 	private final List<Integer> capKeys = new ArrayList<>();
 	private String search = "";
+	private boolean searchFocus, charSeen;
+	private char fallbackChar;
 	private double scroll;
 	private float open;
 
@@ -184,6 +186,9 @@ public class ClickGui extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g) {
 		// safety net: if the key-release event never reaches the screen, finish the bind once none of the keys is held any more
 		if (capturingKeyFor != null && !capKeys.isEmpty() && capKeys.stream().noneMatch(InputConstants::isKeyDown)) commitCapture();
+		// some keyboards/IMEs deliver the key but no character event: type the letter from the key press if no character arrived by this frame
+		if (fallbackChar != 0 && !charSeen && capturingKeyFor == null && (view == View.HOME || view == View.CATEGORY) && search.length() < 24) { search += fallbackChar; scroll = 0; }
+		fallbackChar = 0;
 		int mx = g.mouseX(), my = g.mouseY();
 		float delta = g.partialTicks();
 		open = Math.min(1f, open + delta * 0.15f);
@@ -302,7 +307,7 @@ public class ClickGui extends Screen {
 		return y + h + 1;
 	}
 
-	private void go(View v) { view = v; scroll = 0; search = ""; }
+	private void go(View v) { view = v; scroll = 0; search = ""; searchFocus = false; }
 
 	private String version() {
 		return FabricLoader.getInstance().getModContainer(YoruClient.ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
@@ -324,9 +329,11 @@ public class ClickGui extends Screen {
 		if (searchBox) {
 			int sx = x2 - 132, sy = y0 + 12;
 			Render.round(g, sx, sy, x2, sy + 18, 6, cardColor());
-			Render.outline(g, sx, sy, x2, sy + 18, 6, search.isEmpty() ? LINE : accent(150));
+			Render.outline(g, sx, sy, x2, sy + 18, 6, search.isEmpty() && !searchFocus ? LINE : accent(150));
+			areas.add(new Area(sx, sy, x2, sy + 18, (b, xx, yy) -> searchFocus = true)); // click = focus; typing also works without it
 			g.text(font, "⌕", sx + 7, sy + 5, SUB, false);
-			t(g, search.isEmpty() ? "Search for a module" : search + (System.currentTimeMillis() / 500 % 2 == 0 ? "|" : ""), sx + 18, sy + 5, search.isEmpty() ? DIM : TEXT);
+			String caret = System.currentTimeMillis() / 500 % 2 == 0 ? "|" : "";
+			t(g, search.isEmpty() && !searchFocus ? "Search for a module" : search + caret, sx + 18, sy + 5, search.isEmpty() && !searchFocus ? DIM : TEXT);
 		}
 		return y0 + 46;
 	}
@@ -530,12 +537,12 @@ public class ClickGui extends Screen {
 		tb(g, trim(m.name, x2 - tx - (narrow ? 8 : 48)), tx, y1 + 8, TEXT);
 		if (narrow) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 8, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
 		else t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
-		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, ty + 3, t > 0.5f ? TEXT : DIM, false);
+		g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, ty + 3, t > 0.5f ? TEXT : DIM, false);
 		toggle(g, x2 - 32, ty, m.isEnabled());
 		int hy1 = Math.max(y1, clipTop), hy2 = Math.min(y1 + ch, clipBottom);
 		if (hy2 > hy1) {
 			areas.add(new Area(x1, hy1, narrow ? x2 : x2 - 36, hy2, (b, xx, yy) -> {
-				if (b == 1 || hasSettings) { expanded = exp ? null : m; } else m.toggle();
+				expanded = exp ? null : m; // every card has a Keybind row, so left click always opens it
 			}));
 			areas.add(new Area(x2 - 36, narrow ? Math.max(hy1, ty - 4) : hy1, x2, hy2, (b, xx, yy) -> m.toggle()));
 		}
@@ -1035,6 +1042,11 @@ public class ClickGui extends Screen {
 		if (e.key() == InputConstants.KEY_ESCAPE && expanded != null) { expanded = null; return true; }
 		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
 		if (YoruClient.menuKey.matches(e) && search.isEmpty()) { onClose(); return true; }
+		if ((e.modifiers() & 6) == 0) { // no ctrl/alt
+			int k = e.key();
+			charSeen = false;
+			fallbackChar = k >= InputConstants.KEY_A && k <= InputConstants.KEY_Z ? (char) ('a' + k - InputConstants.KEY_A) : k >= InputConstants.KEY_0 && k <= InputConstants.KEY_9 ? (char) ('0' + k - InputConstants.KEY_0) : k == InputConstants.KEY_SPACE ? ' ' : 0;
+		}
 		return super.keyPressed(e);
 	}
 
@@ -1053,6 +1065,7 @@ public class ClickGui extends Screen {
 	@Override
 	public boolean charTyped(CharacterEvent e) {
 		if (capturingKeyFor != null) return true;
+		charSeen = true;
 		if ((view == View.HOME || view == View.CATEGORY) && search.length() < 24) { search += e.codepointAsString(); scroll = 0; return true; }
 		return super.charTyped(e);
 	}

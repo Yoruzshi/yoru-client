@@ -114,12 +114,25 @@ public class PvpPacks extends Module {
 	}
 
 	private static final java.util.Map<String, TextureResources> THUMBS = new java.util.HashMap<>();
+	private static final java.util.Map<String, int[]> THUMB_PIXELS = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final java.util.Set<String> THUMB_STARTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+	private static final java.util.concurrent.ExecutorService THUMB_POOL = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "yoru-thumbs"); t.setDaemon(true); return t; });
+	private static final int[] NO_THUMB = new int[0];
 
-	/** Cached 24x24 preview texture for one (category, pack) pick, sampled once from the pack's own PNG. Null if unavailable. */
+	/** 24x24 preview texture for one (category, pack) pick. The pack's PNG (some skies are 9600x6400) is read and shrunk on a worker thread; null until it is ready, or if unavailable. */
 	private static TextureResources thumb(String category, String pack) {
 		String key = category + "|" + pack;
-		if (THUMBS.containsKey(key)) return THUMBS.get(key);
-		TextureResources t = buildThumb(category, pack);
+		TextureResources t = THUMBS.get(key);
+		if (t != null) return t;
+		int[] px = THUMB_PIXELS.get(key);
+		if (px == null) {
+			if (THUMB_STARTED.add(key)) THUMB_POOL.execute(() -> THUMB_PIXELS.put(key, sample(category, pack)));
+			return null;
+		}
+		if (px.length == 0) return null;
+		NativeImage tile = new NativeImage(24, 24, false);
+		for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) tile.setPixel(x, y, px[y * 24 + x]);
+		t = TextureResources.from2dImage(() -> "yoru thumb", tile);
 		THUMBS.put(key, t);
 		return t;
 	}
@@ -164,7 +177,8 @@ public class PvpPacks extends Module {
 		} catch (Exception e) { return null; }
 	}
 
-	private static TextureResources buildThumb(String category, String pack) {
+	/** Worker thread: finds the pack's representative PNG and shrinks it to 24x24 ARGB (sub-sampled while decoding, so a huge sky never gets fully loaded). */
+	private static int[] sample(String category, String pack) {
 		byte[] bytes = null;
 		for (String rel : thumbSources(category)) {
 			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
@@ -172,15 +186,31 @@ public class PvpPacks extends Module {
 		}
 		// model-only packs (Spunky's totem just shrinks the pop) have no png: show the vanilla texture instead of an item drawn through the live model
 		if (bytes == null && !category.equals("Sky") && !pack.equals("Vanilla")) for (String rel : thumbSources(category)) if ((bytes = readVanilla(rel)) != null) break;
-		if (bytes == null && category.equals("Sky") && !pack.equals("Vanilla")) bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); // OptiFine-only skies have no sun.png
-		if (bytes == null) return null;
-		try (NativeImage full = NativeImage.read(bytes)) {
-			int n = 24, fw = full.getWidth(), fh = Math.min(full.getHeight(), fw); // ignore animation frames below the first square
-			NativeImage tile = new NativeImage(n, n, false);
-			for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
-				tile.setPixel(x, y, full.getPixel(Math.min(fw - 1, x * fw / n), Math.min(fh - 1, y * fh / n)));
-			return TextureResources.from2dImage(() -> "yoru thumb", tile);
-		} catch (Exception e) { return null; }
+		boolean box = false;
+		if (bytes == null && category.equals("Sky") && !pack.equals("Vanilla")) { bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); box = bytes != null; } // OptiFine-only skies have no sun.png
+		if (bytes == null) return NO_THUMB;
+		try (var in = javax.imageio.ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
+			var readers = javax.imageio.ImageIO.getImageReadersByFormatName("png");
+			if (!readers.hasNext()) return NO_THUMB;
+			var r = readers.next();
+			try {
+				r.setInput(in, true, true);
+				int fw = r.getWidth(0), fh = Math.min(r.getHeight(0), fw); // ignore animation frames below the first square
+				int y0 = 0;
+				if (box) { // OptiFine sky: a 3x2 cube image, its bottom row is the horizon (side faces) - that is what you actually see
+					fw = r.getWidth(0); int h = r.getHeight(0);
+					if (Math.abs(h * 3 - fw * 2) <= fw / 40) { y0 = h / 2; fh = h - h / 2; } else fh = h;
+				}
+				var par = r.getDefaultReadParam();
+				par.setSourceRegion(new java.awt.Rectangle(0, y0, fw, fh));
+				int k = Math.max(1, fw / 96);
+				par.setSourceSubsampling(k, k, 0, 0);
+				var img = r.read(0, par);
+				int[] out = new int[24 * 24];
+				for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) out[y * 24 + x] = img.getRGB(Math.min(img.getWidth() - 1, x * img.getWidth() / 24), Math.min(img.getHeight() - 1, y * img.getHeight() / 24));
+				return out;
+			} finally { r.dispose(); }
+		} catch (Throwable e) { return NO_THUMB; }
 	}
 
 	private static int key(String category, String pack) { return (category + "|" + pack).hashCode(); }
@@ -216,6 +246,7 @@ public class PvpPacks extends Module {
 		List<Path> out = new ArrayList<>();
 		try (Stream<Path> s = Files.list(packsDir())) {
 			s.filter(p -> !p.getFileName().toString().equals(MIX))
+					.filter(p -> !p.getFileName().toString().toLowerCase().contains("saturation")) // the Saturation pack has its own module, it is not a sword/totem/sky choice
 					.filter(p -> p.toString().endsWith(".zip") || Files.isRegularFile(p.resolve("pack.mcmeta")))
 					.sorted().forEach(out::add);
 		} catch (IOException ignored) {}
@@ -308,7 +339,7 @@ public class PvpPacks extends Module {
 		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
 		if (!want.equals(pending)) { pending = want; settle = 0; }
 		else if (settle < SETTLE_TICKS) settle++;
-		if (settle >= SETTLE_TICKS && !want.equals(applied)) { applied = want; apply(want); }
+		if (settle >= SETTLE_TICKS && !building && !want.equals(applied)) { applied = want; apply(want); }
 	}
 
 	/** Item textures that can be swapped in place per picker, by sprite name (a pack that also ships a model/items file for one needs the real reload). */
@@ -379,8 +410,24 @@ public class PvpPacks extends Module {
 		String built = read(dir.resolve("yoru.txt"));
 		boolean changed = false;
 		if (any && !want.equals(built)) {
-			try { build(dir, want); changed = true; } catch (Exception e) { YoruClient.LOG.warn("PvP Packs: could not build the mix", e); return; }
+			// building copies files out of the zips and bakes the sky tint into huge images: that froze the game for seconds when done on the render thread
+			building = true;
+			Thread t = new Thread(() -> {
+				boolean ok = true;
+				try { build(dir, want); } catch (Exception e) { ok = false; YoruClient.LOG.warn("PvP Packs: could not build the mix", e); }
+				boolean good = ok;
+				mc.execute(() -> { building = false; if (good) finish(any, true); });
+			}, "yoru-pack-build");
+			t.setDaemon(true);
+			t.start();
+			return;
 		}
+		finish(any, changed);
+	}
+
+	private volatile boolean building;
+
+	private void finish(boolean any, boolean changed) {
 		List<String> rp = mc.options.resourcePacks;
 		String id = "file/" + MIX;
 		int at = rp.indexOf(id);
