@@ -302,9 +302,9 @@ public class YoruGameTest implements FabricClientGameTest {
 					f.set(mc.gui.screen(), mod("Fullbright"));
 				} catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
 			});
-			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_J);
+			ctx.getInput().pressKey(74);
 			ctx.waitTicks(5);
-			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] keybind after pressing J = {} (expected {})", mod("Fullbright").keyBind, org.lwjgl.glfw.GLFW.GLFW_KEY_J));
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] keybind after pressing J = {} (expected {})", mod("Fullbright").keyBind, 74));
 			ctx.runOnClient(mc -> { mod("Fullbright").keyBind = -1; });
 			ctx.setScreen(() -> null);
 
