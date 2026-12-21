@@ -25,6 +25,7 @@ public class StorageESP extends Module implements Esp2D.Overlay {
 	private final Setting.Num range = add(new Setting.Num("Range", 32, 8, 64, 1));
 
 	private final Setting.Num width = add(new Setting.Num("Line width", 1, 1, 3, 1));
+	private final Setting.Bool chestsOnly = add(new Setting.Bool("Chests only", true));
 	private final Setting.Bool tracer = add(new Setting.Bool("Tracer line", true));
 
 	private volatile List<BlockPos> hits = List.of();
@@ -48,13 +49,14 @@ public class StorageESP extends Module implements Esp2D.Overlay {
 				if (!mc.level.hasChunk(x >> 4, z >> 4)) continue;
 				for (int y = y0; y <= y1 && found.size() < 400; y++) {
 					pos.set(x, y, z);
-					if (isStorage(mc.level.getBlockEntity(pos))) found.add(pos.immutable());
+					if (isStorage(mc.level.getBlockEntity(pos), chestsOnly.value)) found.add(pos.immutable());
 				}
 			}
 		hits = found;
 	}
 
-	private static boolean isStorage(BlockEntity be) {
+	private static boolean isStorage(BlockEntity be, boolean chestsOnly) {
+		if (chestsOnly) return be instanceof ChestBlockEntity; // includes trapped chests; ender chests are a different class
 		// barrels have no dedicated BlockEntity subclass (just BlockEntity + Container), so Container alone catches them too
 		return be instanceof ChestBlockEntity || be instanceof ShulkerBoxBlockEntity
 				|| be instanceof AbstractFurnaceBlockEntity || be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity
@@ -69,7 +71,7 @@ public class StorageESP extends Module implements Esp2D.Overlay {
 			Esp2D.box(g, box, c, th);
 			Vec3 mid = box.getCenter();
 			if (tracer.value) Esp2D.tracer(g, mid, c & 0xB0FFFFFF, 1);
-			Esp2D.label(g, new Vec3(mid.x, box.maxY + 0.3, mid.z), "%s %dm".formatted("Chest", (int) mid.distanceTo(mc.player.position())), c);
+			Esp2D.label(g, new Vec3(mid.x, box.maxY + 0.3, mid.z), "%s %dm".formatted(mc.level.getBlockState(p).getBlock().getName().getString(), (int) mid.distanceTo(mc.player.position())), c);
 		}
 	}
 }
