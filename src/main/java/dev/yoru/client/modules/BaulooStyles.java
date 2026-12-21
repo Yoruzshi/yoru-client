@@ -16,7 +16,7 @@ public class BaulooStyles extends Module {
 		mc.execute(() -> {
 			try {
 				Class<?> c = Class.forName("de.bauloo.styles.BaulooStylesConfigScreen");
-				mc.setScreen((Screen) c.getConstructor(Screen.class).newInstance(mc.gui.screen()));
+				mc.gui.setScreen((Screen) c.getConstructor(Screen.class).newInstance(mc.gui.screen()));
 			} catch (Throwable t) {
 				YoruClient.LOG.warn("Bauloo Styles menu not available", t);
 			}
