@@ -295,6 +295,17 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("18_menu_search_typed");
 			ctx.runOnClient(mc -> setMode("Themes", "Module columns", 0));
+			// keybind capture: arm the menu's capture for Fullbright, then press a real letter key
+			ctx.runOnClient(mc -> {
+				try {
+					var f = ClickGui.class.getDeclaredField("capturingKeyFor"); f.setAccessible(true);
+					f.set(mc.gui.screen(), mod("Fullbright"));
+				} catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+			});
+			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_J);
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] keybind after pressing J = {} (expected {})", mod("Fullbright").keyBind, org.lwjgl.glfw.GLFW.GLFW_KEY_J));
+			ctx.runOnClient(mc -> { mod("Fullbright").keyBind = -1; });
 			ctx.setScreen(() -> null);
 
 			// Sky picker preview with real anime packs (picked in the model only: the module is off so nothing is applied)
