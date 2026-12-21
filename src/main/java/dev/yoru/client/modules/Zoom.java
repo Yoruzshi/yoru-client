@@ -1,16 +1,14 @@
 package dev.yoru.client.modules;
 
 import dev.yoru.client.YoruClient;
-import dev.yoru.client.mixin.OptionInstanceAccessor;
 import dev.yoru.client.module.Category;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.Setting;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
 /**
- * Hold the zoom key (C by default) to zoom. Writes mc.options.fov() directly every rendered frame (not every game
- * tick - at 20/sec the fov visibly stepped instead of gliding, which read as "tosco"/clunky): Camera.calculateFov
- * reads that option, not Camera.getFov().
+ * Hold the zoom key (C by default) to zoom. The zoom divides the field of view inside Camera.calculateFov (CameraMixin),
+ * so the world, sky and fog all see the same FOV in the same frame. It used to overwrite the FOV option mid-frame, after
+ * the camera had been set up: the sky and the terrain then disagreed by a frame (a doubled horizon) and the whole-degree option stepped.
  */
 public class Zoom extends Module {
 	public static Zoom INSTANCE;
@@ -19,17 +17,22 @@ public class Zoom extends Module {
 	private final Setting.Bool scroll = add(new Setting.Bool("Scroll to zoom", true));
 	private final Setting.Bool smooth = add(new Setting.Bool("Smooth camera", false));
 	private double zoom = 1, extra = 1;
-	private int savedBase = 70;
 	private long last = System.nanoTime();
 	private boolean wasDown, savedSmooth;
 
 	public Zoom() {
 		super("Zoom", "Hold C to zoom in smoothly, like a spyglass. Scroll while zooming to get closer.", Category.VISUALS, true);
 		INSTANCE = this;
-		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> { if (isEnabled()) update(); });
 	}
 
 	public boolean zooming() { return isEnabled() && YoruClient.zoomKey.isDown() && mc.gui.screen() == null; }
+
+	/** FOV divisor for this frame (1 = no zoom); called once per frame from Camera.update, which advances the smoothing. */
+	public double divisor() {
+		if (!isEnabled()) return 1;
+		update();
+		return zoom;
+	}
 
 	private void update() {
 		long now = System.nanoTime();
@@ -43,10 +46,6 @@ public class Zoom extends Module {
 		}
 		double target = down ? factor.value * extra : 1;
 		zoom += (target - zoom) * (1 - Math.exp(-speed.value * dt));
-		// only refetch the "true" base while settled at zoom 1, so an active zoom never compounds on its own last write
-		if (Math.abs(zoom - 1) < 0.01)
-			savedBase = FovChanger.INSTANCE != null && FovChanger.INSTANCE.isEnabled() ? (int) FovChanger.INSTANCE.target() : mc.options.fov().get();
-		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue((int) Math.round(savedBase / zoom));
 	}
 
 	/** Returns true when the scroll was used for zoom. */
@@ -59,7 +58,6 @@ public class Zoom extends Module {
 	@Override
 	public void onDisable() {
 		if (wasDown) { mc.options.smoothCamera = savedSmooth; wasDown = false; }
-		((OptionInstanceAccessor) (Object) mc.options.fov()).yoru$setValue(savedBase);
 		zoom = 1;
 	}
 }
