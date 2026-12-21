@@ -14,7 +14,7 @@ public final class ModuleManager {
 			new Wings(), new Halo(), new ChinaHat(), new Crown(), new Horns(), new Hat(), new Capes(), new PlayerAura(), new NeonChams(), new Knife(), new CatEars(), new SkeletonChams(), new Headless(), new KorbloxLegs(),
 			new InfoBar(), new Coords(), new Keystrokes(), new ArmorHud(), new Crosshair(), new InventoryHud(), new TabListMod(), new Friends(), new NickHider(),
 			new AntiLeak(), new TntCounter(),
-			new KillAura(), new TotemCounter(), new BaseFinder(), new Trajectories(), new HitCounter(), new BaulooStyles()
+			new KillAura(), new TotemCounter(), new BaseFinder(), new Trajectories(), new HitCounter()
 	);
 
 	private ModuleManager() {}

@@ -375,14 +375,6 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("17_pvp_packs_totem_crystal");
-			// Bauloo Styles menu opens from our Packs tab
-			ctx.setScreen(() -> new ClickGui(Category.PACKS, null));
-			ctx.waitTicks(10);
-			ctx.takeScreenshot("19_packs_with_bauloo");
-			ctx.runOnClient(mc -> mod("Bauloo Styles").setEnabled(true));
-			ctx.waitTicks(40);
-			ctx.takeScreenshot("19_bauloo_menu");
-			ctx.setScreen(() -> null);
 			// Spunky totem (model-only pack) + Akame armor, worn: must not be magenta, armor must change
 			ctx.runOnClient(mc -> {
 				var m = mod("PvP Packs");
