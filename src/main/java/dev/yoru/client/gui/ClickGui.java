@@ -509,7 +509,8 @@ public class ClickGui extends Screen {
 	/** Draws one module card (expanded if selected) and returns its bottom y. */
 	private int moduleCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x1, int y1, int x2, int clipTop, int clipBottom) {
 		boolean exp = m == expanded;
-		int ch = 2 + Theme.INSTANCE.columns.index >= 3 ? 46 : 36; // narrow cards are taller so the description can wrap to two lines instead of being cut to "Remov..."
+		boolean narrow = 2 + Theme.INSTANCE.columns.index >= 3; // 3-4 columns: name on its own line, description below, toggle in the bottom corner
+		int ch = narrow ? 58 : 36;
 		boolean hasSettings = m.settings.stream().anyMatch(st -> !st.hidden);
 		// shortcut: used to animate this card's height open/closed, but that meant every module below it kept
 		// sliding down/up mid-animation and the scroll clamp kept re-fighting that - snap instantly instead so
@@ -523,17 +524,18 @@ public class ClickGui extends Screen {
 		Render.round(g, x1, y1, x2, y2, 8, Render.lerp(hov && t < 0.5f ? cardHover() : cardColor(), accent(255), 0.08f * t));
 		Render.outline(g, x1, y1, x2, y2, 8, Render.lerp(m.isEnabled() ? accent(60) : LINE, accent(140), t));
 		int tx = x1 + 10;
-		tb(g, trim(m.name, x2 - tx - 48), tx, y1 + 8, TEXT);
-		if (ch > 36) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 50, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
+		int ty = narrow ? y1 + ch - 18 : y1 + (ch - 12) / 2; // toggle row
+		tb(g, trim(m.name, x2 - tx - (narrow ? 8 : 48)), tx, y1 + 8, TEXT);
+		if (narrow) { int dy = y1 + 21; for (String line : wrap(m.description, x2 - tx - 8, 2)) { t(g, line, tx, dy, SUB); dy += 10; } }
 		else t(g, trim(m.description, x2 - tx - 50), tx, y1 + 20, SUB);
-		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, y1 + ch / 2 - 3, t > 0.5f ? TEXT : DIM, false);
-		toggle(g, x2 - 32, y1 + (ch - 12) / 2, m.isEnabled());
+		if (hasSettings) g.text(font, t > 0.5f ? "˄" : "˅", x2 - 44, ty + 3, t > 0.5f ? TEXT : DIM, false);
+		toggle(g, x2 - 32, ty, m.isEnabled());
 		int hy1 = Math.max(y1, clipTop), hy2 = Math.min(y1 + ch, clipBottom);
 		if (hy2 > hy1) {
-			areas.add(new Area(x1, hy1, x2 - 36, hy2, (b, xx, yy) -> {
+			areas.add(new Area(x1, hy1, narrow ? x2 : x2 - 36, hy2, (b, xx, yy) -> {
 				if (b == 1 || hasSettings) { expanded = exp ? null : m; } else m.toggle();
 			}));
-			areas.add(new Area(x2 - 36, hy1, x2, hy2, (b, xx, yy) -> m.toggle()));
+			areas.add(new Area(x2 - 36, narrow ? Math.max(hy1, ty - 4) : hy1, x2, hy2, (b, xx, yy) -> m.toggle()));
 		}
 		if (t > 0.02f) {
 			g.fill(x1 + 10, y1 + ch, x2 - 10, y1 + ch + 1, LINE);

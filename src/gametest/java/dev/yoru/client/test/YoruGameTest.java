@@ -364,6 +364,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("17_pvp_packs_totem_crystal");
+			// HD totems: hotbar icon and the pop animation
+			for (String tp : new String[] {"Elfaria", "Akame"}) {
+				ctx.runOnClient(mc -> pickMode("PvP Packs", "Totem", tp));
+				ctx.waitTicks(50);
+				ctx.runOnClient(mc -> mc.gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)));
+				ctx.waitTicks(14);
+				ctx.takeScreenshot("17_totem_pop_" + tp);
+				ctx.waitTicks(40);
+			}
 
 			// Tab list: bigger, a friend highlighted, nick hider on
 			ctx.runOnClient(mc -> {
