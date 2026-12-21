@@ -93,6 +93,17 @@ jobs:
           S=$(find /tmp/pack/mods -iname 'modmenu*.jar' | head -1); mkdir -p /tmp/sd/x && cd /tmp/sd && unzip -q -o "$S" -d x || true
           (cd x && find . -name '*.class' | sed 's|^\./||;s|\.class$||;s|/|.|g' | grep -E 'gui\.ModsScreen$|ModMenu$' | while read c; do javap -p -cp . "$c"; done) > modmenu.txt 2>&1 || true
           ls -la modmenu.txt; git init -q -b ci-api2 && git add modmenu.txt && git -c user.name=ci -c user.email=ci@localhost commit -qm "modmenu dump" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-api2 || true
+      - name: dump pack contents (totem + armor files per pack)
+        if: steps.gametest.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/pd && cd /tmp/pd && : > packs.txt
+          for z in /tmp/pack/resourcepacks/*.zip; do
+            echo "=== $(basename "$z")" >> packs.txt
+            unzip -Z1 "$z" | grep -iE 'totem|entity/equipment/humanoid|models/armor' >> packs.txt || true
+            for f in $(unzip -Z1 "$z" | grep -iE '(items|models/item)/totem_of_undying\.json$'); do echo "--- $f" >> packs.txt; unzip -p "$z" "$f" >> packs.txt; echo >> packs.txt; done
+          done
+          git init -q -b ci-api3 && git add packs.txt && git -c user.name=ci -c user.email=ci@localhost commit -qm "pack dump" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-api3 || true
       - name: upload mrpack
         if: steps.gametest.outcome == 'success'
         uses: actions/upload-artifact@v5
