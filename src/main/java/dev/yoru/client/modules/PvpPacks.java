@@ -53,7 +53,11 @@ public class PvpPacks extends Module {
 		FIXED.put("Golden Apple", new String[]{"assets/minecraft/textures/item/golden_apple.png", "assets/minecraft/textures/item/enchanted_golden_apple.png", "assets/minecraft/models/item/golden_apple.json", "assets/minecraft/models/item/enchanted_golden_apple.json", "assets/minecraft/items/golden_apple.json", "assets/minecraft/items/enchanted_golden_apple.json"});
 		FIXED.put("Ender Pearl", new String[]{"assets/minecraft/textures/item/ender_pearl.png", "assets/minecraft/models/item/ender_pearl.json", "assets/minecraft/items/ender_pearl.json"});
 		FIXED.put("Obsidian", new String[]{"assets/minecraft/blockstates/obsidian.json", "assets/minecraft/models/block/obsidian.json", "assets/minecraft/textures/block/obsidian.png"});
-		FIXED.put("Armor", new String[]{"assets/minecraft/textures/models/armor/leather_layer_1.png", "assets/minecraft/textures/models/armor/iron_layer_1.png", "assets/minecraft/textures/models/armor/diamond_layer_1.png", "assets/minecraft/textures/models/armor/netherite_layer_1.png", "assets/minecraft/textures/models/armor/gold_layer_1.png"});
+		// 26.x armor lives in entity/equipment (the old models/armor/*_layer_1 paths are gone): body layer + leggings layer per material
+		java.util.List<String> armor = new java.util.ArrayList<>();
+		for (String m : new String[]{"leather", "chainmail", "iron", "gold", "diamond", "netherite", "copper"})
+			for (String d : new String[]{"humanoid", "humanoid_leggings"}) armor.add("assets/minecraft/textures/entity/equipment/" + d + "/" + m + ".png");
+		FIXED.put("Armor", armor.toArray(String[]::new));
 		FIXED.put("Inventory", new String[]{"assets/minecraft/textures/gui/sprites/container/inventory.png", "assets/minecraft/textures/gui/container/inventory.png", "assets/minecraft/textures/gui/sprites/container/slot.png"});
 		FIXED.put("HUD", new String[]{"assets/minecraft/textures/gui/sprites/hud/hotbar.png", "assets/minecraft/textures/gui/sprites/hud/hotbar_selection.png", "assets/minecraft/textures/gui/sprites/hud/crosshair.png", "assets/minecraft/textures/gui/sprites/hud/heart/full.png", "assets/minecraft/textures/gui/sprites/hud/food/full.png"});
 		FIXED.put("Sky", new String[]{"assets/minecraft/textures/environment/sun.png", "assets/minecraft/textures/environment/moon_phases.png",
