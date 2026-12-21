@@ -14,7 +14,21 @@ public class Freecam extends Module {
 	public final Setting.Bool showHands = add(new Setting.Bool("Show hands", true));
 	private Boolean savedHand;
 
-	public Freecam() { super("Freecam", "Detach the camera and fly around without moving your player. Uses the Freecam mod from the modpack.", Category.WORLD, false); }
+	public Freecam() {
+		super("Freecam", "Detach the camera and fly around without moving your player. Uses the Freecam mod from the modpack.", Category.WORLD, false);
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> followMod());
+	}
+
+	/** Runs even while this module is off: when the mod is toggled with its own key, show the hands and mirror the state here. */
+	private void followMod() {
+		try {
+			if (!bind()) return;
+			if (modOn()) {
+				hands(showHands.value);
+				if (!isEnabled()) setEnabled(true); // onEnable sees the mod already on and does not flip it
+			} else if (!isEnabled()) restoreHands();
+		} catch (ReflectiveOperationException | RuntimeException ignored) { }
+	}
 
 	private boolean bind() {
 		if (toggle != null) return true;

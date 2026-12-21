@@ -286,6 +286,17 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("15_pvp_packs_menu_packs");
 			ctx.setScreen(() -> null);
 
+			// Menu: 4 columns, real typing into the search box, real key press for a keybind
+			ctx.runOnClient(mc -> setMode("Theme", "Module columns", 2));
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, null));
+			ctx.waitTicks(15);
+			ctx.takeScreenshot("18_menu_4cols");
+			ctx.getInput().typeChars("fre");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("18_menu_search_typed");
+			ctx.runOnClient(mc -> setMode("Theme", "Module columns", 0));
+			ctx.setScreen(() -> null);
+
 			// Sky picker preview with real anime packs (picked in the model only: the module is off so nothing is applied)
 			ctx.runOnClient(mc -> mod("Sky Packs").setEnabled(false));
 			for (String sky : new String[]{"Akame", "_bAnimeSky", "Code_Geass"}) {
