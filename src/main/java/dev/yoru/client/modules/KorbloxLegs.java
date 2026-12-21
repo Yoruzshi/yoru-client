@@ -12,6 +12,8 @@ public class KorbloxLegs extends Cosmetic {
 	public static KorbloxLegs INSTANCE;
 	private final dev.yoru.client.module.Setting.Mode leg = add(new dev.yoru.client.module.Setting.Mode("Leg", 0, "Right", "Left"));
 
+	private final dev.yoru.client.module.Setting.Num length = add(new dev.yoru.client.module.Setting.Num("Length", 0.8, 0.4, 1.4, 0.05));
+
 	/** 4 = right leg, 5 = left leg: the one replaced by the peg. */
 	public int legPart() { return leg.index == 0 ? 4 : 5; }
 
@@ -28,8 +30,9 @@ public class KorbloxLegs extends Cosmetic {
 		if (part != legPart()) return;
 		int c = col(0f, 1, time(st));
 		int dark = 0xFF101014;
+		double L = length.value; // only the length scales, the thickness stays
 		// hip (wide) -> ankle -> sharp point extending past the normal foot length
-		Draw3D.tube(p, b, new double[][] {{0, 0, 0}, {0, 0.7, 0}, {0, 1.0, 0}},
+		Draw3D.tube(p, b, new double[][] {{0, 0, 0}, {0, 0.7 * L, 0}, {0, L, 0}},
 				new double[] {0.14, 0.1, 0.0}, 8, new int[] {dark, c, c});
 	}
 }
