@@ -375,6 +375,23 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("17_pvp_packs_totem_crystal");
+			// Spunky totem (model-only pack) + Akame armor, worn: must not be magenta, armor must change
+			ctx.runOnClient(mc -> {
+				var m = mod("PvP Packs");
+				for (var st : m.settings) if (st instanceof dev.yoru.client.module.Setting.Mode md && (md.name.equals("Totem") || md.name.equals("Armor"))) {
+					String want = md.name.equals("Totem") ? "Spunky" : "Akame";
+					for (int i = 0; i < md.modes.length; i++) if (md.modes[i].contains(want)) md.index = i;
+					dev.yoru.client.YoruClient.LOG.info("[test] {} = {} of {}", md.name, md.modes[md.index], java.util.Arrays.toString(md.modes));
+				}
+			});
+			sp.getServer().runCommand("/item replace entity @a armor.chest with minecraft:diamond_chestplate");
+			sp.getServer().runCommand("/item replace entity @a armor.legs with minecraft:diamond_leggings");
+			sp.getServer().runCommand("/item replace entity @a weapon.offhand with minecraft:totem_of_undying");
+			ctx.waitTicks(300);
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("17_spunky_totem_akame_armor");
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			// HD totems: hotbar icon and the pop animation
 			for (String tp : new String[] {"Elfaria", "Akame"}) {
 				ctx.runOnClient(mc -> pickMode("PvP Packs", "Totem", tp));

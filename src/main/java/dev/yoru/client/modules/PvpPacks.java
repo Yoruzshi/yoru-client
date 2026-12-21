@@ -169,6 +169,8 @@ public class PvpPacks extends Module {
 			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
 			if (bytes != null) break;
 		}
+		// model-only packs (Spunky's totem just shrinks the pop) have no png: show the vanilla texture instead of an item drawn through the live model
+		if (bytes == null && !category.equals("Sky") && !pack.equals("Vanilla")) for (String rel : thumbSources(category)) if ((bytes = readVanilla(rel)) != null) break;
 		if (bytes == null && category.equals("Sky") && !pack.equals("Vanilla")) bytes = firstFileBytes(packsDir().resolve(pack), OPTIFINE_SKY_DIR); // OptiFine-only skies have no sun.png
 		if (bytes == null) return null;
 		try (NativeImage full = NativeImage.read(bytes)) {
