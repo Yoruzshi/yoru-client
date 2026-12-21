@@ -182,6 +182,8 @@ public class ClickGui extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
+		// safety net: if the key-release event never reaches the screen, finish the bind once none of the keys is held any more
+		if (capturingKeyFor != null && !capKeys.isEmpty() && capKeys.stream().noneMatch(InputConstants::isKeyDown)) commitCapture();
 		int mx = g.mouseX(), my = g.mouseY();
 		float delta = g.partialTicks();
 		open = Math.min(1f, open + delta * 0.15f);
@@ -1036,14 +1038,15 @@ public class ClickGui extends Screen {
 		return super.keyPressed(e);
 	}
 
+	private void commitCapture() {
+		capturingKeyFor.keyBind = capKeys.get(capKeys.size() - 1);
+		capturingKeyFor.keyExtra = capKeys.subList(0, capKeys.size() - 1).stream().mapToInt(Integer::intValue).toArray();
+		capturingKeyFor = null;
+	}
+
 	@Override
 	public boolean keyReleased(KeyEvent e) {
-		if (capturingKeyFor != null && !capKeys.isEmpty()) {
-			capturingKeyFor.keyBind = capKeys.get(capKeys.size() - 1);
-			capturingKeyFor.keyExtra = capKeys.subList(0, capKeys.size() - 1).stream().mapToInt(Integer::intValue).toArray();
-			capturingKeyFor = null;
-			return true;
-		}
+		if (capturingKeyFor != null && !capKeys.isEmpty()) { commitCapture(); return true; }
 		return super.keyReleased(e);
 	}
 
