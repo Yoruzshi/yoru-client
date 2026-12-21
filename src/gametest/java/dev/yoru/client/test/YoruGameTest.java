@@ -118,7 +118,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(1); });
 			ctx.waitTicks(10);
 
-			on(ctx, "Wings", "Halo", "Cat Ears", "Jump Circles", "Highlight", "Chunk Finder", "Totem Pops", "Fireflies");
+			on(ctx, "Wings", "Halo", "Cat Ears", "Jump Circles", "Chunk Finder", "Totem Pops", "Fireflies");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 15");
 			ctx.waitTicks(30);
@@ -159,7 +159,7 @@ public class YoruGameTest implements FabricClientGameTest {
 
 			// every wing style from behind
 			ctx.runOnClient(mc -> {
-				for (String n : new String[] {"Horns", "Halo", "Chunk Finder", "Fireflies", "Highlight", "Keystrokes", "Block Overlay"}) mod(n).setEnabled(false);
+				for (String n : new String[] {"Horns", "Halo", "Chunk Finder", "Fireflies", "Keystrokes", "Block Overlay"}) mod(n).setEnabled(false);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			});
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 180 10");
