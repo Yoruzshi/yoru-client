@@ -368,7 +368,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			for (String tp : new String[] {"Elfaria", "Akame"}) {
 				ctx.runOnClient(mc -> pickMode("PvP Packs", "Totem", tp));
 				ctx.waitTicks(50);
-				ctx.runOnClient(mc -> mc.gameRenderer.displayItemActivation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)));
+				ctx.runOnClient(mc -> mc.player.displayItemActivation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)));
 				ctx.waitTicks(14);
 				ctx.takeScreenshot("17_totem_pop_" + tp);
 				ctx.waitTicks(40);
