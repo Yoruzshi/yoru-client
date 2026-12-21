@@ -40,6 +40,11 @@ public class Freecam extends Module {
 		} catch (Throwable t) { return false; }
 	}
 
+	/** True while the Freecam mod has the camera detached (own key or this module). */
+	public static boolean detached() {
+		try { return (boolean) Class.forName(CLS).getMethod("isEnabled").invoke(null); } catch (Throwable t) { return false; }
+	}
+
 	private boolean modOn() throws ReflectiveOperationException { return (boolean) isOn.invoke(null); }
 
 	/** The mod reads its showHand flag every frame, so changing it in memory is enough (its saved config file is never written). */

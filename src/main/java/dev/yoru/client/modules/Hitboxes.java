@@ -20,8 +20,10 @@ public class Hitboxes extends Module implements World3D.Renderer {
 	public void render3D(PoseStack.Pose pose, VertexConsumer buf, float pt) {
 		if (mc.level == null) return;
 		int col = 0xFF000000 | (color.rgb(255, 0) & 0xFFFFFF);
+		boolean free = Freecam.detached();
 		for (var e : mc.level.entitiesForRendering()) {
-			if (e == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+			if (e == mc.player && (free || mc.options.getCameraType().isFirstPerson())) continue;
+			if (free && e == mc.getCameraEntity()) continue;
 			Draw3D.edges(pose, buf, e.getBoundingBox(), width.value, col);
 		}
 	}
