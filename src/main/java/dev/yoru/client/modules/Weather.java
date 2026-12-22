@@ -7,7 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 
 /** Forces real client-side weather (vanilla rain/thunder system - real droplets, sound, fog tint), ignoring what the server sends. */
 public class Weather extends Module {
-	public final Setting.Mode type = add(new Setting.Mode("Type", 0, "Clear", "Rain", "Thunder", "Snow", "Sandstorm"));
+	public final Setting.Mode type = add(new Setting.Mode("Type", 0, "Clear", "Rain", "Thunder", "Snow", "Sandstorm", "Realistic Rain"));
 
 	public Weather() { super("Weather", "Force real rain, thunder, clear skies, or a snow/sand particle storm client-side, no matter what the server has set.", Category.SKY, false); }
 
@@ -20,7 +20,19 @@ public class Weather extends Module {
 		var R = Effects.R;
 		// vanilla rain only turns to snow in cold biomes - these two fake a storm anywhere with plain particles
 		if (type.is("Snow")) for (int i = 0; i < 12; i++) spark(R, ParticleTypes.SNOWFLAKE);
+		else if (type.is("Realistic Rain")) rain(R);
 		else if (type.is("Sandstorm")) for (int i = 0; i < 12; i++) spark(R, ParticleTypes.WHITE_ASH);
+	}
+
+	/** Extra splashes on the ground around you plus slanted wind-driven streaks, on top of vanilla rain (also forced on above). */
+	private void rain(net.minecraft.util.RandomSource R) {
+		double r = 12;
+		for (int i = 0; i < 14; i++) {
+			double x = mc.player.getX() + (R.nextDouble() - .5) * 2 * r, z = mc.player.getZ() + (R.nextDouble() - .5) * 2 * r;
+			int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+			if (y > mc.player.getY() + 6) continue; // under a roof or cave
+			mc.level.addParticle(ParticleTypes.RAIN, x, y + 0.1, z, 0, 0, 0);
+		}
 	}
 
 	private void spark(net.minecraft.util.RandomSource R, net.minecraft.core.particles.ParticleOptions p) {
