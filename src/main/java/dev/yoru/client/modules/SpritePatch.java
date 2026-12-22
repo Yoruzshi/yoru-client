@@ -51,7 +51,7 @@ public final class SpritePatch {
 		} catch (Throwable e) { dev.yoru.client.YoruClient.LOG.warn("sprite patch {} failed", sprite, e); return false; }
 	}
 
-	private static void writeMips(com.mojang.blaze3d.textures.GpuTexture tex, NativeImage cur, int ox, int oy) {
+	private static void writeMips(com.mojang.renderpearl.api.textures.GpuTexture tex, NativeImage cur, int ox, int oy) {
 		var enc = RenderSystem.getDevice().createCommandEncoder();
 		int levels = Math.max(1, tex.getMipLevels());
 		for (int l = 0; l < levels; l++) {
@@ -65,7 +65,7 @@ public final class SpritePatch {
 		cur.close();
 	}
 
-	private static com.mojang.blaze3d.textures.GpuTexture entityTex(String path) {
+	private static com.mojang.renderpearl.api.textures.GpuTexture entityTex(String path) {
 		return Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace(path)).getTexture().texture();
 	}
 
