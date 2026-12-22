@@ -43,7 +43,7 @@ public class Theme extends Module {
 		if (style.is("Mono")) return Render.alpha(0xFFE8E8E8, a);
 		if (style.is("Cozy")) return Render.alpha(0xFFF3B8D4, a); // soft pink
 		float sat = style.is("Neon") ? 1f : style.is("Pastel") ? 0.22f : style.is("Midnight") ? 0.65f : 0.5f;
-		int base = accent.rainbow ? accent.rgb(a, offset) : Render.alpha(java.awt.Color.HSBtoRGB(accent.hue, sat, 0.97f), a); // soft lavender-style accent
+		int base = accent.rainbow ? accent.rgb(a, offset) : Render.alpha(java.awt.Color.HSBtoRGB(accent.hue, sat * accent.satMul(), 0.97f), a); // soft lavender-style accent
 		if (style.is("Gradient")) {
 			float t = (float) (Math.sin(System.currentTimeMillis() / 600.0 + offset * 6.28) * 0.5 + 0.5);
 			return Render.lerp(base, Render.alpha(java.awt.Color.HSBtoRGB(accent.hue + 0.12f, 0.6f, 1f), a), t);

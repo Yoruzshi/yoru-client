@@ -99,9 +99,9 @@ public class Horns extends Cosmetic {
 	 */
 	private void puffFlame(PoseStack.Pose p, VertexConsumer b, float t, double k, float move) {
 		float hue = flameColor.rainbow ? (t * 0.25f) % 1f : flameColor.hue;
-		int edge = java.awt.Color.HSBtoRGB(hue, 0.95f, 1f) & 0xFFFFFF;
-		int mid = java.awt.Color.HSBtoRGB(hue + 0.05f, 0.75f, 1f) & 0xFFFFFF;
-		int core = java.awt.Color.HSBtoRGB(hue + 0.09f, 0.35f, 1f) & 0xFFFFFF;
+		int edge = java.awt.Color.HSBtoRGB(hue, 0.95f * flameColor.satMul(), 1f) & 0xFFFFFF;
+		int mid = java.awt.Color.HSBtoRGB(hue + 0.05f, 0.75f * flameColor.satMul(), 1f) & 0xFFFFFF;
+		int core = java.awt.Color.HSBtoRGB(hue + 0.09f, 0.35f * flameColor.satMul(), 1f) & 0xFFFFFF;
 		float op = (float) Math.min(1, opacity.value * 1.2);
 		double lean = Math.min(1, move * 1.5);
 		int n = 16;

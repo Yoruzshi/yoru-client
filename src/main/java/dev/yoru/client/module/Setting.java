@@ -80,6 +80,8 @@ public abstract class Setting {
 		public boolean rainbow;
 		public float sat = 0.75f; // 0 = white/gray regardless of hue, lets the picker reach white
 		public Color(String name, float hue, boolean rainbow) { super(name); defHue = hue; defRainbow = rainbow; this.hue = hue; this.rainbow = rainbow; }
+		/** 1 at the default look, falls to 0 as the picker nears white, so other saturation maths can still reach white. */
+		public float satMul() { return Math.min(1f, sat / 0.75f); }
 		public int rgb(int alpha, float offset) {
 			float h = rainbow ? (System.currentTimeMillis() % 4000L) / 4000f + offset : hue;
 			return (alpha << 24) | (java.awt.Color.HSBtoRGB(h, sat, 1f) & 0xFFFFFF);

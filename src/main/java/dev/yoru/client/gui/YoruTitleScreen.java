@@ -324,16 +324,16 @@ public class YoruTitleScreen extends Screen {
 	}
 
 	// ---------------------------------------------------------------- menu
-	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Quit Game"};
+	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Mods", "Quit Game"};
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 
-	private static final String[] SUBS = {"Jump back into a world", "Servers & LAN", "Video, sound & controls", "Modules, themes & skins", "Close the game"};
+	private static final String[] SUBS = {"Jump back into a world", "Servers & LAN", "Video, sound & controls", "Modules, themes & skins", "Browse installed mods", "Close the game"};
 
 	/** Menu column: logo, then glass buttons, centred between the screen edge and the character (mirrored with it). */
 	private int colCx() { return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)); }
 	private int colW() { return Math.min(210, (int) (width * 0.36f)); }
-	private int step() { return Math.max(22, Math.min(40, (height - 95) / 5)); }
+	private int step() { return Math.max(22, Math.min(40, (height - 95) / 6)); }
 	private int logoH() { return Math.max(36, Math.min(80, height * 6 / 25)); }
 	private int top() { return Math.max(6, (height - (logoH() + 16 + ITEMS.length * step())) / 2); }
 	private int itemY(int i) { return top() + logoH() + 16 + i * step(); }
@@ -619,6 +619,10 @@ public class YoruTitleScreen extends Screen {
 				case 1 -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
 				case 2 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
 				case 3 -> minecraft.gui.setScreen(new ClickGui().parent(this));
+				case 4 -> {
+					try { minecraft.gui.setScreen((Screen) Class.forName("com.terraformersmc.modmenu.gui.ModsScreen").getConstructor(Screen.class).newInstance(this)); }
+					catch (Exception ex) { YoruClient.LOG.warn("Mod Menu screen unavailable", ex); }
+				}
 				default -> minecraft.stop();
 			}
 			return true;
