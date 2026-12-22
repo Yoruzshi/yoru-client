@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** Replaces the vanilla crosshair. Styles are picked from preview tiles in the menu. */
 public class Crosshair extends Module {
 	public static Crosshair INSTANCE;
-	private static final String[] STYLES = {"Default", "Dot", "Cross", "Circle", "Corners", "X", "Cross + Dot", "T"};
+	private static final String[] STYLES = {"Default", "Dot", "Cross", "Circle", "Corners", "X", "Cross + Dot", "T", "PvP 2"};
 	private final Setting.Mode style = add(new Setting.Mode("Style", 2, STYLES).tiles(this::preview));
 	private final Setting.Color color = add(new Setting.Color("Color", 0.92f, false));
 	private final Setting.Mode preset = add(new Setting.Mode("Size", 1, "Small", "Medium", "Large", "Custom").segments());
@@ -17,6 +17,7 @@ public class Crosshair extends Module {
 	private final Setting.Num thick = add(new Setting.Num("Thickness", 2, 1, 10, 1));
 	private final Setting.Bool outline = add(new Setting.Bool("Outline", true));
 	private final Setting.Bool dynamic = add(new Setting.Bool("Dynamic gap", true));
+	private static final String[] PVP2 = {"", "", "", ".......#", "....##.#.##", "....#..#..#", "", "...###.#.###", "", "....#..#..#", "....##.#.##", ".......#"};
 	private static final int[][] PRESETS = {{5, 2, 1}, {10, 4, 2}, {16, 6, 3}};
 	private float spread;
 	private int lastPreset = -1;
@@ -77,6 +78,19 @@ public class Crosshair extends Module {
 					int x = cx + sx * r, y = cy + sy * r, l = Math.max(2, s * 2 / 3);
 					bar(g, Math.min(x, x - sx * l), sy < 0 ? y : y - t + 1, Math.max(x, x - sx * l) + 1, sy < 0 ? y + t : y + 1, c, outline);
 					bar(g, sx < 0 ? x : x - t + 1, Math.min(y, y - sy * l), sx < 0 ? x + t : x + 1, Math.max(y, y - sy * l) + 1, c, outline);
+				}
+			}
+			case "PvP 2" -> { // pixel crosshair "PvP Crosshair 2" by Bonso08 (pixel layout from the pack the user supplied), scaled by Thickness
+				int k = Math.max(1, t);
+				for (int row = 0; row < PVP2.length; row++) {
+					String line = PVP2[row];
+					for (int col = 0; col < line.length(); col++) {
+						if (line.charAt(col) != '#') continue;
+						int end = col; while (end + 1 < line.length() && line.charAt(end + 1) == '#') end++;
+						int x1 = cx + (col - 7) * k - k / 2, y1 = cy + (row - 7) * k - k / 2;
+						bar(g, x1, y1, x1 + (end - col + 1) * k, y1 + k, c, outline);
+						col = end;
+					}
 				}
 			}
 			case "X" -> {
