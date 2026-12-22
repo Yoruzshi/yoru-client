@@ -91,6 +91,7 @@ public class ClickGui extends Screen {
 		view = lastView;
 		category = lastCategory;
 		if (dev.yoru.client.modules.SkyPacks.INSTANCE != null) dev.yoru.client.modules.SkyPacks.INSTANCE.rescan();
+		if (dev.yoru.client.modules.PvpPacks.INSTANCE != null) dev.yoru.client.modules.PvpPacks.INSTANCE.refresh();
 	}
 
 	/** Opens straight on a category, optionally with a module's settings expanded. */
