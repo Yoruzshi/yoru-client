@@ -43,6 +43,7 @@ public class YoruClient implements ClientModInitializer {
 
 		Config.load();
 		Fonts.init();
+		PackFixer.runAsync();
 		Stats.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);

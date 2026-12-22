@@ -7,7 +7,7 @@ import dev.yoru.client.module.Module;
 public class FpsPack extends Module {
 	private final String key;
 	public FpsPack(String name, String desc, String key) {
-		super(name, desc, Category.WORLD, false);
+		super(name, desc, Category.PACKS, false);
 		this.key = key;
 	}
 

@@ -34,6 +34,9 @@ final class PackToggle {
 		mc.execute(() -> {
 			PackRepository repo = mc.getResourcePackRepository();
 			repo.reload();
+			var pk = repo.getPack(id);
+			// a pack from an older version is "incompatible": without this mark loadSelectedResourcePacks silently drops it and the toggle does nothing
+			if (on && pk != null && !pk.getCompatibility().isCompatible() && !mc.options.incompatibleResourcePacks.contains(id)) mc.options.incompatibleResourcePacks.add(id);
 			mc.options.loadSelectedResourcePacks(repo);
 			mc.options.save();
 			mc.reloadResourcePacks();
