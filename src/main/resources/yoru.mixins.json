@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "dev.yoru.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["OptionInstanceAccessor", "LivingEntityMixin", "MinecraftMixin", "TitleScreenMixin", "MouseHandlerMixin", "AbstractClientPlayerMixin", "ItemStackMixin", "MerchantScreenAccessor", "BlockMixin", "PlayerTabOverlayMixin", "EntityRendererMixin", "HudMixin", "PlayerItemInHandLayerMixin", "FirstPersonHandsAndItemsRendererMixin", "JoinMultiplayerScreenMixin", "AbstractContainerScreenMixin", "ScreenEffectRendererMixin", "PlayerModelMixin", "GameNarratorMixin", "LoadingOverlayMixin", "CardinalLightingMixin", "FogRendererMixin", "CameraMixin", "ButtonStyleMixin", "ListStyleMixin", "GameRendererAccessor", "GuiRendererAccessor",
+	"client": ["OptionInstanceAccessor", "OptionsSaveMixin", "LivingEntityMixin", "MinecraftMixin", "TitleScreenMixin", "MouseHandlerMixin", "AbstractClientPlayerMixin", "ItemStackMixin", "MerchantScreenAccessor", "BlockMixin", "PlayerTabOverlayMixin", "EntityRendererMixin", "HudMixin", "PlayerItemInHandLayerMixin", "FirstPersonHandsAndItemsRendererMixin", "JoinMultiplayerScreenMixin", "AbstractContainerScreenMixin", "ScreenEffectRendererMixin", "PlayerModelMixin", "GameNarratorMixin", "LoadingOverlayMixin", "CardinalLightingMixin", "FogRendererMixin", "CameraMixin", "ButtonStyleMixin", "ListStyleMixin", "GameRendererAccessor", "GuiRendererAccessor",
 		"SkyRendererMixin", "SoundManagerMixin", "HudMixin2", "SodiumFluidMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

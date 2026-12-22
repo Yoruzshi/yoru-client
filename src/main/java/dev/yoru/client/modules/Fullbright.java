@@ -8,8 +8,14 @@ import dev.yoru.client.module.Setting;
 public class Fullbright extends Module {
 	private final Setting.Num level = add(new Setting.Num("Brightness", 16, 1, 16, 0.5));
 	private Double saved;
+	public static Fullbright INSTANCE;
+	private boolean swapped;
 
-	public Fullbright() { super("Fullbright", "Light up caves and nights so you can see everything clearly.", Category.VISUALS, false); }
+	/** options.txt is written while gamma is 16 (outside its range), which logs an error and reloads wrong: write the real value instead. */
+	public void beforeSave() { if (saved != null && isEnabled()) { swapped = true; ((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(saved); } }
+	public void afterSave() { if (swapped) { swapped = false; ((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(level.value); } }
+
+	public Fullbright() { super("Fullbright", "Light up caves and nights so you can see everything clearly.", Category.VISUALS, false); INSTANCE = this; }
 
 	@Override
 	public void onTick() {
