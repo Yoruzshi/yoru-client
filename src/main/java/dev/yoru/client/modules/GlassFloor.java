@@ -15,6 +15,7 @@ public class GlassFloor extends Module implements World3D.Renderer {
 	private final Setting.Color color = add(new Setting.Color("Color", 0.75f, false));
 	private final Setting.Num opacity = add(new Setting.Num("Opacity", 0.8, 0.1, 1, 0.05));
 	private final Setting.Num radius = add(new Setting.Num("Radius", 10, 4, 24, 1));
+	private final Setting.Bool reflect = add(new Setting.Bool("Reflection", true));
 
 	public GlassFloor() {
 		super("Glass Floor", "A glass floor under your feet that shimmers and reflects the sky. Purely visual, no blocks change.", Category.VISUALS, false);
@@ -33,7 +34,14 @@ public class GlassFloor extends Module implements World3D.Renderer {
 		for (int x = -r; x < r; x++) {
 			for (int z = -r; z < r; z++) {
 				double x0 = px + x, z0 = pz + z, x1 = x0 + 1, z1 = z0 + 1;
-				Draw3D.quad(pose, buf, x0, y, z0, fill, x1, y, z0, fill, x1, y, z1, fill, x0, y, z1, fill);
+				int f = fill;
+				if (reflect.value) { // fake sky reflection: cells fade toward a sky tint with distance, strongest at grazing angles (fresnel-like)
+					double d = Math.sqrt((x + 0.5) * (x + 0.5) + (z + 0.5) * (z + 0.5)) / r;
+					int a = (int) Math.min(255, opacity.value * 60 + d * 110 * opacity.value);
+					int rr = (int) (120 + 90 * d), gg = (int) (170 + 60 * d), bb = 255;
+					f = (a << 24) | (rr << 16) | (gg << 8) | bb;
+				}
+				Draw3D.quad(pose, buf, x0, y, z0, f, x1, y, z0, f, x1, y, z1, f, x0, y, z1, f);
 			}
 		}
 		double lw = 0.03, ly = y + 0.001;
