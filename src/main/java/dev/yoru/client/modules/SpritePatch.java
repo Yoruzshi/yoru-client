@@ -45,19 +45,45 @@ public final class SpritePatch {
 			int w = s.contents().width(), h = s.contents().height(), sw = src.getWidth(), sh = Math.min(src.getHeight(), sw); // first frame only
 			NativeImage cur = new NativeImage(w, h, false);
 			for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) cur.setPixel(x, y, src.getPixel(x * sw / w, y * sh / h));
-			var enc = RenderSystem.getDevice().createCommandEncoder();
-			int levels = Math.max(1, tex.getMipLevels());
-			for (int l = 0; l < levels; l++) {
-				cur.writeToGpuTexture(enc, tex, l, 0, s.getX() >> l, s.getY() >> l);
-				int nw = Math.max(1, cur.getWidth() / 2), nh = Math.max(1, cur.getHeight() / 2);
-				if (l + 1 >= levels || (cur.getWidth() < 2 && cur.getHeight() < 2)) { cur.close(); break; }
-				NativeImage next = new NativeImage(nw, nh, false);
-				for (int y = 0; y < nh; y++) for (int x = 0; x < nw; x++) next.setPixel(x, y, avg(cur, x * 2, y * 2));
-				cur.close(); cur = next;
-			}
+			writeMips(tex, cur, s.getX(), s.getY());
 			((dev.yoru.client.mixin.GuiRendererAccessor) ((dev.yoru.client.mixin.GameRendererAccessor) Minecraft.getInstance().gameRenderer).yoru$guiRenderer()).yoru$invalidateItemAtlas();
 			return true;
 		} catch (Throwable e) { dev.yoru.client.YoruClient.LOG.warn("sprite patch {} failed", sprite, e); return false; }
+	}
+
+	private static void writeMips(com.mojang.blaze3d.textures.GpuTexture tex, NativeImage cur, int ox, int oy) {
+		var enc = RenderSystem.getDevice().createCommandEncoder();
+		int levels = Math.max(1, tex.getMipLevels());
+		for (int l = 0; l < levels; l++) {
+			cur.writeToGpuTexture(enc, tex, l, 0, ox >> l, oy >> l);
+			int nw = Math.max(1, cur.getWidth() / 2), nh = Math.max(1, cur.getHeight() / 2);
+			if (l + 1 >= levels || (cur.getWidth() < 2 && cur.getHeight() < 2)) { cur.close(); return; }
+			NativeImage next = new NativeImage(nw, nh, false);
+			for (int y = 0; y < nh; y++) for (int x = 0; x < nw; x++) next.setPixel(x, y, avg(cur, x * 2, y * 2));
+			cur.close(); cur = next;
+		}
+		cur.close();
+	}
+
+	private static com.mojang.blaze3d.textures.GpuTexture entityTex(String path) {
+		return Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace(path)).getTexture().texture();
+	}
+
+	/** Identity of a standalone (non-atlas) texture; changes on a real reload. Null while it can't be reached. */
+	static Object entityToken(String path) {
+		try { return entityTex(path); } catch (Throwable t) { return null; }
+	}
+
+	/** Writes png over a standalone texture (e.g. "textures/entity/end_crystal/end_crystal.png") when it has exactly the same size. */
+	public static boolean entity(String path, byte[] png) {
+		try (NativeImage src = NativeImage.read(png)) {
+			var tex = entityTex(path);
+			if (src.getWidth() != tex.getWidth(0) || src.getHeight() != tex.getHeight(0)) return false;
+			NativeImage cur = new NativeImage(src.getWidth(), src.getHeight(), false);
+			for (int y = 0; y < cur.getHeight(); y++) for (int x = 0; x < cur.getWidth(); x++) cur.setPixel(x, y, src.getPixel(x, y));
+			writeMips(tex, cur, 0, 0);
+			return true;
+		} catch (Throwable e) { dev.yoru.client.YoruClient.LOG.warn("entity patch {} failed", path, e); return false; }
 	}
 
 	private static int avg(NativeImage i, int x, int y) {

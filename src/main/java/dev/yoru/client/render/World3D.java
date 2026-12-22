@@ -3,6 +3,7 @@ package dev.yoru.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import dev.yoru.client.Profiler;
 import dev.yoru.client.module.Module;
 import dev.yoru.client.module.ModuleManager;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -37,7 +38,7 @@ public final class World3D {
 			if (!(m instanceof Renderer r) || !m.isEnabled()) continue;
 			ps.pushPose();
 			ps.translate(-cam.x, -cam.y, -cam.z);
-			ctx.submitNodeCollector().submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> r.render3D(pose, buf, pt));
+			ctx.submitNodeCollector().submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> { long t0 = Profiler.t(); r.render3D(pose, buf, pt); Profiler.add(m, t0); });
 			ps.popPose();
 		}
 	}

@@ -338,8 +338,8 @@ public class PvpPacks extends Module {
 		// while the atlas is being re-stitched (during a reload, right after joining) patchItems() reports "not in place", which flipped `want` and triggered another rebuild + reload, forever
 		if (SpritePatch.atlasToken() == null) return;
 		// plain-texture item packs swap in place with no reload; those pickers then count as Vanilla for the mix
-		String pk = fast("Pickaxe", pickaxe.get()), sw = fast("Sword", sword.get()), ax = fast("Axe", axe.get()), tt = fast("Totem", totem.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
-		String want = String.join("|", pk, sw, ax, tt, crystal.get(), ga,
+		String pk = fast("Pickaxe", pickaxe.get()), sw = fast("Sword", sword.get()), ax = fast("Axe", axe.get()), tt = fast("Totem", totem.get()), cr = fast("Crystal", crystal.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
+		String want = String.join("|", pk, sw, ax, tt, cr, ga,
 				ep, obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
 		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
@@ -362,6 +362,23 @@ public class PvpPacks extends Module {
 
 	private String fast(String kind, String pack) { return patchItems(kind, pack) ? "Vanilla" : pack; }
 
+	/** The end crystal is one standalone entity texture: overwritten on the GPU when the pack's copy has the same size, otherwise the normal rebuild + reload. */
+	private boolean patchCrystal(String pack) {
+		final String path = "textures/entity/end_crystal/end_crystal.png";
+		Object token = SpritePatch.entityToken(path);
+		if (token == null) return false;
+		Live st = live.computeIfAbsent("Crystal", k -> new Live());
+		if (pack.equals("Vanilla") && st.pack == null) return true;
+		if (!pack.equals(st.pack == null ? "Vanilla" : st.pack) || token != st.token) {
+			byte[] b = pack.equals("Vanilla") ? readTop("assets/minecraft/" + path) : readAsset(packsDir().resolve(pack), "assets/minecraft/" + path);
+			if (b == null || !SpritePatch.entity(path, b)) return false;
+			YoruClient.LOG.info("PvP Packs: Crystal '{}' swapped in place (no reload)", pack);
+			st.pack = pack.equals("Vanilla") ? null : pack;
+			st.token = token;
+		}
+		return true;
+	}
+
 	private static final class Live { String pack; Object token; }
 	private final java.util.Map<String, Live> live = new java.util.HashMap<>();
 	private final java.util.Map<String, java.util.Map<String, byte[]>> texCache = new java.util.HashMap<>();
@@ -382,6 +399,7 @@ public class PvpPacks extends Module {
 
 	/** True when this picker's choice is handled in place (no reload needed). Re-applies after any reload that re-stitched the atlas. */
 	private boolean patchItems(String kind, String pack) {
+		if (kind.equals("Crystal")) return patchCrystal(pack);
 		var tex = itemTextures(kind, pack);
 		if (tex.isEmpty()) return false;
 		Object token = SpritePatch.atlasToken();

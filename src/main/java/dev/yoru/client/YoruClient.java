@@ -52,7 +52,8 @@ public class YoruClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.gui.screen() instanceof ClickGui) return; // the editor draws them itself
-			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) h.extract(g, false);
+			for (Module m : ModuleManager.MODULES) if (m instanceof HudModule h && h.isEnabled()) { long t0 = Profiler.t(); h.extract(g, false); Profiler.add(m, t0); }
+			if (Profiler.on) Profiler.draw(g);
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "esp"), dev.yoru.client.render.Esp2D::drawAll);
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g) -> {
@@ -104,7 +105,9 @@ public class YoruClient implements ClientModInitializer {
 			}
 			if (!m.isEnabled()) continue;
 			if (m.singleplayerOnly() && !singleplayer && mc.level != null) { m.setEnabled(false); continue; }
+			long t0 = Profiler.t();
 			m.onTick();
+			Profiler.add(m, t0);
 		}
 	}
 }
