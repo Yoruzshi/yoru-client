@@ -827,11 +827,11 @@ public class ClickGui extends Screen {
 				st.displayFireAnimation = false;
 				st.nameTag = null;
 				if (autoRotate) skinSpin = (skinSpin + 1.6f) % 360f;
-				else skinSpin = (float) Math.max(-50, Math.min(50, (mx - (p1 + 18 + sw / 2.0)) * 0.6));
+				else skinSpin = (float) Math.max(-50, Math.min(50, -(mx - (p1 + 18 + sw / 2.0)) * 0.6));
 				st.bodyRot = 180f + skinSpin;
 				st.yRot = 0f; // head yaw is relative to the body: 180+spin here turned the head away from the body
 				st.xRot = 0f;
-				float scale = (ey1 - ey0) / (Math.max(0.5f, st.boundingBoxHeight) * 1.25f);
+				float scale = (ey1 - ey0) / (Math.max(0.5f, st.boundingBoxHeight) * 1.25f) * 0.8f; // 80% of the old size
 				var rot = new org.joml.Quaternionf().rotateZ((float) Math.PI);
 				g.entity(st, scale, new org.joml.Vector3f(0, st.boundingBoxHeight / 2f, 0), rot, new org.joml.Quaternionf(), ex0, ey0, ex1, ey1);
 			} catch (RuntimeException e) { skinPreviewFailed = true; }
