@@ -23,9 +23,6 @@ MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lit
         "walksylib", "cloth-config", "noisium", "raise-sound-limit", "ukus-armor-hud", "particle-core", "ixeris", "clumps", "map-in-slot", "raise-sound-limit-simplified",
         # from Keo Optimized: shaders need "Prefer OpenGL" in Video Settings since 26.4 defaults to Vulkan and Iris doesn't support it yet.
         # referenced by Modrinth project id (not slug) since that's all the source modpack gave us - the fetch endpoint takes either.
-        "YL57xq9U",  # iris
-        "M1953qlQ",  # resourcefulconfig (iris config screen dependency)
-        "VSNURh3q",  # c2me-fabric
         "TjSm1wrD",  # modernfix
         "AtOSAunf",  # obe
         "PD2xMNLQ",  # optimizedcushions
