@@ -1,1 +1,1 @@
-{"providers": [{"type": "ttf", "file": "yoru:Pacifico-Regular.ttf", "size": 8.0, "oversample": 6.0, "shift": [0, 0.5]}, {"type": "reference", "id": "minecraft:default"}]}
+{"providers": [{"type": "ttf", "file": "yoru:pacifico-regular.ttf", "size": 8.0, "oversample": 6.0, "shift": [0, 0.5]}, {"type": "reference", "id": "minecraft:default"}]}

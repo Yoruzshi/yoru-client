@@ -335,6 +335,8 @@ public class PvpPacks extends Module {
 	@Override
 	public void onTick() {
 		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
+		// while the atlas is being re-stitched (during a reload, right after joining) patchItems() reports "not in place", which flipped `want` and triggered another rebuild + reload, forever
+		if (SpritePatch.atlasToken() == null) return;
 		// plain-texture item packs swap in place with no reload; those pickers then count as Vanilla for the mix
 		String pk = fast("Pickaxe", pickaxe.get()), sw = fast("Sword", sword.get()), ax = fast("Axe", axe.get()), tt = fast("Totem", totem.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
 		String want = String.join("|", pk, sw, ax, tt, crystal.get(), ga,
