@@ -12,7 +12,6 @@ REQUIRED_MODS = {"not-enough-animations", "fabric-api"}  # hotbar-keybinds: opti
 MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow",
-        "simplelook",
         # requested extras; anything without a 26.4 build is skipped and listed under "missing:" in the build log
         "fastchest", "cull-less-leaves", "smooth-boot-reloaded", "lazy-language-loader", "debugify", "notenoughcrashes", "ksyxis", "exordium",
         # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) actually render on Fabric - optional, skipped if unavailable for MC
