@@ -66,7 +66,7 @@ public final class SpritePatch {
 	}
 
 	private static com.mojang.renderpearl.api.textures.GpuTexture entityTex(String path) {
-		return Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace(path)).getTexture().texture();
+		return Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace(path)).textureView().texture();
 	}
 
 	/** Identity of a standalone (non-atlas) texture; changes on a real reload. Null while it can't be reached. */
