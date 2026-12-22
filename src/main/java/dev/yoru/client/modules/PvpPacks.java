@@ -71,7 +71,7 @@ public class PvpPacks extends Module {
 	public static final String[] SKY_PROBE_ALL = java.util.stream.Stream.concat(
 			java.util.Arrays.stream(SKY_PROBE), java.util.stream.Stream.of(OPTIFINE_SKY_DIR + "/world0/sky6.properties")
 	).toArray(String[]::new);
-	private static final String[] KINDS = {"pickaxe", "sword", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
+	private static final String[] KINDS = {"pickaxe", "sword", "axe", "Totem", "Crystal", "Golden Apple", "Ender Pearl", "Obsidian", "Armor", "Inventory", "HUD", "Sky"};
 	/** Set by Sky Packs: a brightness multiplier and optional hue tint (-1 = none), baked into the sky's own image files when the mix is built. */
 	private static volatile double skyIntensity = 1.0, skyTintHue = -1, skyTintStrength = 0;
 	public static void setSkyAdjust(double intensity, double tintHue, double tintStrength) {
@@ -79,6 +79,7 @@ public class PvpPacks extends Module {
 	}
 	private final Setting.Mode pickaxe = add(tiled("Pickaxe"));
 	private final Setting.Mode sword = add(tiled("Sword"));
+	private final Setting.Mode axe = add(tiled("Axe"));
 	private final Setting.Mode totem = add(tiled("Totem"));
 	public final Setting.Bool totemSmallPop = add(new Setting.Bool("Small Pop", false));
 	private final Setting.Mode crystal = add(tiled("Crystal"));
@@ -143,6 +144,7 @@ public class PvpPacks extends Module {
 		return switch (category) {
 			case "Pickaxe" -> new String[]{m + "item/netherite_pickaxe.png", m + "item/diamond_pickaxe.png", m + "item/iron_pickaxe.png"};
 			case "Sword" -> new String[]{m + "item/netherite_sword.png", m + "item/diamond_sword.png", m + "item/iron_sword.png"};
+			case "Axe" -> new String[]{m + "item/netherite_axe.png", m + "item/diamond_axe.png", m + "item/iron_axe.png"};
 			case "Totem" -> new String[]{m + "item/totem_of_undying.png"};
 			case "Crystal" -> new String[]{m + "item/end_crystal.png", m + "entity/end_crystal/end_crystal.png"};
 			case "Golden Apple" -> new String[]{m + "item/golden_apple.png"};
@@ -228,6 +230,7 @@ public class PvpPacks extends Module {
 		return switch (category) {
 			case "Pickaxe" -> new ItemStack(Items.DIAMOND_PICKAXE);
 			case "Sword" -> new ItemStack(Items.DIAMOND_SWORD);
+			case "Axe" -> new ItemStack(Items.DIAMOND_AXE);
 			case "Totem" -> new ItemStack(Items.TOTEM_OF_UNDYING);
 			case "Crystal" -> new ItemStack(Items.END_CRYSTAL);
 			case "Golden Apple" -> new ItemStack(Items.GOLDEN_APPLE);
@@ -306,6 +309,7 @@ public class PvpPacks extends Module {
 		List<Path> all = packs();
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(sword, all, tieredPaths("sword"));
+		set(axe, all, tieredPaths("axe"));
 		set(totem, all, FIXED.get("Totem"));
 		set(crystal, all, FIXED.get("Crystal"));
 		set(goldenApple, all, FIXED.get("Golden Apple"));
@@ -332,8 +336,8 @@ public class PvpPacks extends Module {
 	public void onTick() {
 		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
 		// plain-texture item packs swap in place with no reload; those pickers then count as Vanilla for the mix
-		String pk = fast("Pickaxe", pickaxe.get()), sw = fast("Sword", sword.get()), tt = fast("Totem", totem.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
-		String want = String.join("|", pk, sw, tt, crystal.get(), ga,
+		String pk = fast("Pickaxe", pickaxe.get()), sw = fast("Sword", sword.get()), ax = fast("Axe", axe.get()), tt = fast("Totem", totem.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
+		String want = String.join("|", pk, sw, ax, tt, crystal.get(), ga,
 				ep, obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
 		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
@@ -347,6 +351,7 @@ public class PvpPacks extends Module {
 		return switch (kind) {
 			case "Pickaxe" -> java.util.Arrays.stream(TIERS).map(t -> t + "_pickaxe").toArray(String[]::new);
 			case "Sword" -> java.util.Arrays.stream(TIERS).map(t -> t + "_sword").toArray(String[]::new);
+			case "Axe" -> java.util.Arrays.stream(TIERS).map(t -> t + "_axe").toArray(String[]::new);
 			case "Totem" -> new String[]{"totem_of_undying"};
 			case "Golden Apple" -> new String[]{"golden_apple", "enchanted_golden_apple"};
 			default -> new String[]{"ender_pearl"};
@@ -460,7 +465,7 @@ public class PvpPacks extends Module {
 			try {
 				Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : src);
 				if (meta == null) meta = pk.meta();
-				if (kinds[k].equals("pickaxe") || kinds[k].equals("sword")) {
+				if (kinds[k].equals("pickaxe") || kinds[k].equals("sword") || kinds[k].equals("axe")) {
 					for (String t : TIERS) {
 						copied += pk.copyTree("assets/minecraft/items/" + t + "_" + kinds[k] + ".json", dir);
 						copied += pk.copyTree("assets/minecraft/models/item/" + t + "_" + kinds[k] + ".json", dir);
