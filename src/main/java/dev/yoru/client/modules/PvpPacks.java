@@ -519,7 +519,9 @@ public class PvpPacks extends Module {
 			repo.reload();
 			Pack p = repo.getPack(id);
 			if (any && p != null && !p.getCompatibility().isCompatible() && !mc.options.incompatibleResourcePacks.contains(id)) mc.options.incompatibleResourcePacks.add(id);
+			YoruClient.LOG.info("PvP Packs: finish any={} found={} compatible={} selected-before={}", any, p != null, p != null && p.getCompatibility().isCompatible(), mc.options.resourcePacks);
 			mc.options.loadSelectedResourcePacks(repo);
+			YoruClient.LOG.info("PvP Packs: selected-after={} available={}", mc.options.resourcePacks, repo.getAvailableIds());
 			mc.options.save();
 			mc.reloadResourcePacks();
 		});
