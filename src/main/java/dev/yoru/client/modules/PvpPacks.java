@@ -562,7 +562,7 @@ public class PvpPacks extends Module {
 		// the source pack's own format (e.g. 18/34) made 26.4 reject the mix ("requires a supported_formats field"), so packs from older versions never applied
 		pack.addProperty("pack_format", 64);
 		pack.remove("min_format"); pack.remove("max_format");
-		JsonObject sf = new JsonObject(); sf.addProperty("min_inclusive", 30); sf.addProperty("max_inclusive", 999);
+		JsonObject sf = new JsonObject(); sf.addProperty("min_inclusive", 30); sf.addProperty("max_inclusive", 64); // above 64 26.x demands min_format/max_format too, and rejected the whole pack metadata
 		pack.add("supported_formats", sf);
 		meta = new JsonObject();
 		meta.add("pack", pack); // overlays dropped: their files were already merged into the base folders
