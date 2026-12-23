@@ -507,7 +507,8 @@ public class PvpPacks extends Module {
 					for (String rel : FIXED.get(kinds[k])) copied += pk.copyTree(rel, dir);
 					if (kinds[k].equals("Sky")) {
 						copied += pk.copyDir(OPTIFINE_SKY_DIR, dir);
-						tintSky(dir);
+						shrinkSky(dir);
+			tintSky(dir);
 					}
 				}
 				pk.copyRaw("pack.png", dir);
@@ -526,6 +527,31 @@ public class PvpPacks extends Module {
 		Files.writeString(dir.resolve("pack.mcmeta"), meta.toString());
 		Files.writeString(dir.resolve("yoru.txt"), want);
 		YoruClient.LOG.info("PvP Packs: built {} with {} files", want, copied);
+	}
+
+	/** Sky images of 9600x6400 and more cost hundreds of MB of RAM and seconds per reload; past 4096 px wide they are box-averaged down (the sky is blurry far away anyway). */
+	private static void shrinkSky(Path dir) {
+		Path ofDir = dir.resolve(OPTIFINE_SKY_DIR);
+		if (!Files.isDirectory(ofDir)) return;
+		List<Path> files = new ArrayList<>();
+		try (Stream<Path> s = Files.walk(ofDir)) { s.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".png")).forEach(files::add); } catch (IOException ignored) {}
+		for (Path f : files) try (NativeImage img = NativeImage.read(Files.readAllBytes(f))) {
+			int k = (img.getWidth() + 4095) / 4096;
+			if (k < 2) continue;
+			int nw = img.getWidth() / k, nh = img.getHeight() / k;
+			try (NativeImage out = new NativeImage(nw, nh, false)) {
+				for (int y = 0; y < nh; y++) for (int x = 0; x < nw; x++) {
+					long a = 0, r = 0, g = 0, b = 0;
+					for (int dy = 0; dy < k; dy++) for (int dx = 0; dx < k; dx++) {
+						int c = img.getPixel(x * k + dx, y * k + dy);
+						a += c >>> 24; r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255;
+					}
+					int n = k * k;
+					out.setPixel(x, y, (int) ((a / n) << 24 | (r / n) << 16 | (g / n) << 8 | (b / n)));
+				}
+				out.writeToFile(f);
+			}
+		} catch (Exception ignored) {} // a sky that can't be shrunk is just left at full size
 	}
 
 	/** Applies Sky Packs' intensity/tint to every sky image just copied into the mix (vanilla sun/moon/clouds/end_sky + any OptiFine starfield pngs). Skipped entirely when both are at their defaults. */
