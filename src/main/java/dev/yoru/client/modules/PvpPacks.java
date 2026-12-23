@@ -283,6 +283,47 @@ public class PvpPacks extends Module {
 	}
 
 	/** Raw bytes of one asset from a pack (zip or folder), following overlays. Null if the pack doesn't have it. */
+	/** Anime totems/swords often have see-through pockets inside the art (between hair and arms) that show up as missing squares in the hand/GUI. Transparent pixels not connected to the image edge are painted with the nearest solid colour. */
+	static byte[] fillHoles(byte[] png) {
+		try (NativeImage img = NativeImage.read(png)) {
+			int w = img.getWidth(), h = img.getHeight(), n = w * h;
+			boolean[] outside = new boolean[n];
+			int[] q = new int[n]; int qs = 0, qe = 0;
+			for (int i = 0; i < n; i++) {
+				int x = i % w, y = i / w;
+				if ((x == 0 || y == 0 || x == w - 1 || y == h - 1) && (img.getPixel(x, y) >>> 24) < 20) { outside[i] = true; q[qe++] = i; }
+			}
+			while (qs < qe) {
+				int i = q[qs++], x = i % w, y = i / w;
+				for (int d = 0; d < 4; d++) {
+					int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+					if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+					int j = ny * w + nx;
+					if (!outside[j] && (img.getPixel(nx, ny) >>> 24) < 20) { outside[j] = true; q[qe++] = j; }
+				}
+			}
+			// nearest-solid-colour flood into each enclosed hole
+			int[] col = new int[n]; boolean[] set = new boolean[n]; qs = qe = 0; int holes = 0;
+			for (int i = 0; i < n; i++) {
+				int px = img.getPixel(i % w, i / w);
+				if ((px >>> 24) >= 20) { col[i] = px; set[i] = true; q[qe++] = i; } else if (!outside[i]) holes++;
+			}
+			if (holes == 0) return png;
+			while (qs < qe) {
+				int i = q[qs++], x = i % w, y = i / w;
+				for (int d = 0; d < 4; d++) {
+					int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+					if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+					int j = ny * w + nx;
+					if (set[j] || outside[j]) continue;
+					set[j] = true; col[j] = col[i] | 0xFF000000; q[qe++] = j;
+				}
+			}
+			for (int i = 0; i < n; i++) if (!outside[i] && (img.getPixel(i % w, i / w) >>> 24) < 20 && set[i]) img.setPixel(i % w, i / w, col[i]);
+			return img.asByteArray();
+		} catch (Exception e) { return png; } // anything odd (animated strip, bad PNG): keep the original
+	}
+
 	static byte[] readAsset(Path pack, String rel) {
 		FileSystem zip = null;
 		try {
@@ -403,7 +444,7 @@ public class PvpPacks extends Module {
 				Path dir = packsDir().resolve(pack);
 				if (readAsset(dir, "assets/minecraft/items/" + n + ".json") != null || readAsset(dir, "assets/minecraft/models/item/" + n + ".json") != null) return java.util.Collections.emptyMap();
 				byte[] b = readAsset(dir, "assets/minecraft/textures/item/" + n + ".png");
-				if (b != null) out.put(n, b);
+				if (b != null) out.put(n, fillHoles(b));
 			}
 			return out;
 		});
@@ -615,7 +656,8 @@ public class PvpPacks extends Module {
 			if (p == null) return;
 			Path o = out.resolve(rel);
 			Files.createDirectories(o.getParent());
-			Files.copy(p, o, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			if (rel.contains("textures/item/") && rel.endsWith(".png")) Files.write(o, fillHoles(Files.readAllBytes(p)));
+			else Files.copy(p, o, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 		}
 
 		/** Copies every file under a folder (overlays first, then base) - for OptiFine sky configs, which reference their own images by relative path instead of JSON. */
