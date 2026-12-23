@@ -49,8 +49,8 @@ public class ClickGui extends Screen {
 
 	// Read the active client theme at draw time so Glass/Solid/Gradient/Transparent changes apply immediately.
 	private static int bgColor() { return Theme.INSTANCE.panel(); }
-	private static int sidebarColor() { return Render.alpha(0x000000, Theme.INSTANCE.style.is("Transparent") ? 28 : Theme.INSTANCE.style.is("Solid") ? 150 : 72); }
-	private static int cardColor() { return Render.lerp(Theme.INSTANCE.panel(), Theme.INSTANCE.style.is("Cozy") ? 0xFF4A3646 : 0xFF393743, Theme.INSTANCE.style.is("Transparent") ? 0.18f : 0.34f); }
+	private static int sidebarColor() { return Render.alpha(Theme.INSTANCE.style.is("Liquid Glass") ? 0xFFFFFF : 0x000000, Theme.INSTANCE.style.is("Transparent") ? 28 : Theme.INSTANCE.style.is("Solid") ? 150 : Theme.INSTANCE.style.is("Liquid Glass") ? 30 : 72); }
+	private static int cardColor() { return Render.lerp(Theme.INSTANCE.panel(), Theme.INSTANCE.style.is("Cozy") ? 0xFF4A3646 : 0xFF393743, Theme.INSTANCE.style.is("Transparent") || Theme.INSTANCE.style.is("Liquid Glass") ? 0.18f : 0.34f); }
 	private static int cardHover() { return Render.lerp(cardColor(), accent(255), 0.16f); }
 	private static final float[] DOTS = {0.92f, 0.78f, 0.67f, 0.58f, 0.36f, 0.12f, 0.0f};
 
@@ -134,7 +134,7 @@ public class ClickGui extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g) {
 		if (hudEditor) return;
 		// "Transparent" means it, so skip our own dim here - only the panels themselves get the low alpha.
-		boolean clear = Theme.INSTANCE != null && Theme.INSTANCE.style.is("Transparent");
+		boolean clear = Theme.INSTANCE != null && (Theme.INSTANCE.style.is("Transparent") || Theme.INSTANCE.style.is("Liquid Glass"));
 		if (minecraft.level != null) super.extractBackground(g);
 		else if (!clear) g.fill(0, 0, width, height, 0xB0000000);
 		if (!clear) g.fill(0, 0, width, height, 0x30000000);
@@ -207,6 +207,10 @@ public class ClickGui extends Screen {
 		for (int i = 4; i >= 1; i--) Render.round(g, x0 - i, y0 - i, x0 + W + i, y0 + H + i, rad + i, accent(10)); // soft halo
 		Render.round(g, x0, y0, x0 + W, y0 + H, rad, bgColor());
 		Render.outline(g, x0, y0, x0 + W, y0 + H, rad, accent(60));
+		if (Theme.INSTANCE.style.is("Liquid Glass")) { // bright rim + a soft sheen across the top, like light catching a glass edge
+			Render.outline(g, x0, y0, x0 + W, y0 + H, rad, Render.alpha(0xFFFFFF, 110));
+			g.fillGradient(x0 + rad, y0 + 1, x0 + W - rad, y0 + H / 5, Render.alpha(0xFFFFFF, 44), Render.alpha(0xFFFFFF, 0));
+		}
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
