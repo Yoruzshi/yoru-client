@@ -806,7 +806,7 @@ public class ClickGui extends Screen {
 
 	// ---------------------------------------------------------------- skins
 	private Cosmetic selectedCos;
-	private boolean autoRotate = true;
+	private int rotMode = 1; // 0 follow mouse, 1 auto rotate, 2 static
 	private double cosScroll;
 	private float skinSpin;
 	@SuppressWarnings("unused") private boolean skinPreviewFailed;
@@ -831,7 +831,8 @@ public class ClickGui extends Screen {
 				st.outlineColor = 0;
 				st.displayFireAnimation = false;
 				st.nameTag = null;
-				if (autoRotate) skinSpin = (skinSpin + 1.6f) % 360f;
+				if (rotMode == 2) skinSpin = 0f;
+				else if (rotMode == 1) skinSpin = (skinSpin + 1.6f) % 360f;
 				else skinSpin = (float) Math.max(-50, Math.min(50, -(mx - (p1 + 18 + sw / 2.0)) * 0.6));
 				st.bodyRot = 180f + skinSpin;
 				st.yRot = 0f; // head yaw is relative to the body: 180+spin here turned the head away from the body
@@ -845,9 +846,9 @@ public class ClickGui extends Screen {
 			g.centeredText(font, Component.literal("to see your skin").withStyle(UI), (p1 + p2) / 2, (top + bottom) / 2, SUB);
 		}
 		int ay = bottom - 24;
-		Render.round(g, p1 + 8, ay, p2 - 8, ay + 16, 7, autoRotate ? accent(70) : 0x18FFFFFF);
-		g.centeredText(font, Component.literal(autoRotate ? "↻ Auto rotate" : "↻ Follow mouse").withStyle(UI), (p1 + p2) / 2, ay + 5, TEXT);
-		areas.add(new Area(p1 + 8, ay, p2 - 8, ay + 16, (b, xx, yy) -> autoRotate = !autoRotate));
+		Render.round(g, p1 + 8, ay, p2 - 8, ay + 16, 7, rotMode == 0 ? 0x18FFFFFF : accent(70));
+		g.centeredText(font, Component.literal(rotMode == 1 ? "↻ Auto rotate" : rotMode == 2 ? "■ Static" : "↻ Follow mouse").withStyle(UI), (p1 + p2) / 2, ay + 5, TEXT);
+		areas.add(new Area(p1 + 8, ay, p2 - 8, ay + 16, (b, xx, yy) -> rotMode = (rotMode + 1) % 3));
 
 		// cosmetics list
 		int c1 = p2 + 8, c2 = c1 + 112;
