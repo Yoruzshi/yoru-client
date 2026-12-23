@@ -48,6 +48,9 @@ public class YoruClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> { Config.save(); Stats.save(); });
+		// also save every 30 s: closing the game from the launcher / a crash skipped the save, so toggles and settings were lost
+		int[] autosave = {0};
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (mc.options != null && ++autosave[0] % 600 == 0) Config.save(); });
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES, Identifier.fromNamespaceAndPath(ID, "hud"), (g) -> {
 			Minecraft mc = Minecraft.getInstance();
