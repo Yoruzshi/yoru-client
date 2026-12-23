@@ -18,7 +18,7 @@ MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lit
         # (FabricSkyBoxes was renamed to "Nuit" on Modrinth; "nuit-interop" is the OptiFine-sky compatibility addon)
         "nuit", "nuit-interop",
         # PvP/SMP list: libraries (malilib, ukulib...) come in as required dependencies; unknown slugs or no 26.4 build are skipped and listed under "missing:"
-        "reeses-sodium-options", "no-chat-reports", "auth-me", "packet-fixer", "carpet", "noisiumforked", "tweakeroo", "minihud", "malilib",
+        "no-chat-reports", "auth-me", "packet-fixer", "carpet", "noisiumforked", "tweakeroo", "minihud", "malilib",
         "walksylib", "cloth-config", "noisium", "raise-sound-limit", "ukus-armor-hud", "particle-core", "ixeris", "clumps", "map-in-slot", "raise-sound-limit-simplified",
         # from Keo Optimized: shaders need "Prefer OpenGL" in Video Settings since 26.4 defaults to Vulkan and Iris doesn't support it yet.
         # referenced by Modrinth project id (not slug) since that's all the source modpack gave us - the fetch endpoint takes either.
