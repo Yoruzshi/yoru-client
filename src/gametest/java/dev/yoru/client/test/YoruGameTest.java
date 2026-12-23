@@ -281,6 +281,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Pickaxe", "Vanilla"));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("15_pvp_pickaxe_vanilla_again");
+			// HUD pack (animated hotbar) on, then off again: the user's game said "reload failed" and the pack stayed
+			ctx.runOnClient(mc -> pickMode("PvP Packs", "HUD", "FrostGlass"));
+			ctx.waitTicks(300);
+			ctx.takeScreenshot("15_hud_frost_on");
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] HUD on: packs={}", mc.options.resourcePacks));
+			ctx.runOnClient(mc -> pickMode("PvP Packs", "HUD", "Vanilla"));
+			ctx.waitTicks(300);
+			ctx.takeScreenshot("15_hud_frost_off");
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] HUD off: packs={}", mc.options.resourcePacks));
 			ctx.setScreen(() -> new ClickGui(Category.PACKS, mod("PvP Packs")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("15_pvp_packs_menu_packs");
