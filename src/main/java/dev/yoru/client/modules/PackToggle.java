@@ -29,6 +29,8 @@ final class PackToggle {
 		var rp = mc.options.resourcePacks;
 		boolean had = rp.remove(id);
 		if (on) rp.add(id); // last = highest priority
+		String mix = "file/" + PvpPacks.MIX;
+		if (rp.remove(mix)) rp.add(mix); // the PvP Packs mix must stay on top, or this pack would override the totem/sword you picked
 		if (!on && !had) return;
 		// deferred to the next tick: doing the reload synchronously mid-click races the current frame's rendering and can crash the game outright.
 		mc.execute(() -> {
