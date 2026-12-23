@@ -390,8 +390,14 @@ public class YoruTitleScreen extends Screen {
 			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.25f;
 			int a1 = Math.max(5, (int) (255 * d)), r = Math.min(bh / 2, 12);
 			Render.round(g, x1, iy + 1, x2, iy + bh + 1, r, Render.alpha(0x000000, (int) (60 * d))); // soft drop shadow
+			if (Theme.INSTANCE.style.is("Liquid Glass")) { // frosted see-through button: white tint, bright rim, sheen across the top
+				Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((34 + 40 * hover[i]) * d * Theme.INSTANCE.opacity.value)));
+				Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((110 + 80 * hover[i]) * d)));
+				g.fillGradient(x1 + r, iy + 1, x2 - r, iy + bh / 2, Render.alpha(0xFFFFFF, (int) (46 * d)), Render.alpha(0xFFFFFF, 0));
+			} else {
 			Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFF1E1822, 0xFFFFFFFF, hover[i] * 0.22f), (int) ((140 + 60 * hover[i]) * d)));
 			Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((38 + 60 * hover[i]) * d)));
+			}
 			boolean sub = i < 4 && bh >= 25; // two lines need room (GUI units); otherwise the title is centred alone
 			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), i < 4 ? x1 + 14 : x1 + (x2 - x1 - font.width(ITEMS[i])) / 2, sub ? iy + 3 : iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
 			if (sub) g.text(font, Component.literal(SUBS[i]).withStyle(UI), x1 + 14, iy + 13, Render.alpha(0xB4B2C0, (int) (200 * d)), false);
