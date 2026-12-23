@@ -8,26 +8,17 @@ import re, hashlib, io, json, os, sys, urllib.request, zipfile, glob, urllib.par
 
 MC = "26.4"
 # Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
-REQUIRED_MODS = {"not-enough-animations", "fabric-api"}  # hotbar-keybinds: optional QoL extra, not core to the client
-MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast",
-        "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
-        "bactromod", "clear-waterlavapowdersnow",
-        # requested extras; anything without a 26.4 build is skipped and listed under "missing:" in the build log
-        "fastchest", "cull-less-leaves", "smooth-boot-reloaded", "lazy-language-loader", "debugify", "notenoughcrashes", "ksyxis", "exordium",
-        # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) actually render on Fabric - optional, skipped if unavailable for MC
-        # (FabricSkyBoxes was renamed to "Nuit" on Modrinth; "nuit-interop" is the OptiFine-sky compatibility addon)
+REQUIRED_MODS = {"fabric-api"}
+# Final mod list: performance mods plus what Yoru itself uses (Freecam/Mod Menu/Nuit). The rest is vendor/mods (jars) or left for players to add themselves.
+MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "dynamic-fps", "badoptimizations", "scalablelux",
+        "modmenu", "debugify", "ksyxis", "particle-core", "ixeris",
+        # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) render on Fabric (FabricSkyBoxes was renamed "Nuit")
         "nuit", "nuit-interop",
-        # PvP/SMP list: libraries (malilib, ukulib...) come in as required dependencies; unknown slugs or no 26.4 build are skipped and listed under "missing:"
-        "no-chat-reports", "auth-me", "packet-fixer", "carpet", "noisiumforked", "tweakeroo", "minihud", "malilib",
-        "walksylib", "cloth-config", "noisium", "raise-sound-limit", "ukus-armor-hud", "particle-core", "ixeris", "clumps", "map-in-slot", "raise-sound-limit-simplified",
-        # from Keo Optimized: shaders need "Prefer OpenGL" in Video Settings since 26.4 defaults to Vulkan and Iris doesn't support it yet.
-        # referenced by Modrinth project id (not slug) since that's all the source modpack gave us - the fetch endpoint takes either.
+        # referenced by Modrinth project id (the fetch endpoint takes either)
         "TjSm1wrD",  # modernfix
         "AtOSAunf",  # obe
         "PD2xMNLQ",  # optimizedcushions
-        "eXts2L7r",  # placeholder-api
         "vqqx0QiE",  # sodium_extras
-        "Es5v4eyq",  # sodium_options_api
         "ayPU0OHc",  # structure_layout_optimizer
         "vBbPDuOs"]  # txnilib
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
