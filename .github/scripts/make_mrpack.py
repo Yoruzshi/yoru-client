@@ -11,14 +11,13 @@ MC = "26.4"
 REQUIRED_MODS = {"fabric-api"}
 # Final mod list: performance mods plus what Yoru itself uses (Freecam/Mod Menu/Nuit). The rest is vendor/mods (jars) or left for players to add themselves.
 MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "dynamic-fps", "badoptimizations", "scalablelux",
-        "modmenu", "debugify", "ksyxis", "particle-core", "ixeris",
+        "modmenu", "sodium-extra", "debugify", "ksyxis", "particle-core", "ixeris",
         # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) render on Fabric (FabricSkyBoxes was renamed "Nuit")
         "nuit", "nuit-interop",
         # referenced by Modrinth project id (the fetch endpoint takes either)
         "TjSm1wrD",  # modernfix
         "AtOSAunf",  # obe
         "PD2xMNLQ",  # optimizedcushions
-        "vqqx0QiE",  # sodium_extras
         "ayPU0OHc",  # structure_layout_optimizer
         "vBbPDuOs"]  # txnilib
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
