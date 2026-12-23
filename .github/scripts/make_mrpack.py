@@ -9,7 +9,7 @@ import re, hashlib, io, json, os, sys, urllib.request, zipfile, glob, urllib.par
 MC = "26.4"
 # Modrinth slugs. Core dependencies must resolve; optional extras may be skipped with a warning.
 REQUIRED_MODS = {"not-enough-animations", "fabric-api"}  # hotbar-keybinds: optional QoL extra, not core to the client
-MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast", "moreculling",
+MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast",
         "dynamic-fps", "badoptimizations", "scalablelux", "fastquit", "fast-ip-ping", "modmenu", "figura",
         "bactromod", "clear-waterlavapowdersnow",
         # requested extras; anything without a 26.4 build is skipped and listed under "missing:" in the build log
@@ -27,7 +27,6 @@ MODS = ["hotbar-keybinds", "not-enough-animations", "fabric-api", "sodium", "lit
         "PD2xMNLQ",  # optimizedcushions
         "eXts2L7r",  # placeholder-api
         "vqqx0QiE",  # sodium_extras
-        "M25bkObt",  # sodium_leaf_culling
         "Es5v4eyq",  # sodium_options_api
         "ayPU0OHc",  # structure_layout_optimizer
         "vBbPDuOs"]  # txnilib
