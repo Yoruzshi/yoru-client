@@ -510,7 +510,7 @@ public class PvpPacks extends Module {
 		List<String> rp = mc.options.resourcePacks;
 		String id = "file/" + MIX;
 		int at = rp.indexOf(id);
-		if (any && at != rp.size() - 1) { rp.remove(id); rp.add(id); changed = true; } // last = on top of every other pack
+		if (any && (at < 0 || at != rp.size() - 1)) { rp.remove(id); rp.add(id); changed = true; } // last = on top of every other pack
 		if (!any && at >= 0) { rp.remove(id); changed = true; }
 		if (!changed) return;
 		// deferred to the next tick: doing the reload synchronously mid-click races the current frame's rendering and can crash the game outright.
