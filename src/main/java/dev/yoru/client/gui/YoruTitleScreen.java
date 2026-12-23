@@ -324,19 +324,24 @@ public class YoruTitleScreen extends Screen {
 	}
 
 	// ---------------------------------------------------------------- menu
-	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Minecraft Settings", "Client", "Mods", "Quit Game"};
+	private static final String[] ITEMS = {"Singleplayer", "Multiplayer", "Mods", "Client", "Settings", "Quit Game"};
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 
-	private static final String[] SUBS = {"Jump back into a world", "Servers & LAN", "Video, sound & controls", "Modules, themes & skins", "Browse installed mods", "Close the game"};
+	private static final String[] SUBS = {"Jump back into a world", "Servers & LAN", "Browse installed mods", "Modules, themes & skins", "Minecraft options", "Close the game"};
 
 	/** Menu column: logo, then glass buttons, centred between the screen edge and the character (mirrored with it). */
 	private int colCx() { return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)); }
 	private int colW() { return Math.min(210, (int) (width * 0.36f)); }
-	private int step() { return Math.max(22, Math.min(40, (height - 95) / 6)); }
+	private int step() { return Math.max(22, Math.min(38, (height - 95) / 5)); }
+	private int small() { return Math.max(18, step() - 10); } // the Settings / Quit row
 	private int logoH() { return Math.max(36, Math.min(80, height * 6 / 25)); }
-	private int top() { return Math.max(6, (height - (logoH() + 16 + ITEMS.length * step())) / 2); }
-	private int itemY(int i) { return top() + logoH() + 16 + i * step(); }
+	private int top() { return Math.max(6, (height - (logoH() + 16 + 4 * step() + 4 + small())) / 2); }
+	private int itemY(int i) { return top() + logoH() + 16 + (i < 4 ? i * step() : 4 * step() + 4); }
+	private int itemH(int i) { return i < 4 ? step() - 4 : small(); }
+	/** The first four are full width; Settings and Quit sit side by side underneath. */
+	private int itemX1(int i) { return i < 4 ? itemX() : i == 4 ? itemX() : itemX() + colW() / 2 + 3; }
+	private int itemX2(int i) { return i < 4 ? itemX() + colW() : i == 4 ? itemX() + colW() / 2 - 3 : itemX() + colW(); }
 	private int itemX() { return colCx() - colW() / 2; }
 
 	private void addSkin() {
@@ -373,24 +378,24 @@ public class YoruTitleScreen extends Screen {
 		floaters(g, now, ease);
 
 		// logo, version, then the glass buttons
-		int cx = colCx() + (int) ((1 - ease) * -20), lh = logoH(), bh = step() - 4, bw = colW();
+		int cx = colCx() + (int) ((1 - ease) * -20), lh = logoH();
 		if (Logo.hasFull()) { if (ease > 0.5f) Logo.drawFull(g, cx - Logo.fullWidth(lh) / 2, top(), lh); }
 		else g.centeredText(font, Component.literal("Yoru Client").withStyle(BIG), cx, top() + lh / 2 - 4, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))));
 		g.centeredText(font, Component.literal("Minecraft 26.4").withStyle(UI), cx, top() + lh + 2, Render.alpha(0xC8C6D2, Math.max(5, (int) (200 * ease))));
 
 		for (int i = 0; i < ITEMS.length; i++) {
 			float d = Math.max(0, Math.min(1, (in * 900 - 120 - i * 70) / 450f));
-			int iy = itemY(i), x1 = cx - bw / 2 + (int) ((1 - d) * -24), x2 = x1 + bw;
+			int bh = itemH(i), iy = itemY(i), x1 = itemX1(i) + (cx - colCx()) + (int) ((1 - d) * -24), x2 = x1 + itemX2(i) - itemX1(i);
 			boolean hov = Render.hover(mx, my, x1, iy, x2, iy + bh);
 			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.25f;
 			int a1 = Math.max(5, (int) (255 * d)), r = Math.min(bh / 2, 12);
 			Render.round(g, x1, iy + 1, x2, iy + bh + 1, r, Render.alpha(0x000000, (int) (60 * d))); // soft drop shadow
 			Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFF1E1822, 0xFFFFFFFF, hover[i] * 0.22f), (int) ((140 + 60 * hover[i]) * d)));
 			Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((38 + 60 * hover[i]) * d)));
-			boolean sub = bh >= 25; // two lines need room (GUI units); otherwise the title is centred alone
-			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), x1 + 14, sub ? iy + 3 : iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
+			boolean sub = i < 4 && bh >= 25; // two lines need room (GUI units); otherwise the title is centred alone
+			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), i < 4 ? x1 + 14 : x1 + (x2 - x1 - font.width(ITEMS[i])) / 2, sub ? iy + 3 : iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
 			if (sub) g.text(font, Component.literal(SUBS[i]).withStyle(UI), x1 + 14, iy + 13, Render.alpha(0xB4B2C0, (int) (200 * d)), false);
-			g.text(font, Component.literal("\u203a").withStyle(BOLD), x2 - 16 + (int) (hover[i] * 3), iy + (bh - 9) / 2, Render.alpha(Theme.INSTANCE.accent(255, i * 0.08f), (int) (150 * d + 100 * hover[i])), false);
+			if (i < 4) g.text(font, Component.literal("\u203a").withStyle(BOLD), x2 - 16 + (int) (hover[i] * 3), iy + (bh - 9) / 2, Render.alpha(Theme.INSTANCE.accent(255, i * 0.08f), (int) (150 * d + 100 * hover[i])), false);
 		}
 
 		int pby = height - 26;
@@ -610,16 +615,15 @@ public class YoruTitleScreen extends Screen {
 		if (Render.hover(e.x(), e.y(), sx, pby, sx + sw, pby + 18)) { minecraft.gui.setScreen(new ClickGui().tab(1).parent(this)); return true; }
 		picker = false;
 
-		int x = itemX();
 		for (int i = 0; i < ITEMS.length; i++) {
 			int iy = itemY(i);
-			if (!Render.hover(e.x(), e.y(), x, iy, x + colW(), iy + step() - 4)) continue;
+			if (!Render.hover(e.x(), e.y(), itemX1(i), iy, itemX2(i), iy + itemH(i))) continue;
 			switch (i) {
 				case 0 -> minecraft.gui.setScreen(new SelectWorldScreen(this));
 				case 1 -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
-				case 2 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
+				case 4 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
 				case 3 -> minecraft.gui.setScreen(new ClickGui().parent(this));
-				case 4 -> {
+				case 2 -> {
 					try { minecraft.gui.setScreen((Screen) Class.forName("com.terraformersmc.modmenu.gui.ModsScreen").getConstructor(Screen.class).newInstance(this)); }
 					catch (Exception ex) { YoruClient.LOG.warn("Mod Menu screen unavailable", ex); }
 				}
