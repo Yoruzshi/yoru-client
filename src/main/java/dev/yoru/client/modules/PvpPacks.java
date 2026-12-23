@@ -306,6 +306,7 @@ public class PvpPacks extends Module {
 
 	/** Lists only the packs that actually contain the given item, per picker, so irrelevant packs (sky, GUI, armor-only) don't show up as noise. */
 	public void refresh() {
+		capable.clear();
 		List<Path> all = packs();
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(sword, all, tieredPaths("sword"));
@@ -360,7 +361,18 @@ public class PvpPacks extends Module {
 		};
 	}
 
-	private String fast(String kind, String pack) { return patchItems(kind, pack) ? "Vanilla" : pack; }
+	private final java.util.Map<String, Boolean> capable = new java.util.HashMap<>();
+
+	/**
+	 * Whether a pick can be swapped in place is decided once per (kind, pack) and remembered. Before, every tick asked "did the patch work right now?",
+	 * and during/after a reload it briefly said no, so the mix string flipped and rebuilt + reloaded again (the endless login reload and the glitching sword).
+	 */
+	private String fast(String kind, String pack) {
+		if (pack.equals("Vanilla")) { patchItems(kind, pack); return "Vanilla"; }
+		boolean ok = capable.computeIfAbsent(kind + "|" + pack, k -> patchItems(kind, pack));
+		if (ok) patchItems(kind, pack); // re-applies after a reload; a failure here never changes the mix
+		return ok ? "Vanilla" : pack;
+	}
 
 	/** The end crystal is one standalone entity texture: overwritten on the GPU when the pack's copy has the same size, otherwise the normal rebuild + reload. */
 	private boolean patchCrystal(String pack) {
