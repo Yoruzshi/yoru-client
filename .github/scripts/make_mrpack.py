@@ -18,8 +18,7 @@ MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "imm
         "TjSm1wrD",  # modernfix
         "AtOSAunf",  # obe
         "PD2xMNLQ",  # optimizedcushions
-        "ayPU0OHc",  # structure_layout_optimizer
-        "vBbPDuOs"]  # txnilib
+        "ayPU0OHc"]  # structure_layout_optimizer
 # Resource packs: newest version for MC if there is one, else the newest version at all (item textures rarely break).
 PACKS = ["blades-of-majestica", "spunky-pvp-texture-pack", "short-pvp-swords", "fresh-weapons-and-tools",
          "low-on-fire", "low-shield-pack", "clean-deepslate"]
