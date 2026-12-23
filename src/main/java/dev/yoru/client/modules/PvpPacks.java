@@ -320,7 +320,8 @@ public class PvpPacks extends Module {
 				}
 			}
 			for (int i = 0; i < n; i++) if (!outside[i] && (img.getPixel(i % w, i / w) >>> 24) < 20 && set[i]) img.setPixel(i % w, i / w, col[i]);
-			return img.asByteArray();
+			Path tmp = Files.createTempFile("yoru-fill", ".png");
+			try { img.writeToFile(tmp); return Files.readAllBytes(tmp); } finally { Files.deleteIfExists(tmp); }
 		} catch (Exception e) { return png; } // anything odd (animated strip, bad PNG): keep the original
 	}
 
