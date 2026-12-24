@@ -18,7 +18,7 @@ public final class SpritePatch {
 
 	/** Changes whenever the atlas is re-stitched (a resource reload), so patches know to re-apply. */
 	static Object atlasToken() {
-		try { return atlas().getTexture().texture(); } catch (Throwable t) { return null; } // not stitched yet (mid-reload)
+		try { atlas().getTexture().texture(); return atlas().missingSprite(); } catch (Throwable t) { return null; } // the GPU texture can survive a re-stitch (same size), the sprite objects never do // not stitched yet (mid-reload)
 	}
 
 	private static TextureAtlas atlas() { return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.ITEMS); }

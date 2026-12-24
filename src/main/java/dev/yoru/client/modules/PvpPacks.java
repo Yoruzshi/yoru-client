@@ -551,13 +551,14 @@ public class PvpPacks extends Module {
 					for (String rel : FIXED.get(kinds[k])) copied += pk.copyTree(rel, dir);
 					if (kinds[k].equals("Sky")) {
 						copied += pk.copyDir(OPTIFINE_SKY_DIR, dir);
-						shrinkSky(dir);
+			shrinkSky(dir);
 			tintSky(dir);
 					}
 				}
 				pk.copyRaw("pack.png", dir);
 			} finally { if (zip != null) zip.close(); }
 		}
+		fillArmor(dir);
 		if (meta == null) meta = new JsonObject();
 		JsonObject pack = meta.has("pack") ? meta.getAsJsonObject("pack") : new JsonObject();
 		pack.addProperty("description", "Yoru PvP mix: " + want.replace("|", " + "));
@@ -571,6 +572,18 @@ public class PvpPacks extends Module {
 		Files.writeString(dir.resolve("pack.mcmeta"), meta.toString());
 		Files.writeString(dir.resolve("yoru.txt"), want);
 		YoruClient.LOG.info("PvP Packs: built {} with {} files", want, copied);
+	}
+
+	/** Most anime packs retexture only diamond (or diamond + netherite), so wearing iron/gold/netherite showed no change at all. Materials the pack skips borrow its first available one. */
+	private static void fillArmor(Path dir) {
+		String[] mats = {"diamond", "netherite", "iron", "gold", "chainmail", "leather", "copper"};
+		for (String layer : new String[]{"humanoid", "humanoid_leggings"}) {
+			Path d = dir.resolve("assets/minecraft/textures/entity/equipment/" + layer);
+			Path src = null;
+			for (String m : mats) if (Files.isRegularFile(d.resolve(m + ".png"))) { src = d.resolve(m + ".png"); break; }
+			if (src == null) continue;
+			for (String m : mats) try { if (!Files.exists(d.resolve(m + ".png"))) Files.copy(src, d.resolve(m + ".png")); } catch (IOException ignored) {}
+		}
 	}
 
 	/** Sky images of 9600x6400 and more cost hundreds of MB of RAM and seconds per reload; past 4096 px wide they are box-averaged down (the sky is blurry far away anyway). */
