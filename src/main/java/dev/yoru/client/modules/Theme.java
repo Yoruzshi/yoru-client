@@ -32,7 +32,7 @@ public class Theme extends Module {
 		var click = net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK;
 		var hat = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT;
 		var pling = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING;
-		var orb = net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP;
+		var orb = net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP);
 		var ame = net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME);
 		var chime = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME;
 		var bell = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL;
