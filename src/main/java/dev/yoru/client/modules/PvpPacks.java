@@ -419,7 +419,8 @@ public class PvpPacks extends Module {
 			List<String> sprites = new ArrayList<>();
 			try (FileSystem zip = FileSystems.newFileSystem(p); Stream<Path> w = Files.list(zip.getPath("/assets/minecraft/textures/item"))) {
 				w.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".png")).map(n -> n.substring(0, n.length() - 4)).filter(n -> n.contains("sword") && !n.contains("layer") && !n.contains("gui") && java.util.Arrays.stream(TIERS).noneMatch(t -> n.equals(t + "_sword"))).sorted().forEach(sprites::add);
-			} catch (Exception ignored) {}
+			} catch (Exception e) { YoruClient.LOG.info("PvP Packs: sword scan {} failed: {}", p.getFileName(), e.toString()); }
+			if (p.getFileName().toString().contains("lades")) YoruClient.LOG.info("PvP Packs: sword scan {} -> {}", p.getFileName(), sprites);
 			if (sprites.size() < 3) continue; // a pack with one or two stray swords is not a sword collection
 			for (String sp : sprites) {
 				String key = pretty(sp) + " \u00b7 " + p.getFileName();
