@@ -180,35 +180,46 @@ public class PvpPacks extends Module {
 	}
 
 	/** Worker thread: finds the pack's representative PNG and shrinks it to 24x24 ARGB (sub-sampled while decoding, so a huge sky never gets fully loaded). */
+	/** Recolours an icon with the pack texture's dominant colour (saturated pixels count most), keeping the icon's shading. Null when the texture can't be read. */
+	private static int[] tinted(int[] base, byte[] tex) {
+		if (tex == null || base.length != 24 * 24) return null;
+		try {
+			var im = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(tex));
+			double r = 0, g = 0, b = 0, wsum = 0;
+			for (int y = 0; y < im.getHeight(); y++) for (int x = 0; x < im.getWidth(); x++) {
+				int c = im.getRGB(x, y);
+				if ((c >>> 24) < 128) continue;
+				int cr = (c >> 16) & 255, cg = (c >> 8) & 255, cb = c & 255;
+				double mx = Math.max(cr, Math.max(cg, cb)), mn = Math.min(cr, Math.min(cg, cb));
+				double w = (mx - mn) / 255.0 * (mx / 255.0) + 0.02;
+				r += cr * w; g += cg * w; b += cb * w; wsum += w;
+			}
+			if (wsum <= 0) return null;
+			int[] out = new int[base.length];
+			for (int i = 0; i < base.length; i++) {
+				int c = base[i], al = c >>> 24;
+				if (al == 0) continue;
+				float l = Math.min(1.3f, (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f * 1.4f);
+				out[i] = al << 24 | Math.min(255, (int) (r / wsum * l)) << 16 | Math.min(255, (int) (g / wsum * l)) << 8 | Math.min(255, (int) (b / wsum * l));
+			}
+			return out;
+		} catch (Exception e) { return null; }
+	}
+
 	private static int[] sample(String category, String pack) {
-		if (category.equals("Crystal") && !pack.equals("Vanilla")) {
-			// the crystal textures of these packs are bare UV sheets (outlines on a transparent sheet): show the vanilla icon in the pack's colour instead
-			byte[] tex = readAsset(packsDir().resolve(pack), "assets/minecraft/textures/entity/end_crystal/end_crystal.png");
-			int[] base = sample("Crystal", "Vanilla");
-			if (tex != null && base.length == 24 * 24) try {
-				var im = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(tex));
-				long r = 0, g = 0, b = 0, n = 0;
-				for (int y = 0; y < im.getHeight(); y++) for (int x = 0; x < im.getWidth(); x++) {
-					int c = im.getRGB(x, y);
-					if ((c >>> 24) < 128) continue;
-					r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; n++;
-				}
-				if (n > 0) {
-					int[] out = new int[base.length];
-					for (int i = 0; i < base.length; i++) {
-						int c = base[i], al = c >>> 24;
-						if (al == 0) continue;
-						float l = Math.min(1.3f, (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f * 1.4f);
-						out[i] = al << 24 | Math.min(255, (int) (r / n * l)) << 16 | Math.min(255, (int) (g / n * l)) << 8 | Math.min(255, (int) (b / n * l));
-					}
-					return out;
-				}
-			} catch (Exception ignored) {}
+		if ((category.equals("Crystal") || category.equals("Armor")) && !pack.equals("Vanilla")) {
+			// crystal textures are bare UV sheets and armor icons are always the vanilla chestplate: show the vanilla icon in the pack's colour
+			byte[] tex = null;
+			if (category.equals("Crystal")) tex = readAsset(packsDir().resolve(pack), "assets/minecraft/textures/entity/end_crystal/end_crystal.png");
+			else for (String m : new String[]{"diamond", "netherite", "iron", "gold", "chainmail", "leather"}) if ((tex = readAsset(packsDir().resolve(pack), "assets/minecraft/textures/entity/equipment/humanoid/" + m + ".png")) != null) break;
+			int[] t = tinted(sample(category, "Vanilla"), tex);
+			if (t != null) return t;
 		}
 		byte[] bytes = null;
+		String srcRel = null;
 		for (String rel : thumbSources(category)) {
 			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
-			if (bytes != null) break;
+			if (bytes != null) { srcRel = rel; break; }
 		}
 		// model-only packs (Spunky's totem just shrinks the pop) have no png: show the vanilla texture instead of an item drawn through the live model
 		if (bytes == null && !category.equals("Sky") && !pack.equals("Vanilla")) for (String rel : thumbSources(category)) if ((bytes = readVanilla(rel)) != null) break;
@@ -228,12 +239,21 @@ public class PvpPacks extends Module {
 					if (Math.abs(h * 3 - fw * 2) <= fw / 40) { y0 = h / 2; fh = h - h / 2; } else fh = h;
 				}
 				var par = r.getDefaultReadParam();
+				// the 256x256 inventory sheet only has the panel in its top-left 176x166; the rest is icons and empty space
+				boolean sheet = category.equals("Inventory") && srcRel != null && srcRel.endsWith("gui/container/inventory.png") && fw >= 256;
+				if (sheet) { fh = fw * 166 / 256; fw = fw * 176 / 256; }
 				par.setSourceRegion(new java.awt.Rectangle(0, y0, fw, fh));
 				int k = Math.max(1, fw / 96);
 				par.setSourceSubsampling(k, k, 0, 0);
 				var img = r.read(0, par);
 				int[] out = new int[24 * 24];
 				for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) out[y * 24 + x] = img.getRGB(Math.min(img.getWidth() - 1, x * img.getWidth() / 24), Math.min(img.getHeight() - 1, y * img.getHeight() / 24));
+				if (sheet) for (int i = 0; i < out.length; i++) { // transparent panels: show them on the vanilla panel grey so the slots read
+					int c = out[i], a = c >>> 24;
+					if (a == 255) continue;
+					int rr = (((c >> 16) & 255) * a + 0xC6 * (255 - a)) / 255, gg = (((c >> 8) & 255) * a + 0xC6 * (255 - a)) / 255, bb = ((c & 255) * a + 0xC6 * (255 - a)) / 255;
+					out[i] = 0xFF000000 | rr << 16 | gg << 8 | bb;
+				}
 				return out;
 			} finally { r.dispose(); }
 		} catch (Throwable e) { return NO_THUMB; }
@@ -609,8 +629,11 @@ public class PvpPacks extends Module {
 		pack.addProperty("description", "Yoru PvP mix: " + want.replace("|", " + "));
 		// the source pack's own format (e.g. 18/34) made 26.4 reject the mix ("requires a supported_formats field"), so packs from older versions never applied
 		pack.addProperty("pack_format", 64);
-		pack.remove("min_format"); pack.remove("max_format");
-		JsonObject sf = new JsonObject(); sf.addProperty("min_inclusive", 30); sf.addProperty("max_inclusive", 64); // above 64 26.x demands min_format/max_format too, and rejected the whole pack metadata
+		// same wide range as the bundled packs (make_mrpack.py): compatible with the running game, so the pack screen has no reason to rewrite the selection and reload on close
+		var lo = new com.google.gson.JsonArray(); lo.add(30); lo.add(0);
+		var hi = new com.google.gson.JsonArray(); hi.add(999); hi.add(0);
+		pack.add("min_format", lo); pack.add("max_format", hi);
+		JsonObject sf = new JsonObject(); sf.addProperty("min_inclusive", 30); sf.addProperty("max_inclusive", 999);
 		pack.add("supported_formats", sf);
 		meta = new JsonObject();
 		meta.add("pack", pack); // overlays dropped: their files were already merged into the base folders
