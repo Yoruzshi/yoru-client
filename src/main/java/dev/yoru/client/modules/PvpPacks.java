@@ -435,9 +435,30 @@ public class PvpPacks extends Module {
 	 */
 	private String fast(String kind, String pack) {
 		if (pack.equals("Vanilla")) { patchItems(kind, pack); return "Vanilla"; }
-		boolean ok = capable.computeIfAbsent(kind + "|" + pack, k -> patchItems(kind, pack));
+		boolean ok = capable.computeIfAbsent(kind + "|" + pack, k -> sameSize(kind, pack));
 		if (ok) patchItems(kind, pack); // re-applies after a reload; a failure here never changes the mix
 		return ok ? "Vanilla" : pack;
+	}
+
+	/** PNG width/height from the header, 0 if it isn't a PNG. */
+	private static long dims(byte[] b) {
+		if (b == null || b.length < 24 || b[1] != 'P') return 0;
+		return ((long) (((b[16] & 255) << 24) | ((b[17] & 255) << 16) | ((b[18] & 255) << 8) | (b[19] & 255)) << 32) | (((b[20] & 255) << 24) | ((b[21] & 255) << 16) | ((b[22] & 255) << 8) | (b[23] & 255));
+	}
+
+	/**
+	 * Decided from the files only, never from the atlas as it is right now: a 32 px anime sword "fits" while the mix pack that carries it is
+	 * loaded and not after it is removed, which made the swap flip between in-place and mix on every menu open and ended on vanilla.
+	 */
+	private boolean sameSize(String kind, String pack) {
+		if (kind.equals("Crystal")) {
+			long v = dims(readVanilla("assets/minecraft/textures/entity/end_crystal/end_crystal.png"));
+			return v != 0 && v == dims(readAsset(packsDir().resolve(pack), "assets/minecraft/textures/entity/end_crystal/end_crystal.png"));
+		}
+		var tex = itemTextures(kind, pack);
+		if (tex.isEmpty()) return false;
+		for (var b : tex.values()) if (b != null && dims(b) != ((16L << 32) | 16)) return false;
+		return true;
 	}
 
 	/** The end crystal is one standalone entity texture: overwritten on the GPU when the pack's copy has the same size, otherwise the normal rebuild + reload. */
