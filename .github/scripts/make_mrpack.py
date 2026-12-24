@@ -48,8 +48,8 @@ def sanitize_pack_bytes(data, label):
                     # the shape 26.4 accepts without flagging the pack red (same as Elfaria): pack_format 64 + a wide supported range, no min/max_format
                     pack["pack_format"] = 64
                     pack["supported_formats"] = {"min_inclusive": 30, "max_inclusive": 999}
-                    pack.pop("min_format", None)
-                    pack.pop("max_format", None)
+                    pack["min_format"] = [30, 0]  # 26.x logs a stack trace per pack and reload when a range above 64 has no min/max_format
+                    pack["max_format"] = [999, 0]
                     content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
             repaired.append((name, content))
         out = io.BytesIO()

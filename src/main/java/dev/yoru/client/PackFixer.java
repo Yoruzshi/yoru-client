@@ -45,10 +45,17 @@ public final class PackFixer {
 				if (e == null) return;
 				JsonObject root = JsonParser.parseString(new String(z.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
 				JsonObject pack = root.getAsJsonObject("pack");
-				if (pack == null || !pack.has("pack_format") || pack.has("min_format") || pack.get("pack_format").getAsInt() <= 64) return;
-				var fmt = new com.google.gson.JsonArray();
-				fmt.add(pack.get("pack_format").getAsInt()); fmt.add(0);
-				pack.add("min_format", fmt); pack.add("max_format", fmt.deepCopy());
+				if (pack == null || pack.has("min_format")) return;
+				int pf = pack.has("pack_format") ? pack.get("pack_format").getAsInt() : 0, lo = pf, hi = pf;
+				if (pack.has("supported_formats") && pack.get("supported_formats").isJsonObject()) {
+					var sf = pack.getAsJsonObject("supported_formats");
+					if (sf.has("min_inclusive")) lo = sf.get("min_inclusive").getAsInt();
+					if (sf.has("max_inclusive")) hi = sf.get("max_inclusive").getAsInt();
+				}
+				if (Math.max(pf, hi) <= 64) return; // nothing newer than 64 declared: nothing to add
+				var min = new com.google.gson.JsonArray(); min.add(Math.min(lo, pf == 0 ? lo : pf)); min.add(0);
+				var max = new com.google.gson.JsonArray(); max.add(Math.max(pf, hi)); max.add(0);
+				pack.add("min_format", min); pack.add("max_format", max);
 				fixed = root.toString().getBytes(StandardCharsets.UTF_8);
 				try (OutputStream o = Files.newOutputStream(tmp); ZipOutputStream out = new ZipOutputStream(o)) {
 					for (Enumeration<? extends ZipEntry> en = z.entries(); en.hasMoreElements();) {
