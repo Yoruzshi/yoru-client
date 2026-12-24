@@ -21,7 +21,8 @@ public class SkyPacks extends Module {
 	/** Re-reads the packs folder (the menu calls this when it opens, so a pack added after launch shows up). */
 	public void rescan() { refresh(); }
 
-	private void refresh() { PvpPacks.set(sky, PvpPacks.packs(), PvpPacks.SKY_PROBE_ALL); dev.yoru.client.YoruClient.LOG.info("Sky Packs: {} skies found", sky.modes.length - 1); }
+	private void refresh() { PvpPacks.set(sky, PvpPacks.packs(), PvpPacks.SKY_PROBE_ALL); dev.yoru.client.YoruClient.LOG.info("Sky Packs: {} skies found", sky.modes.length - 1); if (!preloaded) { preloaded = true; SkyPreview.preload(sky.modes.clone()); } }
+	private boolean preloaded;
 
 	@Override
 	public void onTick() {

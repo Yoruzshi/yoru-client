@@ -51,6 +51,18 @@ public final class SkyPreview {
 	private static final Map<String, byte[]> READY = new ConcurrentHashMap<>();
 	private static final Set<String> STARTED = ConcurrentHashMap.newKeySet();
 
+	/** Builds the disk-cached strips of every full-custom sky in the background at startup, so the live preview is already there when the menu opens. */
+	public static void preload(String[] packs) {
+		Thread t = new Thread(() -> {
+			for (String p : packs) {
+				if (p.equals("Vanilla") || STARTED.contains(p)) continue;
+				try { if (bytes(p, "assets/minecraft/textures/environment/sun.png") == null) loadBoxAsync(p); } catch (Throwable ignored) {}
+			}
+		}, "yoru-sky-preload");
+		t.setDaemon(true);
+		t.start();
+	}
+
 	/** Packs ship their sky as a huge image (some are 9600x6400), so decode it off the render thread, sub-sampled, and hand back a small PNG. */
 	private static void loadBoxAsync(String pack) {
 		if (!STARTED.add(pack)) return;
