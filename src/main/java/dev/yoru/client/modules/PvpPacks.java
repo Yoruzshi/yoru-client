@@ -217,7 +217,9 @@ public class PvpPacks extends Module {
 		}
 		byte[] bytes = null;
 		String srcRel = null;
-		for (String rel : thumbSources(category)) {
+		var virt = VIRTUAL.get(pack);
+		if (virt != null) bytes = readAsset(packsDir().resolve(virt[0]), "assets/minecraft/textures/item/" + virt[1] + ".png");
+		if (bytes == null) for (String rel : thumbSources(category)) {
 			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
 			if (bytes != null) { srcRel = rel; break; }
 		}
@@ -401,12 +403,46 @@ public class PvpPacks extends Module {
 		return rels.toArray(String[]::new);
 	}
 
+	/** Picker entry name -> {pack file, sprite}: packs like Blades of Majestica ship many named swords that only show up when an item carries a special name; each becomes a tile that skins every sword tier. */
+	static final java.util.Map<String, String[]> VIRTUAL = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static String pretty(String sprite) {
+		String w = sprite.replace('_', ' ');
+		return Character.toUpperCase(w.charAt(0)) + w.substring(1);
+	}
+
+	/** Extra named swords: textures/item/*sword*.png that aren't a tier texture, an overlay layer or a GUI variant. */
+	private static List<String> extraSwords(List<Path> all) {
+		List<String> names = new ArrayList<>();
+		for (Path p : all) {
+			if (!p.toString().endsWith(".zip")) continue;
+			List<String> sprites = new ArrayList<>();
+			try (FileSystem zip = FileSystems.newFileSystem(p); Stream<Path> w = Files.list(zip.getPath("/assets/minecraft/textures/item"))) {
+				w.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".png")).map(n -> n.substring(0, n.length() - 4)).filter(n -> n.contains("sword") && !n.contains("layer") && !n.contains("gui") && java.util.Arrays.stream(TIERS).noneMatch(t -> n.equals(t + "_sword"))).sorted().forEach(sprites::add);
+			} catch (Exception ignored) {}
+			if (sprites.size() < 3) continue; // a pack with one or two stray swords is not a sword collection
+			for (String sp : sprites) {
+				String key = pretty(sp) + " \u00b7 " + p.getFileName();
+				VIRTUAL.put(key, new String[]{p.getFileName().toString(), sp});
+				names.add(key);
+			}
+		}
+		return names;
+	}
+
+	static Path packPath(String pick) {
+		var v = VIRTUAL.get(pick);
+		return packsDir().resolve(v != null ? v[0] : pick);
+	}
+
 	/** Lists only the packs that actually contain the given item, per picker, so irrelevant packs (sky, GUI, armor-only) don't show up as noise. */
 	public void refresh() {
 		capable.clear();
 		List<Path> all = packs();
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(sword, all, tieredPaths("sword"));
+		var more = extraSwords(all);
+		if (!more.isEmpty()) { List<String> m = new ArrayList<>(List.of(sword.modes)); m.addAll(more); sword.setModes(m.toArray(String[]::new)); }
 		set(axe, all, tieredPaths("axe"));
 		set(totem, all, FIXED.get("Totem"));
 		set(crystal, all, FIXED.get("Crystal"));
@@ -518,6 +554,13 @@ public class PvpPacks extends Module {
 			var out = new java.util.LinkedHashMap<String, byte[]>();
 			for (String n : spriteNames(kind)) {
 				if (pack.equals("Vanilla")) { out.put(n, readTop("assets/minecraft/textures/item/" + n + ".png")); continue; }
+				var virt = VIRTUAL.get(pack);
+				if (virt != null) { // one named sword skins every tier
+					byte[] vb = readAsset(packsDir().resolve(virt[0]), "assets/minecraft/textures/item/" + virt[1] + ".png");
+					if (vb == null) return java.util.Collections.emptyMap();
+					out.put(n, fillHoles(vb));
+					continue;
+				}
 				Path dir = packsDir().resolve(pack);
 				if (readAsset(dir, "assets/minecraft/items/" + n + ".json") != null || readAsset(dir, "assets/minecraft/models/item/" + n + ".json") != null) return java.util.Collections.emptyMap();
 				byte[] b = readAsset(dir, "assets/minecraft/textures/item/" + n + ".png");
@@ -612,12 +655,22 @@ public class PvpPacks extends Module {
 		int copied = 0;
 		for (int k = 0; k < kinds.length; k++) {
 			if (pick[k].equals("Vanilla")) continue;
-			Path src = packsDir().resolve(pick[k]);
+			Path src = packPath(pick[k]);
+			var virt = VIRTUAL.get(pick[k]);
 			FileSystem zip = src.toString().endsWith(".zip") ? FileSystems.newFileSystem(src) : null;
 			try {
 				Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : src);
 				if (meta == null) meta = pk.meta();
-				if (kinds[k].equals("pickaxe") || kinds[k].equals("sword") || kinds[k].equals("axe")) {
+				if (virt != null) {
+					Path vp = pk.find("assets/minecraft/textures/item/" + virt[1] + ".png");
+					byte[] vb = vp == null ? null : Files.readAllBytes(vp);
+					if (vb != null) for (String t : TIERS) {
+						Path o = dir.resolve("assets/minecraft/textures/item/" + t + "_sword.png");
+						Files.createDirectories(o.getParent());
+						Files.write(o, fillHoles(vb));
+						copied++;
+					}
+				} else if (kinds[k].equals("pickaxe") || kinds[k].equals("sword") || kinds[k].equals("axe")) {
 					for (String t : TIERS) {
 						copied += pk.copyTree("assets/minecraft/items/" + t + "_" + kinds[k] + ".json", dir);
 						copied += pk.copyTree("assets/minecraft/models/item/" + t + "_" + kinds[k] + ".json", dir);
