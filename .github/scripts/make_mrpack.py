@@ -179,6 +179,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for v in glob.glob("vendor/mods/*.jar"):
         z.write(v, f"overrides/mods/{os.path.basename(v)}")
         print(f"+ vendor mod {os.path.basename(v)}")
+    bundled = []  # the client's own packs: PvP Packs / Sky Packs list only these, never a pack the user dropped in resourcepacks
     # Modrinth resourcepacks are vendored after validation/metadata repair so broken archives never enter the instance.
     for f in pack_entries:
         data = get(f["downloads"][0])
@@ -186,13 +187,16 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         cleaned = sanitize_pack_bytes(data, f["path"])
         if cleaned is not None:
             z.writestr(f"overrides/{f['path']}", cleaned, zipfile.ZIP_DEFLATED)
+            bundled.append(os.path.basename(f["path"]))
     # User-supplied resourcepacks are also validated; malformed ZIPs are skipped rather than breaking pack discovery.
     for v in glob.glob("vendor/resourcepacks/*.zip"):
         with open(v, "rb") as fh:
             cleaned = sanitize_pack_bytes(fh.read(), os.path.basename(v))
         if cleaned is not None:
             z.writestr(f"overrides/resourcepacks/{os.path.basename(v)}", cleaned, zipfile.ZIP_DEFLATED)
+            bundled.append(os.path.basename(v))
         print(f"+ vendor resourcepack {os.path.basename(v)}")
+    z.writestr("overrides/config/yoru/bundled_packs.txt", "\n".join(sorted(bundled)))
     # Iris shader packs: zips as-is, no Modrinth version resolution (shaders aren't per-MC-version Fabric mods).
     for v in glob.glob("vendor/shaderpacks/*.zip"):
         z.write(v, f"overrides/shaderpacks/{os.path.basename(v)}")

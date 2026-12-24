@@ -289,10 +289,21 @@ public class PvpPacks extends Module {
 
 	public static Path packsDir() { return FabricLoader.getInstance().getGameDir().resolve("resourcepacks"); }
 
+	/** Names of the packs the modpack ships (config/yoru/bundled_packs.txt); null in dev runs, where every pack is listed. */
+	private static java.util.Set<String> bundled() {
+		try {
+			Path f = FabricLoader.getInstance().getConfigDir().resolve("yoru/bundled_packs.txt");
+			if (Files.isRegularFile(f)) return new java.util.HashSet<>(Files.readAllLines(f));
+		} catch (IOException ignored) {}
+		return null;
+	}
+
 	static List<Path> packs() {
 		List<Path> out = new ArrayList<>();
+		var own = bundled();
 		try (Stream<Path> s = Files.list(packsDir())) {
 			s.filter(p -> !p.getFileName().toString().equals(MIX))
+					.filter(p -> own == null || own.contains(p.getFileName().toString())) // packs you add yourself stay out of PvP Packs/Sky Packs (they still work from Minecraft's pack screen)
 					.filter(p -> !p.getFileName().toString().toLowerCase().contains("saturation")) // the Saturation pack has its own module, it is not a sword/totem/sky choice
 					.filter(p -> p.toString().endsWith(".zip") || Files.isRegularFile(p.resolve("pack.mcmeta")))
 					.sorted().forEach(out::add);
