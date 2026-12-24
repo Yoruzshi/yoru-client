@@ -57,8 +57,17 @@ public final class SkyPreview {
 		Thread t = new Thread(() -> {
 			byte[] out = new byte[0];
 			try {
-				byte[] src = PvpPacks.firstFileBytes(PvpPacks.packsDir().resolve(pack), PvpPacks.OPTIFINE_SKY_DIR);
-				if (src != null) out = strip(src);
+				// decoding a 9600x6400 PNG takes seconds, so the small strip is kept on disk and only rebuilt when the pack file changes
+				java.nio.file.Path cache = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("yoru/skycache/" + pack + ".png");
+				java.nio.file.Path zip = PvpPacks.packsDir().resolve(pack);
+				if (java.nio.file.Files.isRegularFile(cache) && java.nio.file.Files.getLastModifiedTime(cache).compareTo(java.nio.file.Files.getLastModifiedTime(zip)) > 0) out = java.nio.file.Files.readAllBytes(cache);
+				else {
+					byte[] src = PvpPacks.firstFileBytes(zip, PvpPacks.OPTIFINE_SKY_DIR);
+					if (src != null) {
+						out = strip(src);
+						if (out.length > 0) { java.nio.file.Files.createDirectories(cache.getParent()); java.nio.file.Files.write(cache, out); }
+					}
+				}
 			} catch (Throwable ignored) { }
 			READY.put(pack, out);
 		}, "yoru-sky-preview");
