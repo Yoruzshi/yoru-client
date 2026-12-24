@@ -52,6 +52,12 @@ def sanitize_pack_bytes(data, label):
                     pack["supported_formats"] = {"min_inclusive": 30, "max_inclusive": 999}
                     pack["min_format"] = [30, 0]  # 26.x logs a stack trace per pack and reload when a range above 64 has no min/max_format
                     pack["max_format"] = [999, 0]
+                # overlays whose folder is missing in the zip (e.g. min_format 84 only) would flag the pack as too new
+                    names = {n for n, _ in entries}
+                    ov = meta.get("overlays", {}).get("entries", [])
+                    ov = [o for o in ov if any(n.startswith(o.get("directory", "\0") + "/") for n in names)]
+                    if ov: meta["overlays"]["entries"] = ov
+                    else: meta.pop("overlays", None)
                     content = json.dumps(meta, ensure_ascii=False).encode("utf-8")
             repaired.append((name, content))
         out = io.BytesIO()
