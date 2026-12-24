@@ -442,6 +442,7 @@ public class PvpPacks extends Module {
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(sword, all, tieredPaths("sword"));
 		var more = extraSwords(all);
+		YoruClient.LOG.info("PvP Packs: {} extra named swords", more.size());
 		if (!more.isEmpty()) { List<String> m = new ArrayList<>(List.of(sword.modes)); m.addAll(more); sword.setModes(m.toArray(String[]::new)); }
 		set(axe, all, tieredPaths("axe"));
 		set(totem, all, FIXED.get("Totem"));
