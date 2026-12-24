@@ -126,7 +126,7 @@ public final class SkyPreview {
 	public static boolean paint(GuiGraphicsExtractor g, String pack, int x1, int y1, int x2, int y2) {
 		Layers l = layers(pack);
 		int w = x2 - x1, h = y2 - y1;
-		long now = System.currentTimeMillis();
+		long now = 10000L; // frozen frame (midday, strip centred): a still preview, not an animation
 		// three quarters of the cycle is day (sun crossing), the rest night (moon crossing), so a preview is rarely dark
 		float p = (now % (long) DAY_MS) / DAY_MS, q = p < 0.75f ? p / 0.75f : -1f, nq = p >= 0.75f ? (p - 0.75f) / 0.25f : -1f;
 		float s = q >= 0 ? (float) Math.sin(q * Math.PI) : -(float) Math.sin(nq * Math.PI);

@@ -665,7 +665,7 @@ public class ClickGui extends Screen {
 				int cols = TILE_COLS, gapX = 6, tw = (x2 - x1 - gapX * (cols - 1)) / cols; // tiles stretch to fill the row
 				int off = 0;
 				if (isSkyPicker(st)) {
-					// live preview: the tile under the cursor (or the applied sky) plays in the banner; nothing is applied until you click
+					// still preview: the tile under the cursor (or the applied sky) shows in the banner; nothing is applied until you click
 					off = SKY_BANNER + 6;
 					int pv = md.index;
 					for (int i = 0; i < md.modes.length; i++) {
@@ -678,11 +678,11 @@ public class ClickGui extends Screen {
 						if (dev.yoru.client.modules.SkyPreview.paint(g, md.modes[pv], x1 + 1, by + 1, x2 - 1, by + SKY_BANNER - 1))
 							t(g, "loading sky...", x1 + (x2 - x1 - w("loading sky...")) / 2, by + SKY_BANNER / 2 - 3, 0xFFE6E4F0);
 						String nm = md.modes[pv].replaceAll("(?i)\\.zip$", "").replace('_', ' ').replaceAll("[ ]*\\d+(\\.\\d+)+$", "");
-						nm = trim(nm, x2 - x1 - 70);
-						Render.round(g, x1 + 6, by + 6, x1 + 6 + w(nm) + 46, by + 20, 6, 0xB0101014);
-						if ((System.currentTimeMillis() / 600) % 2 == 0) Render.round(g, x1 + 11, by + 11, x1 + 15, by + 15, 2, 0xFFFF4D5E);
-						tb(g, "LIVE", x1 + 19, by + 9, 0xFFFFFFFF);
-						t(g, nm, x1 + 45, by + 9, 0xFFBDBBC8);
+						nm = trim(nm, x2 - x1 - 90);
+						int lw = w("PREVIEW");
+						Render.round(g, x1 + 6, by + 6, x1 + 6 + w(nm) + lw + 22, by + 20, 6, 0xB0101014);
+						tb(g, "PREVIEW", x1 + 11, by + 9, 0xFFFFFFFF);
+						t(g, nm, x1 + 17 + lw, by + 9, 0xFFBDBBC8);
 						String hint = md.index == pv ? "applied" : "click to apply";
 						Render.round(g, x2 - 14 - w(hint), by + SKY_BANNER - 19, x2 - 6, by + SKY_BANNER - 6, 6, 0xB0101014);
 						t(g, hint, x2 - 10 - w(hint), by + SKY_BANNER - 16, 0xFFE6E4F0);
