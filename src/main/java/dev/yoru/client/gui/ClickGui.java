@@ -1000,9 +1000,11 @@ public class ClickGui extends Screen {
 			Area a = areas.get(i);
 			if (Render.hover(v(e.x()), v(e.y()), a.x1, a.y1, a.x2, a.y2)) {
 				// a module misbehaving on toggle (bad setting, missing asset) must not crash out of the whole menu
+				long on0 = ModuleManager.MODULES.stream().filter(Module::isEnabled).count();
 				try { a.action.run(e.button(), v(e.x()), v(e.y())); }
 				catch (Throwable t) { dev.yoru.client.YoruClient.LOG.warn("Yoru menu: click handler failed", t); }
-				if (Theme.INSTANCE != null) Theme.INSTANCE.clickSound();
+				long on1 = ModuleManager.MODULES.stream().filter(Module::isEnabled).count();
+				if (Theme.INSTANCE != null) Theme.INSTANCE.clickSound(on1 > on0 ? 1 : on1 < on0 ? 2 : 0);
 				return true;
 			}
 		}

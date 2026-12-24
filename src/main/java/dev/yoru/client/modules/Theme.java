@@ -17,6 +17,7 @@ public class Theme extends Module {
 	public final Setting.Mode columns = add(new Setting.Mode("Module columns", 0, "2", "3", "4"));
 	public final Setting.Bool clickSound = add(new Setting.Bool("Click sound", true));
 	public final Setting.Num clickVolume = add(new Setting.Num("Click volume", 0.4, 0, 1, 0.05));
+	public final Setting.Mode soundStyle = add(new Setting.Mode("Sound style", 0, "Default", "Soft", "Crisp", "Pop", "Chime"));
 
 	public Theme() {
 		super("Themes", "The title screen and ClickGUI appearance: accent color, style, panel opacity, corner radius and click sound.", Category.CLIENT, true);
@@ -25,12 +26,28 @@ public class Theme extends Module {
 
 	public int radius() { return (int) radius.value; }
 
-	/** Plays the UI click sound at the configured volume - called once per handled ClickGUI click. */
-	public void clickSound() {
+	/** Plays the UI click sound at the configured volume - once per handled ClickGUI click. kind: 0 plain click, 1 a module was switched on, 2 switched off. */
+	public void clickSound(int kind) {
 		if (!clickSound.value || clickVolume.value <= 0) return;
-		mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f, (float) clickVolume.value));
+		var click = net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK;
+		var hat = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value();
+		var pling = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value();
+		var orb = net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP;
+		var ame = net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME;
+		var chime = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value();
+		var bell = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value();
+		net.minecraft.sounds.SoundEvent ev; float pitch;
+		switch (soundStyle.index) {
+			case 1 -> { ev = kind == 0 ? hat : ame; pitch = kind == 0 ? 1f : kind == 1 ? 1.2f : 0.7f; }
+			case 2 -> { ev = kind == 0 ? hat : pling; pitch = kind == 0 ? 1.6f : kind == 1 ? 1.5f : 0.8f; }
+			case 3 -> { ev = orb; pitch = kind == 0 ? 1.4f : kind == 1 ? 1.7f : 0.9f; }
+			case 4 -> { ev = kind == 0 ? chime : bell; pitch = kind == 0 ? 1f : kind == 1 ? 1.3f : 0.8f; }
+			default -> { ev = click; pitch = kind == 0 ? 1f : kind == 1 ? 1.25f : 0.8f; }
+		}
+		mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, pitch, (float) clickVolume.value));
 	}
+
+	public void clickSound() { clickSound(0); }
 
 	@Override
 	public void setEnabled(boolean on) { super.setEnabled(true); }
