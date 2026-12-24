@@ -13,6 +13,10 @@ public class Freecam extends Module {
 	/** Keeps both hands (and what they hold) on screen while flying. */
 	public final Setting.Bool showHands = add(new Setting.Bool("Show hands", true));
 	private Boolean savedHand;
+	/** Who acts when you click while flying: nobody, your body, or the flying camera only. */
+	public final Setting.Mode interact = add(new Setting.Mode("Interaction", 2, "Off", "Player", "Freecam only").segments());
+	private Boolean savedAllow;
+	private Object savedMode;
 
 	public Freecam() {
 		super("Freecam", "Detach the camera and fly around without moving your player. Uses the Freecam mod from the modpack.", Category.WORLD, false);
@@ -25,6 +29,7 @@ public class Freecam extends Module {
 			if (!bind()) return;
 			if (modOn()) {
 				hands(showHands.value);
+				interaction(false);
 				if (!isEnabled()) setEnabled(true); // onEnable sees the mod already on and does not flip it
 			} else if (!isEnabled()) restoreHands();
 		} catch (ReflectiveOperationException | RuntimeException ignored) { }
@@ -58,7 +63,22 @@ public class Freecam extends Module {
 		} catch (ReflectiveOperationException | RuntimeException e) { /* hands stay as the mod has them, the rest still works */ }
 	}
 
-	private void restoreHands() { if (savedHand != null) { boolean b = savedHand; savedHand = null; hands(b); savedHand = null; } }
+	/** Same trick as the hands: the mod reads allowInteract/interactionMode live; its config file is never written. */
+	private void interaction(boolean restore) {
+		try {
+			Object cfg = Class.forName("net.xolt.freecam.config.ModConfig").getMethod("get").invoke(null);
+			Object util = Class.forName("net.xolt.freecam.config.model.ModConfigDTO").getField("utility").get(cfg.getClass().getMethod("getData").invoke(cfg));
+			var allow = util.getClass().getField("allowInteract");
+			var mode = util.getClass().getField("interactionMode");
+			if (savedAllow == null) { savedAllow = allow.getBoolean(util); savedMode = mode.get(util); }
+			if (restore) { allow.setBoolean(util, savedAllow); mode.set(util, savedMode); savedAllow = null; savedMode = null; return; }
+			allow.setBoolean(util, interact.index > 0);
+			Class<?> e = mode.getType();
+			mode.set(util, Enum.valueOf((Class) e, interact.index == 1 ? "PLAYER" : "CAMERA"));
+		} catch (ReflectiveOperationException | RuntimeException e) { /* mod keeps its own interaction setting */ }
+	}
+
+	private void restoreHands() { if (savedAllow != null) interaction(true); if (savedHand != null) { boolean b = savedHand; savedHand = null; hands(b); savedHand = null; } }
 
 	private void flip() {
 		try { toggle.invoke(null); } catch (ReflectiveOperationException e) { setEnabled(false); }
@@ -66,7 +86,7 @@ public class Freecam extends Module {
 
 	@Override
 	public void onEnable() {
-		try { if (bind() && !modOn()) { flip(); if (showHands.value) hands(true); } } catch (ReflectiveOperationException e) { setEnabled(false); }
+		try { if (bind() && !modOn()) { flip(); if (showHands.value) hands(true); interaction(false); } } catch (ReflectiveOperationException e) { setEnabled(false); }
 	}
 
 	@Override
@@ -78,6 +98,6 @@ public class Freecam extends Module {
 	/** Follows the mod when it switches itself off (its own key, damage, leaving the world) or when it is missing. */
 	@Override
 	public void onTick() {
-		try { if (!bind() || !modOn()) { setEnabled(false); return; } hands(showHands.value); } catch (ReflectiveOperationException e) { setEnabled(false); }
+		try { if (!bind() || !modOn()) { setEnabled(false); return; } hands(showHands.value); interaction(false); } catch (ReflectiveOperationException e) { setEnabled(false); }
 	}
 }
