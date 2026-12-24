@@ -15,7 +15,7 @@ MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "imm
         # lets OptiFine-format sky resourcepacks (custom skyboxes like starfields) render on Fabric (FabricSkyBoxes was renamed "Nuit")
         "nuit", "nuit-interop",
         # re-added at the user's request (their final list): chunk gen/loading, extra culling, async particles, cloth-config library
-        "c2me-fabric", "moreculling", "asyncparticles", "cloth-config",
+        "c2me-fabric", "moreculling", "cloth-config",
         # referenced by Modrinth project id (the fetch endpoint takes either)
         "TjSm1wrD",  # modernfix
         "AtOSAunf",  # obe
