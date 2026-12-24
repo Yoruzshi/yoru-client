@@ -181,6 +181,30 @@ public class PvpPacks extends Module {
 
 	/** Worker thread: finds the pack's representative PNG and shrinks it to 24x24 ARGB (sub-sampled while decoding, so a huge sky never gets fully loaded). */
 	private static int[] sample(String category, String pack) {
+		if (category.equals("Crystal") && !pack.equals("Vanilla")) {
+			// the crystal textures of these packs are bare UV sheets (outlines on a transparent sheet): show the vanilla icon in the pack's colour instead
+			byte[] tex = readAsset(packsDir().resolve(pack), "assets/minecraft/textures/entity/end_crystal/end_crystal.png");
+			int[] base = sample("Crystal", "Vanilla");
+			if (tex != null && base.length == 24 * 24) try {
+				var im = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(tex));
+				long r = 0, g = 0, b = 0, n = 0;
+				for (int y = 0; y < im.getHeight(); y++) for (int x = 0; x < im.getWidth(); x++) {
+					int c = im.getRGB(x, y);
+					if ((c >>> 24) < 128) continue;
+					r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; n++;
+				}
+				if (n > 0) {
+					int[] out = new int[base.length];
+					for (int i = 0; i < base.length; i++) {
+						int c = base[i], al = c >>> 24;
+						if (al == 0) continue;
+						float l = Math.min(1.3f, (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f * 1.4f);
+						out[i] = al << 24 | Math.min(255, (int) (r / n * l)) << 16 | Math.min(255, (int) (g / n * l)) << 8 | Math.min(255, (int) (b / n * l));
+					}
+					return out;
+				}
+			} catch (Exception ignored) {}
+		}
 		byte[] bytes = null;
 		for (String rel : thumbSources(category)) {
 			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
