@@ -101,6 +101,7 @@ jobs:
           for z in /tmp/pack/resourcepacks/*.zip; do
             echo "=== $(basename "$z")" >> packs.txt
             unzip -Z1 "$z" | grep -iE 'totem|entity/equipment/humanoid|models/armor' >> packs.txt || true
+            case "$z" in *lades*|*horter*) unzip -Z1 "$z" | grep -iE '(sword|pickaxe|_axe)' | head -60 >> packs.txt || true;; esac
             for f in $(unzip -Z1 "$z" | grep -iE '(items|models/item)/totem_of_undying\.json$'); do echo "--- $f" >> packs.txt; unzip -p "$z" "$f" >> packs.txt; echo >> packs.txt; done
           done
           git init -q -b ci-api3 && git add packs.txt && git -c user.name=ci -c user.email=ci@localhost commit -qm "pack dump" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-api3 || true
