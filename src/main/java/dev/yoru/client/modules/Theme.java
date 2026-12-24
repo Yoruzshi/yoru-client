@@ -30,13 +30,13 @@ public class Theme extends Module {
 	public void clickSound(int kind) {
 		if (!clickSound.value || clickVolume.value <= 0) return;
 		var click = net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK;
-		var hat = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value();
-		var pling = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value();
+		var hat = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT;
+		var pling = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING;
 		var orb = net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP;
-		var ame = net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME;
-		var chime = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value();
-		var bell = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value();
-		net.minecraft.sounds.SoundEvent ev; float pitch;
+		var ame = net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME);
+		var chime = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME;
+		var bell = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL;
+		net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> ev; float pitch;
 		switch (soundStyle.index) {
 			case 1 -> { ev = kind == 0 ? hat : ame; pitch = kind == 0 ? 1f : kind == 1 ? 1.2f : 0.7f; }
 			case 2 -> { ev = kind == 0 ? hat : pling; pitch = kind == 0 ? 1.6f : kind == 1 ? 1.5f : 0.8f; }
