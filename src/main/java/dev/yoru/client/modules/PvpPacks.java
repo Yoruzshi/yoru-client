@@ -217,9 +217,8 @@ public class PvpPacks extends Module {
 		}
 		byte[] bytes = null;
 		String srcRel = null;
-		var virt = VIRTUAL.get(pack);
-		if (virt != null) bytes = readAsset(packsDir().resolve(virt[0]), "assets/minecraft/textures/item/" + virt[1] + ".png");
-		if (bytes == null) for (String rel : thumbSources(category)) {
+		if (VIRTUAL.containsKey(pack)) return modelThumb(VIRTUAL.get(pack));
+		for (String rel : thumbSources(category)) {
 			bytes = pack.equals("Vanilla") ? readVanilla(rel) : readAsset(packsDir().resolve(pack), rel);
 			if (bytes != null) { srcRel = rel; break; }
 		}
@@ -403,31 +402,57 @@ public class PvpPacks extends Module {
 		return rels.toArray(String[]::new);
 	}
 
-	/** Picker entry name -> {pack file, sprite}: packs like Blades of Majestica ship many named swords that only show up when an item carries a special name; each becomes a tile that skins every sword tier. */
+	/** Picker entry name -> {pack file, model}: Blades of Majestica-style packs ship 3D sword models that only show up when an item carries a special name; each becomes a tile that skins every sword tier. */
 	static final java.util.Map<String, String[]> VIRTUAL = new java.util.concurrent.ConcurrentHashMap<>();
 
-	private static String pretty(String sprite) {
-		String w = sprite.replace('_', ' ');
-		return Character.toUpperCase(w.charAt(0)) + w.substring(1);
-	}
-
-	/** Extra named swords: textures/item/*sword*.png that aren't a tier texture, an overlay layer or a GUI variant. */
+	/** Named models of a pack's diamond_sword item definition (custom_name -> model). Needs at least 3 so a pack with a stray special sword stays a normal tile. */
 	private static List<String> extraSwords(List<Path> all) {
 		List<String> names = new ArrayList<>();
 		for (Path p : all) {
 			if (!p.toString().endsWith(".zip")) continue;
-			List<String> sprites = new ArrayList<>();
-			try (FileSystem zip = FileSystems.newFileSystem(p); Stream<Path> w = Files.list(zip.getPath("/assets/minecraft/textures/item"))) {
-				w.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".png")).map(n -> n.substring(0, n.length() - 4)).filter(n -> n.contains("sword") && !n.contains("layer") && !n.contains("gui") && java.util.Arrays.stream(TIERS).noneMatch(t -> n.equals(t + "_sword"))).sorted().forEach(sprites::add);
-			} catch (Exception e) { YoruClient.LOG.info("PvP Packs: sword scan {} failed: {}", p.getFileName(), e.toString()); }
-			if (sprites.size() < 3) continue; // a pack with one or two stray swords is not a sword collection
-			for (String sp : sprites) {
-				String key = pretty(sp) + " \u00b7 " + p.getFileName();
-				VIRTUAL.put(key, new String[]{p.getFileName().toString(), sp});
+			byte[] def = readAsset(p, "assets/minecraft/items/diamond_sword.json");
+			if (def == null) continue;
+			List<String[]> found = new ArrayList<>();
+			try {
+				var cases = ModelThumb.parse(new String(def, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject("model").getAsJsonArray("cases");
+				if (cases != null) for (var ce : cases) {
+					var c = ce.getAsJsonObject();
+					if (!c.has("when") || !c.has("model") || !c.getAsJsonObject("model").has("model")) continue;
+					String when = c.get("when").isJsonArray() ? c.getAsJsonArray("when").get(0).getAsString() : c.get("when").getAsString();
+					String model = c.getAsJsonObject("model").get("model").getAsString().replace("minecraft:", "");
+					if (model.startsWith("item/")) found.add(new String[]{when, model.substring(5)});
+				}
+			} catch (Exception e) { YoruClient.LOG.info("PvP Packs: sword list of {} unreadable: {}", p.getFileName(), e.toString()); }
+			if (found.size() < 3) continue;
+			for (String[] f : found) {
+				String key = f[0] + ".zip"; // the picker strips ".zip" for the label
+				if (VIRTUAL.containsKey(key) || readAsset(p, "assets/minecraft/models/item/" + f[1] + ".json") == null) continue;
+				VIRTUAL.put(key, new String[]{p.getFileName().toString(), f[1]});
 				names.add(key);
 			}
 		}
 		return names;
+	}
+
+	/** One 24x24 thumbnail of a 3D sword model, drawn with ModelThumb. */
+	private static int[] modelThumb(String[] virt) {
+		Path pack = packsDir().resolve(virt[0]);
+		byte[] json = readAsset(pack, "assets/minecraft/models/item/" + virt[1] + ".json");
+		if (json == null) return NO_THUMB;
+		int[] px = ModelThumb.render(new String(json, java.nio.charset.StandardCharsets.UTF_8), id -> readAsset(pack, "assets/minecraft/textures/" + id + ".png"), 24);
+		return px == null ? NO_THUMB : px;
+	}
+
+	/** Debug (CI): contact sheet of every named-sword thumbnail. */
+	public static java.awt.image.BufferedImage swordSheet() {
+		var keys = new ArrayList<>(new java.util.TreeSet<>(VIRTUAL.keySet()));
+		int cols = 14, rows = Math.max(1, (keys.size() + cols - 1) / cols), z = 5;
+		var img = new java.awt.image.BufferedImage(cols * 24 * z, rows * 24 * z, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		for (int i = 0; i < keys.size(); i++) {
+			int[] px = modelThumb(VIRTUAL.get(keys.get(i)));
+			for (int j = 0; j < px.length; j++) for (int dy = 0; dy < z; dy++) for (int dx = 0; dx < z; dx++) img.setRGB((i % cols) * 24 * z + (j % 24) * z + dx, (i / cols) * 24 * z + (j / 24) * z + dy, px[j] == 0 ? 0xFF303038 : px[j]);
+		}
+		return img;
 	}
 
 	static Path packPath(String pick) {
@@ -567,13 +592,7 @@ public class PvpPacks extends Module {
 			var out = new java.util.LinkedHashMap<String, byte[]>();
 			for (String n : spriteNames(kind)) {
 				if (pack.equals("Vanilla")) { out.put(n, readTop("assets/minecraft/textures/item/" + n + ".png")); continue; }
-				var virt = VIRTUAL.get(pack);
-				if (virt != null) { // one named sword skins every tier
-					byte[] vb = readAsset(packsDir().resolve(virt[0]), "assets/minecraft/textures/item/" + virt[1] + ".png");
-					if (vb == null) return java.util.Collections.emptyMap();
-					out.put(n, fillHoles(vb));
-					continue;
-				}
+				if (VIRTUAL.containsKey(pack)) return java.util.Collections.emptyMap(); // 3D models: always through the mix pack
 				Path dir = packsDir().resolve(pack);
 				if (readAsset(dir, "assets/minecraft/items/" + n + ".json") != null || readAsset(dir, "assets/minecraft/models/item/" + n + ".json") != null) return java.util.Collections.emptyMap();
 				byte[] b = readAsset(dir, "assets/minecraft/textures/item/" + n + ".png");
@@ -675,13 +694,23 @@ public class PvpPacks extends Module {
 				Pack0 pk = new Pack0(zip != null ? zip.getPath("/") : src);
 				if (meta == null) meta = pk.meta();
 				if (virt != null) {
-					Path vp = pk.find("assets/minecraft/textures/item/" + virt[1] + ".png");
-					byte[] vb = vp == null ? null : Files.readAllBytes(vp);
-					if (vb != null) for (String t : TIERS) {
-						Path o = dir.resolve("assets/minecraft/textures/item/" + t + "_sword.png");
-						Files.createDirectories(o.getParent());
-						Files.write(o, fillHoles(vb));
-						copied++;
+					// the model and its textures go in once; every sword tier's item definition points at it (no custom name needed)
+					String mrel = "assets/minecraft/models/item/" + virt[1] + ".json";
+					Path mp = pk.find(mrel);
+					if (mp != null) {
+						copied += pk.copyTree(mrel, dir);
+						for (var te : ModelThumb.parse(Files.readString(mp)).getAsJsonObject("textures").entrySet()) {
+							String tid = te.getValue().getAsString().replace("minecraft:", "");
+							if (tid.startsWith("#")) continue;
+							copied += pk.copyTree("assets/minecraft/textures/" + tid + ".png", dir);
+							copied += pk.copyTree("assets/minecraft/textures/" + tid + ".png.mcmeta", dir);
+						}
+						for (String t : TIERS) {
+							Path o = dir.resolve("assets/minecraft/items/" + t + "_sword.json");
+							Files.createDirectories(o.getParent());
+							Files.writeString(o, "{\"model\":{\"type\":\"minecraft:model\",\"model\":\"minecraft:item/" + virt[1] + "\"}}");
+							copied++;
+						}
 					}
 				} else if (kinds[k].equals("pickaxe") || kinds[k].equals("sword") || kinds[k].equals("axe")) {
 					for (String t : TIERS) {
