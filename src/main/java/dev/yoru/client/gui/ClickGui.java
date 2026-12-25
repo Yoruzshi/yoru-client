@@ -83,6 +83,8 @@ public class ClickGui extends Screen {
 	private static Style font(String name) { return Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(YoruClient.ID, name))); }
 
 	// last page shown, so reopening the menu lands where you left (e.g. on Sky) instead of Home
+	private long modelsAt;
+	private int modelCount;
 	private static View lastView = View.HOME;
 	private static Category lastCategory = Category.VISUALS;
 
@@ -867,8 +869,11 @@ public class ClickGui extends Screen {
 		}
 		// 4D models note
 		java.nio.file.Path dir = FabricLoader.getInstance().getConfigDir().resolve("yoru/models");
-		int count = 0;
-		try { java.nio.file.Files.createDirectories(dir); try (var st = java.nio.file.Files.list(dir)) { count = (int) st.count(); } } catch (java.io.IOException ignored) {}
+		if (System.currentTimeMillis() - modelsAt > 2000) { // a directory listing every frame is wasted work
+			modelsAt = System.currentTimeMillis();
+			try { java.nio.file.Files.createDirectories(dir); try (var st = java.nio.file.Files.list(dir)) { modelCount = (int) st.count(); } } catch (java.io.IOException ignored) {}
+		}
+		int count = modelCount;
 		t(g, "4D models: " + count, c1 + 10, bottom - 22, SUB);
 		t(g, "config/yoru/models", c1 + 10, bottom - 12, DIM);
 

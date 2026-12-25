@@ -40,13 +40,23 @@ public class AncientDebrisESP extends Module implements Esp2D.Overlay {
 		int px = mc.player.getBlockX(), py = mc.player.getBlockY(), pz = mc.player.getBlockZ();
 		List<BlockPos> found = new ArrayList<>();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int y0 = Math.max(mc.level.getMinY(), py - r), y1 = Math.min(mc.level.getMaxY() - 1, py + r);
-		for (int x = px - r; x <= px + r && found.size() < 400; x++)
-			for (int z = pz - r; z <= pz + r && found.size() < 400; z++) {
-				if (!mc.level.hasChunk(x >> 4, z >> 4)) continue;
-				for (int y = y0; y <= y1 && found.size() < 400; y++) {
-					pos.set(x, y, z);
-					if (mc.level.getBlockState(pos).is(Blocks.ANCIENT_DEBRIS)) found.add(pos.immutable());
+		int minY = Math.max(mc.level.getMinY(), py - r), maxY = Math.min(mc.level.getMaxY() - 1, py + r);
+		// chunk sections whose palette cannot hold debris are skipped without touching a block (the old brute force did up to 2M lookups in one tick)
+		for (int cx = (px - r) >> 4; cx <= (px + r) >> 4 && found.size() < 400; cx++)
+			for (int cz = (pz - r) >> 4; cz <= (pz + r) >> 4 && found.size() < 400; cz++) {
+				var ch = mc.level.getChunkSource().getChunkNow(cx, cz);
+				if (ch == null) continue;
+				var secs = ch.getSections();
+				for (int si = 0; si < secs.length && found.size() < 400; si++) {
+					int sy = (ch.getMinSectionY() + si) << 4;
+					if (sy + 15 < minY || sy > maxY) continue;
+					var sec = secs[si];
+					if (sec == null || sec.hasOnlyAir() || !sec.maybeHas(st -> st.is(Blocks.ANCIENT_DEBRIS))) continue;
+					for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) for (int ly = 0; ly < 16; ly++) {
+						int x = (cx << 4) + lx, z = (cz << 4) + lz, y = sy + ly;
+						if (x < px - r || x > px + r || z < pz - r || z > pz + r || y < minY || y > maxY) continue;
+						if (sec.getBlockState(lx, ly, lz).is(Blocks.ANCIENT_DEBRIS)) found.add(new BlockPos(x, y, z));
+					}
 				}
 			}
 		hits = found;

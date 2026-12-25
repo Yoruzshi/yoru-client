@@ -420,7 +420,6 @@ public class PvpPacks extends Module {
 			try (FileSystem zip = FileSystems.newFileSystem(p); Stream<Path> w = Files.list(zip.getPath("/assets/minecraft/textures/item"))) {
 				w.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".png")).map(n -> n.substring(0, n.length() - 4)).filter(n -> n.contains("sword") && !n.contains("layer") && !n.contains("gui") && java.util.Arrays.stream(TIERS).noneMatch(t -> n.equals(t + "_sword"))).sorted().forEach(sprites::add);
 			} catch (Exception e) { YoruClient.LOG.info("PvP Packs: sword scan {} failed: {}", p.getFileName(), e.toString()); }
-			if (p.getFileName().toString().contains("lades")) YoruClient.LOG.info("PvP Packs: sword scan {} -> {}", p.getFileName(), sprites);
 			if (sprites.size() < 3) continue; // a pack with one or two stray swords is not a sword collection
 			for (String sp : sprites) {
 				String key = pretty(sp) + " \u00b7 " + p.getFileName();
@@ -436,14 +435,26 @@ public class PvpPacks extends Module {
 		return packsDir().resolve(v != null ? v[0] : pick);
 	}
 
+	/** Cheap fingerprint of the packs folder (names, sizes, mtimes): the menu and the sky tab rescan only when it changed, instead of reopening every zip each time. */
+	static String stamp() {
+		StringBuilder b = new StringBuilder();
+		try (Stream<Path> s = Files.list(packsDir())) {
+			s.filter(p -> !p.getFileName().toString().equals(MIX)).sorted().forEach(p -> { try { b.append(p.getFileName()).append(Files.size(p)).append(Files.getLastModifiedTime(p).toMillis()).append(';'); } catch (IOException ignored) {} });
+		} catch (IOException ignored) {}
+		return b.toString();
+	}
+	private String lastStamp;
+
 	/** Lists only the packs that actually contain the given item, per picker, so irrelevant packs (sky, GUI, armor-only) don't show up as noise. */
 	public void refresh() {
+		String st = stamp();
+		if (st.equals(lastStamp)) return;
+		lastStamp = st;
 		capable.clear();
 		List<Path> all = packs();
 		set(pickaxe, all, tieredPaths("pickaxe"));
 		set(sword, all, tieredPaths("sword"));
 		var more = extraSwords(all);
-		YoruClient.LOG.info("PvP Packs: {} extra named swords", more.size());
 		if (!more.isEmpty()) { List<String> m = new ArrayList<>(List.of(sword.modes)); m.addAll(more); sword.setModes(m.toArray(String[]::new)); }
 		set(axe, all, tieredPaths("axe"));
 		set(totem, all, FIXED.get("Totem"));

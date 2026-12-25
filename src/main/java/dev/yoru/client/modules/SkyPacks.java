@@ -8,7 +8,6 @@ import dev.yoru.client.module.Setting;
 public class SkyPacks extends Module {
 	public static SkyPacks INSTANCE;
 	private final Setting.Mode sky = add(PvpPacks.tiled("Sky"));
-	private int scan;
 
 	public Setting.Mode picker() { return sky; }
 
@@ -21,12 +20,13 @@ public class SkyPacks extends Module {
 	/** Re-reads the packs folder (the menu calls this when it opens, so a pack added after launch shows up). */
 	public void rescan() { refresh(); }
 
-	private void refresh() { PvpPacks.set(sky, PvpPacks.packs(), PvpPacks.SKY_PROBE_ALL); dev.yoru.client.YoruClient.LOG.info("Sky Packs: {} skies found", sky.modes.length - 1); if (!preloaded) { preloaded = true; SkyPreview.preload(sky.modes.clone()); } }
+	private String lastStamp;
+
+	private void refresh() { String st = PvpPacks.stamp(); if (st.equals(lastStamp)) return; lastStamp = st; PvpPacks.set(sky, PvpPacks.packs(), PvpPacks.SKY_PROBE_ALL); dev.yoru.client.YoruClient.LOG.info("Sky Packs: {} skies found", sky.modes.length - 1); if (!preloaded) { preloaded = true; SkyPreview.preload(sky.modes.clone()); } }
 	private boolean preloaded;
 
 	@Override
 	public void onTick() {
-		if (scan++ % 1200 == 0) refresh(); // was every 5s - rescanning + reopening every pack zip that often caused periodic stutter
 		// OptiFine cube skies apply instantly (own renderer); anything else still goes through the pack mix
 		String sel = sky.get();
 		PvpPacks.setSky(InstantSky.set(sel) == InstantSky.State.UNSUPPORTED ? sel : "Vanilla");
