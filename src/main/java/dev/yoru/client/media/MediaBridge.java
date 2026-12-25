@@ -28,8 +28,11 @@ public final class MediaBridge {
 
 	private MediaBridge() {}
 
+	private static volatile Process child;
+
 	public static synchronized void start() {
 		if (!SUPPORTED || thread != null) return;
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> { Process c = child; if (c != null) c.destroyForcibly(); })); // no PowerShell left running after the game closes
 		thread = new Thread(MediaBridge::run, "Yoru media");
 		thread.setDaemon(true);
 		thread.start();
@@ -48,8 +51,9 @@ public final class MediaBridge {
 			Path script = dir.resolve("media.ps1");
 			try (InputStream in = MediaBridge.class.getResourceAsStream("/assets/yoru/media/media.ps1")) { Files.write(script, in.readAllBytes()); }
 			while (true) {
-				Process p = new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.toString(), cmd.toString(), cover.toString())
+				Process p = new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.toString(), cmd.toString(), cover.toString(), Long.toString(ProcessHandle.current().pid()))
 						.redirectErrorStream(true).start();
+				child = p;
 				try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
 					String line;
 					while ((line = r.readLine()) != null) parse(line);

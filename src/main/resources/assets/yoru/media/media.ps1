@@ -1,5 +1,5 @@
 # Yoru media bridge: reads the Windows media session (Spotify, browsers, any player) and runs control commands.
-# args: <command file> <cover file>
+# args: <command file> <cover file> <game process id> (the script ends by itself when the game is gone)
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -8,8 +8,9 @@ function Await($op, [Type]$t) { $task = $asTask.MakeGenericMethod($t).Invoke($nu
 $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
 $null = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType = WindowsRuntime]
 $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
-$cmdFile = $args[0]; $cover = $args[1]; $last = ''
+$cmdFile = $args[0]; $cover = $args[1]; $game = [int]$args[2]; $last = ''
 while ($true) {
+	if (-not (Get-Process -Id $game -ErrorAction SilentlyContinue)) { exit }
 	$s = $mgr.GetCurrentSession()
 	if (Test-Path $cmdFile) {
 		$c = (Get-Content $cmdFile -Raw).Trim(); Remove-Item $cmdFile
