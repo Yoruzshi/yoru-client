@@ -221,7 +221,7 @@ public class Wings extends Cosmetic {
 				double f0 = i / (double) n, f1 = (i + 1) / (double) n;
 				double w0 = hw * Math.sin(Math.PI * Math.pow(f0, 0.7)), w1 = hw * Math.sin(Math.PI * Math.pow(f1, 0.7));
 				double[] a = {dx * len * f0, dy * len * f0}, c = {dx * len * f1, dy * len * f1};
-				int c0 = col(f0 * 0.6f + w * 0.4f, am * 0.55f, t), c1 = col(f1 * 0.6f + w * 0.4f, am * 0.4f, t);
+				int c0 = col((float) (f0 * 0.6 + w * 0.4), am * 0.55f, t), c1 = col((float) (f1 * 0.6 + w * 0.4), am * 0.4f, t);
 				quad(at(a[0] + nx * w0, a[1] + ny * w0, 0.004 * w), c0, at(c[0] + nx * w1, c[1] + ny * w1, 0.004 * w), c1, at(c[0] - nx * w1, c[1] - ny * w1, 0.004 * w), c1, at(a[0] - nx * w0, a[1] - ny * w0, 0.004 * w), c0);
 				if (i % 3 == 1) { // cross veins
 					int vein = shade(c1 | 0xFF000000, 0.7f);
@@ -243,7 +243,7 @@ public class Wings extends Cosmetic {
 			double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
 			double bx = 0.04 + 0.1 * r, by = -0.04 + 0.1 * r;
 			double mx = bx + dx * len * 0.55, my = by + dy * len * 0.55;
-			int lit = shade(col(r, am, t), 1.25f), dark = shade(col(r, am, t), 0.6f), tip = shade(col(r + 0.15f, am, t), 1.45f);
+			int lit = shade(col((float) r, am, t), 1.25f), dark = shade(col((float) r, am, t), 0.6f), tip = shade(col((float) r + 0.15f, am, t), 1.45f);
 			quad(at(bx, by, 0.003 * i), dark, at(mx + nx * wd, my + ny * wd, 0.003 * i), lit, at(bx + dx * len, by + dy * len, 0.003 * i), tip, at(mx, my, 0.003 * i - 0.004), lit);
 			quad(at(bx, by, 0.003 * i), dark, at(mx, my, 0.003 * i - 0.004), lit, at(bx + dx * len, by + dy * len, 0.003 * i), tip, at(mx - nx * wd, my - ny * wd, 0.003 * i), dark);
 		}

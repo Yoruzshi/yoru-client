@@ -263,7 +263,7 @@ public class PlayerAura extends Cosmetic {
 		for (int arm = 0; arm < 3; arm++) for (int i = 0; i < 26; i++) {
 			double f = i / 25.0, a = arm * Math.PI * 2 / 3 + i * 0.32 + t * 0.9, r = (0.15 + f * 0.85) * s;
 			double y = MID + Math.sin(a * 2 + t) * 0.07 * s, sz = (0.028 - 0.02 * f) * s, x = Math.cos(a) * r, z = Math.sin(a) * r;
-			int c = Render.alpha(Render.lerp(col(f, 1, t), 0xFFFFFFFF, f < 0.2 ? 0.7f : 0.15f), (int) (255 * (1 - f * 0.55)));
+			int c = Render.alpha(Render.lerp(col((float) f, 1, t), 0xFFFFFFFF, f < 0.2 ? 0.7f : 0.15f), (int) (255 * (1 - f * 0.55)));
 			Draw3D.box(p, b, new AABB(x - sz, y - sz, z - sz, x + sz, y + sz, z + sz), c);
 		}
 		int core = Render.lerp(col(0f, 1, t), 0xFFFFFFFF, 0.6f); // bright core
