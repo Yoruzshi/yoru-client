@@ -36,9 +36,20 @@ public final class SpritePatch {
 	}
 
 	/** Writes png over the item sprite (e.g. "item/netherite_pickaxe"); false when the sprite or atlas isn't available. */
-	public static boolean item(String sprite, byte[] png) {
+	public static boolean item(String sprite, byte[] png) { return patch(atlas(), sprite, png); }
+
+	private static TextureAtlas blocks() { return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS); }
+
+	/** Same for a block sprite (e.g. "block/obsidian") on the block atlas. */
+	public static boolean block(String sprite, byte[] png) { return patch(blocks(), sprite, png); }
+
+	/** Identity of the block atlas' stitch (changes on a real reload); null while it can't be reached. */
+	static Object blockToken() {
+		try { blocks().getTexture().texture(); return blocks().missingSprite(); } catch (Throwable t) { return null; }
+	}
+
+	private static boolean patch(TextureAtlas atlas, String sprite, byte[] png) {
 		try (NativeImage src = NativeImage.read(png)) {
-			TextureAtlas atlas = atlas();
 			var s = atlas.getSprite(Identifier.withDefaultNamespace(sprite));
 			if (s == null || s == atlas.missingSprite()) return false;
 			var tex = atlas.getTexture().texture();

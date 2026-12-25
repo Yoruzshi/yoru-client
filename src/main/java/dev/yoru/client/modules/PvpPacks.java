@@ -512,7 +512,7 @@ public class PvpPacks extends Module {
 		// plain-texture item packs swap in place with no reload; those pickers then count as Vanilla for the mix
 		String pk = fast("Pickaxe", pickaxe.get()), sw = fast("Sword", sword.get()), ax = fast("Axe", axe.get()), tt = fast("Totem", totem.get()), cr = fast("Crystal", crystal.get()), ga = fast("Golden Apple", goldenApple.get()), ep = fast("Ender Pearl", enderPearl.get());
 		String want = String.join("|", pk, sw, ax, tt, cr, ga,
-				ep, obsidian.get(), armor.get(), inventory.get(), hud.get(), skyWant)
+				ep, fast("Obsidian", obsidian.get()), fast("Armor", armor.get()), inventory.get(), hud.get(), skyWant)
 				+ "|" + skyIntensity + "|" + skyTintHue + "|" + skyTintStrength; // not pack names - ignored past KINDS.length, just here so a change rebuilds
 		// debounce: dragging Intensity/Tint changes `want` every tick, and each change rebuilds the zip and reloads all resources (froze the game)
 		if (!want.equals(pending)) { pending = want; settle = 0; }
@@ -560,6 +560,18 @@ public class PvpPacks extends Module {
 			long v = dims(readVanilla("assets/minecraft/textures/entity/end_crystal/end_crystal.png"));
 			return v != 0 && v == dims(readAsset(packsDir().resolve(pack), "assets/minecraft/textures/entity/end_crystal/end_crystal.png"));
 		}
+		if (kind.equals("Obsidian")) {
+			Path dir = packsDir().resolve(pack);
+			long v = dims(readVanilla("assets/minecraft/textures/block/obsidian.png"));
+			return v != 0 && readAsset(dir, "assets/minecraft/blockstates/obsidian.json") == null && readAsset(dir, "assets/minecraft/models/block/obsidian.json") == null
+					&& v == dims(readAsset(dir, "assets/minecraft/textures/block/obsidian.png"));
+		}
+		if (kind.equals("Armor")) {
+			var files = armorFiles(pack);
+			if (files.isEmpty()) return false;
+			for (var e : files.entrySet()) { long v = dims(readVanilla("assets/minecraft/" + e.getKey())); if (v == 0 || v != dims(e.getValue())) return false; }
+			return true;
+		}
 		var tex = itemTextures(kind, pack);
 		if (tex.isEmpty()) return false;
 		for (var b : tex.values()) if (b != null && dims(b) != ((16L << 32) | 16)) return false;
@@ -577,6 +589,58 @@ public class PvpPacks extends Module {
 			byte[] b = pack.equals("Vanilla") ? readTop("assets/minecraft/" + path) : readAsset(packsDir().resolve(pack), "assets/minecraft/" + path);
 			if (b == null || !SpritePatch.entity(path, b)) return false;
 			YoruClient.LOG.info("PvP Packs: Crystal '{}' swapped in place (no reload)", pack);
+			st.pack = pack.equals("Vanilla") ? null : pack;
+			st.token = token;
+		}
+		return true;
+	}
+
+	private static final String[] ARMOR_MATS = {"diamond", "netherite", "iron", "gold", "chainmail", "leather", "copper"};
+
+	/** Armor textures the pack carries, keyed by path under assets/minecraft; a missing material borrows the first one the pack has (same rule as the mix build's fillArmor). */
+	private java.util.Map<String, byte[]> armorFiles(String pack) {
+		var out = new java.util.LinkedHashMap<String, byte[]>();
+		Path dir = packsDir().resolve(pack);
+		for (String layer : new String[]{"humanoid", "humanoid_leggings"}) {
+			byte[] base = null;
+			for (String m : ARMOR_MATS) if ((base = readAsset(dir, "assets/minecraft/textures/entity/equipment/" + layer + "/" + m + ".png")) != null) break;
+			if (base == null) continue;
+			for (String m : ARMOR_MATS) {
+				byte[] b = readAsset(dir, "assets/minecraft/textures/entity/equipment/" + layer + "/" + m + ".png");
+				out.put("textures/entity/equipment/" + layer + "/" + m + ".png", b != null ? b : base);
+			}
+		}
+		return out;
+	}
+
+	/** Armor is a set of standalone entity textures: overwritten on the GPU when every one keeps its size, so no reload. */
+	private boolean patchArmor(String pack) {
+		var files = pack.equals("Vanilla") ? null : armorFiles(pack);
+		Live st = live.computeIfAbsent("Armor", k -> new Live());
+		if (pack.equals("Vanilla") && st.pack == null) return true;
+		Object token = SpritePatch.entityToken("textures/entity/equipment/humanoid/diamond.png");
+		if (token == null) return false;
+		if (!pack.equals(st.pack == null ? "Vanilla" : st.pack) || token != st.token) {
+			if (files == null) { files = new java.util.LinkedHashMap<>(); for (var k : armorFiles(st.pack).keySet()) files.put(k, readTop("assets/minecraft/" + k)); }
+			for (var e : files.entrySet()) if (e.getValue() == null || !SpritePatch.entity(e.getKey(), e.getValue())) return false;
+			YoruClient.LOG.info("PvP Packs: Armor '{}' swapped in place ({} textures, no reload)", pack, files.size());
+			st.pack = pack.equals("Vanilla") ? null : pack;
+			st.token = token;
+		}
+		return true;
+	}
+
+	/** Obsidian's block texture is one sprite on the block atlas: same in-place swap as the item sprites. */
+	private boolean patchObsidian(String pack) {
+		final String path = "assets/minecraft/textures/block/obsidian.png";
+		Object token = SpritePatch.blockToken();
+		if (token == null) return false;
+		Live st = live.computeIfAbsent("Obsidian", k -> new Live());
+		if (pack.equals("Vanilla") && st.pack == null) return true;
+		if (!pack.equals(st.pack == null ? "Vanilla" : st.pack) || token != st.token) {
+			byte[] b = pack.equals("Vanilla") ? readTop(path) : readAsset(packsDir().resolve(pack), path);
+			if (b == null || !SpritePatch.block("block/obsidian", b)) return false;
+			YoruClient.LOG.info("PvP Packs: Obsidian '{}' swapped in place (no reload)", pack);
 			st.pack = pack.equals("Vanilla") ? null : pack;
 			st.token = token;
 		}
@@ -605,6 +669,8 @@ public class PvpPacks extends Module {
 	/** True when this picker's choice is handled in place (no reload needed). Re-applies after any reload that re-stitched the atlas. */
 	private boolean patchItems(String kind, String pack) {
 		if (kind.equals("Crystal")) return patchCrystal(pack);
+		if (kind.equals("Armor")) return patchArmor(pack);
+		if (kind.equals("Obsidian")) return patchObsidian(pack);
 		var tex = itemTextures(kind, pack);
 		if (tex.isEmpty()) return false;
 		Object token = SpritePatch.atlasToken();

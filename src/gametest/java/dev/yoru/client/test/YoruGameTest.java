@@ -402,9 +402,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			// Spunky totem (model-only pack) + Akame armor, worn: must not be magenta, armor must change
 			ctx.runOnClient(mc -> {
 				var m = mod("PvP Packs");
-				for (var st : m.settings) if (st instanceof dev.yoru.client.module.Setting.Mode md && (md.name.equals("Totem") || md.name.equals("Armor"))) {
+				for (var st : m.settings) if (st instanceof dev.yoru.client.module.Setting.Mode md && (md.name.equals("Totem") || md.name.equals("Armor") || md.name.equals("Obsidian"))) {
+					if (md.name.equals("Obsidian") && md.modes.length > 1) md.index = 1; // first pack that carries obsidian
 					String want = md.name.equals("Totem") ? "Spunky" : "Akame";
-					for (int i = 0; i < md.modes.length; i++) if (md.modes[i].contains(want)) md.index = i;
+					for (int i = 0; i < md.modes.length; i++) if (!md.name.equals("Obsidian") && md.modes[i].contains(want)) md.index = i;
 					dev.yoru.client.YoruClient.LOG.info("[test] {} = {} of {}", md.name, md.modes[md.index], java.util.Arrays.toString(md.modes));
 				}
 			});
