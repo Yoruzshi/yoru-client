@@ -106,13 +106,26 @@ jobs:
           done
           B=$(ls /tmp/pack/resourcepacks/*lades*.zip | head -1)
           python3 - "$B" > blades.txt <<'PY' || true
-          import sys,zipfile,io,struct
-          z=zipfile.ZipFile(sys.argv[1])
-          for n in ['assets/minecraft/items/diamond_sword.json','assets/minecraft/models/item/herosword.json','assets/minecraft/models/item/steelsword.json','assets/minecraft/models/item/longsword.json']:
-              print('---',n); print(z.read(n).decode('utf8','replace')[:2500] if n in z.namelist() else 'MISSING')
-          for n in z.namelist():
-              if n.startswith('assets/minecraft/textures/item/') and n.endswith('.png') and 'sword' in n:
-                  d=z.read(n); print(n, struct.unpack('>II', d[16:24]))
+          import sys,zipfile,json,re
+          z=zipfile.ZipFile(sys.argv[1]); names=set(z.namelist())
+          def load(n):
+              t=z.read(n).decode('utf8','replace'); t=re.sub(r',(\s*[}\]])',r'\1',t); return json.loads(t)
+          for tier in ['diamond_sword','netherite_sword','wooden_sword','diamond_pickaxe','diamond_axe']:
+              n='assets/minecraft/items/%s.json'%tier
+              if n not in names: print(tier,'MISSING'); continue
+              d=load(n); cases=d['model'].get('cases',[]); print(tier,'cases',len(cases),'fallback',json.dumps(d['model'].get('fallback'))[:120],'prop',d['model'].get('property'),d['model'].get('component'))
+              if tier=='diamond_sword':
+                  for c in cases: print('  ',c['when'],'->',c['model'].get('model'))
+          print('=== models')
+          parents={};disp={}
+          for n in sorted(names):
+              if n.startswith('assets/minecraft/models/item/') and n.endswith('.json'):
+                  try: m=load(n)
+                  except Exception as e: print('BAD',n,e); continue
+                  parents[m.get('parent','-')]=parents.get(m.get('parent','-'),0)+1
+                  g=m.get('display',{}).get('gui')
+                  print(n.split('/')[-1],'elements',len(m.get('elements',[])),'gui',json.dumps(g),'tex',list(m.get('textures',{}).values())[:3])
+          print('parents',parents)
           PY
           git init -q -b ci-api3 && git add packs.txt blades.txt && git -c user.name=ci -c user.email=ci@localhost commit -qm "pack dump" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-api3 || true
       - name: upload mrpack
