@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
  * Everything is laid out on a flat (u = outward, v = down) plane, then lifted and swept.
  */
 public class Wings extends Cosmetic {
-	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly"));
+	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly", "Fairy", "Crystal", "Phoenix", "Skeletal"));
 	private final Setting.Num size = add(new Setting.Num("Size", 1.0, 0.4, 1.6, 0.05));
 	private final Setting.Num speed = add(new Setting.Num("Flap speed", 1, 0, 3, 0.1));
 	private final Setting.Num spread = add(new Setting.Num("Spread", 0.85, 0, 1, 0.05));
@@ -34,15 +34,15 @@ public class Wings extends Cosmetic {
 		p = pose; b = buf;
 		float t = time(s);
 		String st = style.get();
-		double sp = speed.value * switch (st) { case "Hummingbird" -> 9; case "Butterfly" -> 2.2; case "Bird" -> 1.6; default -> 1; };
-		k = size.value * switch (st) { case "Hummingbird" -> 0.6; case "Dragon" -> 1.25; case "Bird" -> 0.9; default -> 1; };
+		double sp = speed.value * switch (st) { case "Hummingbird" -> 9; case "Butterfly" -> 2.2; case "Fairy" -> 7; case "Bird" -> 1.6; case "Phoenix" -> 1.2; case "Crystal" -> 0.5; default -> 1; };
+		k = size.value * switch (st) { case "Hummingbird" -> 0.6; case "Dragon" -> 1.25; case "Bird" -> 0.9; case "Fairy" -> 0.75; case "Phoenix" -> 1.15; case "Skeletal" -> 1.1; default -> 1; };
 		double ph = t * 3.2 * sp;
-		int ghosts = st.equals("Hummingbird") && speed.value > 0 ? 3 : 1; // motion blur for very fast wings
+		int ghosts = (st.equals("Hummingbird") || st.equals("Fairy")) && speed.value > 0 ? 3 : 1; // motion blur for very fast wings
 		for (int g = 0; g < ghosts; g++) {
 			double phase = ph - g * 0.55;
 			float am = g == 0 ? 1f : 0.28f / g;
 			double open = 0.25 + spread.value * 0.7;
-			sweep = Math.toRadians(50 - open * 45 + (st.equals("Butterfly") ? 30 : 16) * Math.sin(phase));
+			sweep = Math.toRadians(50 - open * 45 + (st.equals("Butterfly") || st.equals("Fairy") ? 30 : 16) * Math.sin(phase));
 			lift = Math.toRadians(-8 - 14 * Math.sin(phase + 0.4) * (st.equals("Butterfly") ? 0.3 : 1));
 			bend = 0.12 + 0.15 * Math.sin(phase - 0.8);
 			for (side = -1; side <= 1; side += 2) {
@@ -50,6 +50,9 @@ public class Wings extends Cosmetic {
 					case "Demon" -> membrane(t, am, false);
 					case "Dragon" -> membrane(t, am, true);
 					case "Butterfly" -> butterfly(t, am);
+					case "Fairy" -> fairy(t, am);
+					case "Crystal" -> crystal(t, am);
+					case "Skeletal" -> membrane(t, am, true);
 					default -> feathers(t, am, st);
 				}
 			}
@@ -90,7 +93,7 @@ public class Wings extends Cosmetic {
 	}
 
 	private void feathers(float t, float am, String st) {
-		boolean bird = st.equals("Bird"), hum = st.equals("Hummingbird");
+		boolean bird = st.equals("Bird"), hum = st.equals("Hummingbird"), fire = st.equals("Phoenix");
 		double narrow = hum ? 0.55 : bird ? 0.8 : 1;
 		// tertials + secondaries along the upper arm and forearm
 		int sec = hum ? 5 : 11;
@@ -100,12 +103,12 @@ public class Wings extends Cosmetic {
 			feather(along(f), Math.toRadians(100 - 8.0 * i / sec), len, 0.11 * narrow, 0.000, t, am, 0.35f + 0.3f * i / sec, 0.75f);
 		}
 		// primaries fan out from the hand, longest near the tip
-		int pri = hum ? 9 : bird ? 8 : 10;
+		int pri = hum ? 9 : bird ? 8 : fire ? 13 : 10;
 		for (int i = 0; i < pri; i++) {
 			double r = i / (double) (pri - 1);
 			double f = 2.0 + 0.95 * r;
 			double ang = Math.toRadians(88 - 78 * r);
-			double len = (hum ? 0.62 : 0.5) + (hum ? 0.12 : 0.22) * Math.sin(r * Math.PI * 0.85) + (bird ? 0.08 * r : 0);
+			double len = (hum ? 0.62 : 0.5) + (hum ? 0.12 : 0.22) * Math.sin(r * Math.PI * 0.85) + (bird ? 0.08 * r : 0) + (fire ? 0.3 * r * r : 0); // phoenix: long flame-tipped primaries
 			double w = (bird ? 0.075 : 0.1) * narrow * (1 - 0.3 * r);
 			feather(along(f), ang, len, w, 0.004, t, am, 0.65f + 0.35f * (float) r, bird ? 0.6f : 0.85f);
 		}
@@ -153,6 +156,7 @@ public class Wings extends Cosmetic {
 	// ---------------------------------------------------------------- membrane wings
 
 	private void membrane(float t, float am, boolean dragon) {
+		boolean bare = style.get().equals("Skeletal"); // bones only, no skin
 		double[] sh = {0, 0}, el = {0.3, -0.3}, wr = {0.6, -0.42};
 		double[][] tips = dragon
 				? new double[][] {{1.05, -0.62}, {1.12, -0.2}, {1.0, 0.18}, {0.78, 0.48}, {0.48, 0.66}}
@@ -160,7 +164,7 @@ public class Wings extends Cosmetic {
 		int bone = shade(col(0.2f, am, t), 0.45f), boneHi = shade(col(0.5f, am, t), 0.7f);
 		// membrane panels between fingers with a scalloped trailing edge
 		double[] root = {0.12, 0.42};
-		for (int i = 0; i < tips.length; i++) {
+		for (int i = 0; i < tips.length && !bare; i++) {
 			double[] a = i == 0 ? root : tips[tips.length - i], c = tips[tips.length - i - 1];
 			double mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2;
 			double[] m = {mx + (wr[0] - mx) * 0.28, my + (wr[1] - my) * 0.28}; // edge sags toward the wrist
@@ -171,10 +175,13 @@ public class Wings extends Cosmetic {
 		}
 		// inner panel from shoulder/elbow down to the body
 		int cIn = shade(col(0f, am, t), 0.7f);
-		quad(at(sh[0], sh[1], 0), cIn, at(el[0], el[1], 0), cIn, at(wr[0], wr[1], 0), shade(col(0.1f, am, t), 0.6f), at(root[0], root[1], 0), col(0f, am, t));
-		quad(at(sh[0], sh[1], 0), cIn, at(root[0], root[1], 0), col(0f, am, t), at(0.02, 0.4, 0), cIn, at(0.02, 0.05, 0), cIn);
+		if (!bare) {
+			quad(at(sh[0], sh[1], 0), cIn, at(el[0], el[1], 0), cIn, at(wr[0], wr[1], 0), shade(col(0.1f, am, t), 0.6f), at(root[0], root[1], 0), col(0f, am, t));
+			quad(at(sh[0], sh[1], 0), cIn, at(root[0], root[1], 0), col(0f, am, t), at(0.02, 0.4, 0), cIn, at(0.02, 0.05, 0), cIn);
+		}
 		// bones: arm + fingers, thicker on dragons
 		double r = dragon ? 0.032 : 0.024;
+		if (bare) { bone = 0xFFCFC8B0; boneHi = 0xFFF2EEDD; r = 0.03; }
 		bone(new double[][] {sh, el, wr}, new double[] {r * 1.3, r * 1.15, r}, bone, boneHi);
 		for (double[] tip : tips) bone(new double[][] {wr, tip}, new double[] {r * 0.8, r * 0.25}, bone, boneHi);
 		// claw on the wrist, spikes along a dragon's arm
@@ -199,6 +206,47 @@ public class Wings extends Cosmetic {
 		double[] rr = radii.clone();
 		for (int i = 0; i < rr.length; i++) rr[i] *= k;
 		Draw3D.tube(p, b, w, rr, 6, cs);
+	}
+
+	// ---------------------------------------------------------------- fairy / crystal
+
+	/** Four slender dragonfly-style wings: two long fore wings, two short hind wings, each a veined teardrop. */
+	private void fairy(float t, float am) {
+		double[][] wings = {{0.95, -0.55, 0.24}, {0.7, 0.35, 0.18}}; // length, centre angle (rad), half-width
+		for (int w = 0; w < 2; w++) {
+			double len = wings[w][0], ang = wings[w][1], hw = wings[w][2];
+			int n = 14;
+			double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+			for (int i = 0; i < n; i++) {
+				double f0 = i / (double) n, f1 = (i + 1) / (double) n;
+				double w0 = hw * Math.sin(Math.PI * Math.pow(f0, 0.7)), w1 = hw * Math.sin(Math.PI * Math.pow(f1, 0.7));
+				double[] a = {dx * len * f0, dy * len * f0}, c = {dx * len * f1, dy * len * f1};
+				int c0 = col(f0 * 0.6f + w * 0.4f, am * 0.55f, t), c1 = col(f1 * 0.6f + w * 0.4f, am * 0.4f, t);
+				quad(at(a[0] + nx * w0, a[1] + ny * w0, 0.004 * w), c0, at(c[0] + nx * w1, c[1] + ny * w1, 0.004 * w), c1, at(c[0] - nx * w1, c[1] - ny * w1, 0.004 * w), c1, at(a[0] - nx * w0, a[1] - ny * w0, 0.004 * w), c0);
+				if (i % 3 == 1) { // cross veins
+					int vein = shade(c1 | 0xFF000000, 0.7f);
+					double q = 0.004;
+					quad(at(a[0] + nx * w0, a[1] + ny * w0, 0.006 * w + 0.002), vein, at(a[0] + nx * w0 + dx * q, a[1] + ny * w0 + dy * q, 0.006 * w + 0.002), vein, at(a[0] - nx * w0 + dx * q, a[1] - ny * w0 + dy * q, 0.006 * w + 0.002), vein, at(a[0] - nx * w0, a[1] - ny * w0, 0.006 * w + 0.002), vein);
+				}
+			}
+			double[] tip = {dx * len, dy * len};
+			quad(at(0, 0.012, 0.008), shade(col(0.2f, am, t), 0.6f), at(tip[0], tip[1] + 0.012, 0.008), shade(col(0.6f, am, t), 0.9f), at(tip[0], tip[1] - 0.012, 0.008), shade(col(0.6f, am, t), 0.9f), at(0, -0.012, 0.008), shade(col(0.2f, am, t), 0.6f));
+		}
+	}
+
+	/** Angular crystal shards fanned out from the shoulder: each is a two-tone kite so every shard shows a lit and a shaded facet. */
+	private void crystal(float t, float am) {
+		int n = 9;
+		for (int i = 0; i < n; i++) {
+			double r = i / (double) (n - 1), ang = Math.toRadians(95 - 150 * r + 8 * Math.sin(t * 1.3 + i));
+			double len = (0.5 + 0.5 * Math.sin(Math.PI * (0.15 + 0.7 * r)) + (i % 2 == 0 ? 0.12 : -0.05)) * 0.95, wd = 0.075;
+			double dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+			double bx = 0.04 + 0.1 * r, by = -0.04 + 0.1 * r;
+			double mx = bx + dx * len * 0.55, my = by + dy * len * 0.55;
+			int lit = shade(col(r, am, t), 1.25f), dark = shade(col(r, am, t), 0.6f), tip = shade(col(r + 0.15f, am, t), 1.45f);
+			quad(at(bx, by, 0.003 * i), dark, at(mx + nx * wd, my + ny * wd, 0.003 * i), lit, at(bx + dx * len, by + dy * len, 0.003 * i), tip, at(mx, my, 0.003 * i - 0.004), lit);
+			quad(at(bx, by, 0.003 * i), dark, at(mx, my, 0.003 * i - 0.004), lit, at(bx + dx * len, by + dy * len, 0.003 * i), tip, at(mx - nx * wd, my - ny * wd, 0.003 * i), dark);
+		}
 	}
 
 	// ---------------------------------------------------------------- butterfly

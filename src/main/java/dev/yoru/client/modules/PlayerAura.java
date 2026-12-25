@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 
 /** An aura around your player: Realism (gyroscope rings, orbiting swords, rune circle), Lightning, Flame or Sakura. */
 public class PlayerAura extends Cosmetic {
-	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura", "Butterfly", "Crypto"));
+	private final Setting.Mode style = add(new Setting.Mode("Style", 0, "Realism", "Lightning", "Flame", "Sakura", "Butterfly", "Crypto", "Frost", "Galaxy", "Shadow", "Water"));
 	private final Setting.Mode coin = add(new Setting.Mode("Coin", 0, "Bitcoin", "Ethereum", "Binance"));
 	private final Setting.Num size = add(new Setting.Num("Size", 1.4, 0.6, 2.2, 0.05));
 	private final Setting.Num speed = add(new Setting.Num("Speed", 1, 0.2, 3, 0.1));
@@ -20,7 +20,7 @@ public class PlayerAura extends Cosmetic {
 	private static final double FEET = 1.49, MID = 0.72;
 
 	public PlayerAura() {
-		super("Player Aura", "An aura around you: Realism with spinning rings, orbiting golden swords and a rune circle, crackling Lightning, Flame or Sakura petals.", 0.12f, 0.8f);
+		super("Player Aura", "An aura around you: Realism with spinning rings, orbiting golden swords and a rune circle, crackling Lightning, Flame, Sakura petals, Frost crystals, a Galaxy spiral, Shadow tendrils or Water ripples.", 0.12f, 0.8f);
 	}
 
 	@Override public Part part() { return Part.BODY; }
@@ -36,6 +36,10 @@ public class PlayerAura extends Cosmetic {
 			case "Sakura" -> sakura(p, b, s, t);
 			case "Butterfly" -> butterflies(p, b, s, t);
 			case "Crypto" -> crypto(p, b, s, t);
+			case "Frost" -> frost(p, b, s, t);
+			case "Galaxy" -> galaxy(p, b, s, t);
+			case "Shadow" -> shadow(p, b, s, t);
+			case "Water" -> water(p, b, s, t);
 			default -> realism(p, b, s, t);
 		}
 	}
@@ -236,6 +240,70 @@ public class PlayerAura extends Cosmetic {
 		}
 		Draw3D.fan(p, b, outer, base, rim);
 		Draw3D.fan(p, b, inner, accent, base);
+	}
+
+	// ---------------------------------------------------------------- Frost
+	private void frost(PoseStack.Pose p, VertexConsumer b, double s, float t) {
+		int ice = Render.lerp(col(0.3f, 1, t), 0xFFBFE8FF, 0.65f), deep = Render.lerp(ice, 0xFF2B6FB0, 0.6f);
+		for (int i = 0; i < 8; i++) {
+			double a = t * 0.7 + i * Math.PI / 4, r = (0.62 + 0.1 * (i % 2)) * s;
+			double y = MID - 0.15 * s + Math.sin(t * 1.5 + i * 1.3) * 0.18 * s, x = Math.cos(a) * r, z = Math.sin(a) * r, h = (0.2 + 0.06 * (i % 3)) * s;
+			Draw3D.cone(p, b, x, y, z, x, y - h, z, 0.05 * s, 6, deep, ice);
+			Draw3D.cone(p, b, x, y, z, x, y + h * 0.7, z, 0.05 * s, 6, deep, Render.alpha(ice, 160));
+		}
+		for (int i = 0; i < 26; i++) { // snow drifting down
+			double f = ((t * 0.18 + i * 0.0385) % 1 + 1) % 1, a = i * 2.4 + t * 0.4, r = (0.35 + (i * 13 % 10) / 14.0) * s, sz = 0.012 * s;
+			double x = Math.cos(a) * r, z = Math.sin(a) * r, y = FEET - 1.7 * s * (1 - f);
+			Draw3D.box(p, b, new AABB(x - sz, y - sz, z - sz, x + sz, y + sz, z + sz), Render.alpha(0xFFFFFFFF, (int) (255 * Math.sin(f * Math.PI))));
+		}
+	}
+
+	// ---------------------------------------------------------------- Galaxy
+	private void galaxy(PoseStack.Pose p, VertexConsumer b, double s, float t) {
+		for (int arm = 0; arm < 3; arm++) for (int i = 0; i < 26; i++) {
+			double f = i / 25.0, a = arm * Math.PI * 2 / 3 + i * 0.32 + t * 0.9, r = (0.15 + f * 0.85) * s;
+			double y = MID + Math.sin(a * 2 + t) * 0.07 * s, sz = (0.028 - 0.02 * f) * s, x = Math.cos(a) * r, z = Math.sin(a) * r;
+			int c = Render.alpha(Render.lerp(col(f, 1, t), 0xFFFFFFFF, f < 0.2 ? 0.7f : 0.15f), (int) (255 * (1 - f * 0.55)));
+			Draw3D.box(p, b, new AABB(x - sz, y - sz, z - sz, x + sz, y + sz, z + sz), c);
+		}
+		int core = Render.lerp(col(0f, 1, t), 0xFFFFFFFF, 0.6f); // bright core
+		Draw3D.box(p, b, new AABB(-0.05 * s, MID - 0.05 * s, -0.05 * s, 0.05 * s, MID + 0.05 * s, 0.05 * s), core);
+		sparkles(p, b, s, t, col(0.8f, 1, t), 10);
+	}
+
+	// ---------------------------------------------------------------- Shadow
+	private void shadow(PoseStack.Pose p, VertexConsumer b, double s, float t) {
+		int dark = 0xFF14081F, glow = col(0.6f, 1, t);
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4 + Math.sin(t * 0.6 + i) * 0.25, r = 0.5 * s, h = (1.1 + 0.4 * Math.sin(t * 1.3 + i * 2)) * s;
+			int n = 9;
+			double[][] pts = new double[n][];
+			double[] w1 = new double[n], w2 = new double[n];
+			int[] c1 = new int[n], c2 = new int[n];
+			for (int k = 0; k < n; k++) {
+				double f = k / (n - 1.0), aa = a + Math.sin(t * 2 + i + f * 5) * 0.28 * f, rr = r * (1 - 0.45 * f) + Math.sin(t * 2.4 + i * 1.7 + f * 4) * 0.08 * s * f;
+				pts[k] = new double[] {Math.cos(aa) * rr, FEET - f * h, Math.sin(aa) * rr};
+				w1[k] = 0.05 * s * (1 - f * 0.9); w2[k] = 0.016 * s * (1 - f * 0.8);
+				c1[k] = Render.alpha(dark, (int) (230 * (1 - f * 0.7))); c2[k] = Render.alpha(glow, (int) (200 * (1 - f)));
+			}
+			Draw3D.tube(p, b, pts, w1, 5, c1);
+			Draw3D.tube(p, b, pts, w2, 4, c2);
+		}
+	}
+
+	// ---------------------------------------------------------------- Water
+	private void water(PoseStack.Pose p, VertexConsumer b, double s, float t) {
+		int blue = Render.lerp(col(0.5f, 1, t), 0xFF3FA9F5, 0.6f);
+		for (int k = 0; k < 3; k++) { // ripples spreading over the ground
+			double f = ((t * 0.45 + k / 3.0) % 1 + 1) % 1, r = (0.2 + f * 0.95) * s;
+			int c = Render.alpha(blue, (int) (200 * (1 - f)));
+			Draw3D.ring(p, b, 0, FEET, 0, r - 0.03 * s, r, 48, c, c);
+		}
+		for (int i = 0; i < 30; i++) { // droplets climbing in two spirals
+			double f = i / 30.0, a = t * 1.3 + i * 0.7 + (i % 2) * Math.PI, r = (0.5 + 0.1 * Math.sin(t + i)) * s;
+			double x = Math.cos(a) * r, z = Math.sin(a) * r, y = FEET - f * 1.7 * s, sz = 0.02 * s * (1 - f * 0.4);
+			Draw3D.box(p, b, new AABB(x - sz, y - sz * 1.3, z - sz, x + sz, y + sz * 1.3, z + sz), Render.alpha(Render.lerp(blue, 0xFFFFFFFF, (float) f * 0.5f), (int) (230 * (1 - f * 0.4))));
+		}
 	}
 
 	/** Rotates v around a unit-ish axis by angle (Rodrigues). */

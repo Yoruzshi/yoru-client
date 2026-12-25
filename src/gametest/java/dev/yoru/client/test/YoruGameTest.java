@@ -163,13 +163,13 @@ public class YoruGameTest implements FabricClientGameTest {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			});
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 180 10");
-			String[] styles = {"Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly"};
+			String[] styles = {"Angel", "Bird", "Hummingbird", "Demon", "Dragon", "Butterfly", "Fairy", "Crystal", "Phoenix", "Skeletal"};
 			for (int i = 0; i < styles.length; i++) {
 				final int idx = i;
 				ctx.runOnClient(mc -> {
 					dev.yoru.client.modules.Wings w = (dev.yoru.client.modules.Wings) mod("Wings");
 					w.settings.stream().filter(st -> st.name.equals("Style")).forEach(st -> ((dev.yoru.client.module.Setting.Mode) st).index = idx);
-					w.color.hue = new float[] {0.55f, 0.08f, 0.33f, 0.98f, 0.0f, 0.78f}[idx];
+					w.color.hue = new float[] {0.55f, 0.08f, 0.33f, 0.98f, 0.0f, 0.78f, 0.85f, 0.5f, 0.05f, 0.12f}[idx];
 					w.saturation.value = idx == 0 ? 0.15 : 0.8;
 					mc.player.setYRot(180); mc.player.setYHeadRot(180); mc.player.setYBodyRot(180);
 					mc.player.yBodyRotO = 180; mc.player.yRotO = 180; mc.player.yHeadRotO = 180;
@@ -216,7 +216,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			}
 			// player aura styles, neon chams and weapon chams from the front
 			ctx.runOnClient(mc -> { mod("Capes").setEnabled(false); mod("Player Aura").setEnabled(true); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
-			String[] auras = {"Realism", "Lightning", "Flame", "Sakura"};
+			String[] auras = {"Realism", "Lightning", "Flame", "Sakura", "Butterfly", "Crypto", "Frost", "Galaxy", "Shadow", "Water"};
 			for (int i = 0; i < auras.length; i++) {
 				final int idx = i;
 				ctx.runOnClient(mc -> setMode("Player Aura", "Style", idx));
