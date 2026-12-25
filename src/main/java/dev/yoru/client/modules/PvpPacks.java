@@ -642,11 +642,12 @@ public class PvpPacks extends Module {
 		if (any && !want.equals(built)) {
 			// building copies files out of the zips and bakes the sky tint into huge images: that froze the game for seconds when done on the render thread
 			building = true;
+			Path stage = FabricLoader.getInstance().getGameDir().resolve("yoru_mix_build"); // outside resourcepacks: the live mix is never half-written while the game has it loaded
 			Thread t = new Thread(() -> {
 				boolean ok = true;
-				try { build(dir, want); } catch (Exception e) { ok = false; YoruClient.LOG.warn("PvP Packs: could not build the mix", e); }
+				try { build(stage, want); } catch (Exception e) { ok = false; YoruClient.LOG.warn("PvP Packs: could not build the mix", e); }
 				boolean good = ok;
-				mc.execute(() -> { building = false; if (good) finish(any, true); });
+				mc.execute(() -> { building = false; if (good && swap(stage, dir)) finish(any, true); });
 			}, "yoru-pack-build");
 			t.setDaemon(true);
 			t.start();
@@ -656,6 +657,26 @@ public class PvpPacks extends Module {
 	}
 
 	private volatile boolean building;
+
+	private static void deleteTree(Path dir) throws IOException {
+		if (Files.exists(dir)) try (Stream<Path> s = Files.walk(dir)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
+	}
+
+	/** Replaces the live mix with the finished build in one step on the main thread, right before the reload. False (old mix kept) if the files are locked. */
+	private static boolean swap(Path stage, Path live) {
+		Path old = stage.resolveSibling("yoru_mix_old");
+		try {
+			deleteTree(old);
+			if (Files.exists(live)) Files.move(live, old); // a rename: if it fails the old mix is still intact
+			Files.move(stage, live);
+			deleteTree(old);
+			return true;
+		} catch (IOException | RuntimeException e) {
+			YoruClient.LOG.warn("PvP Packs: could not swap in the new mix", e);
+			try { if (!Files.exists(live) && Files.exists(old)) Files.move(old, live); } catch (IOException ignored) {}
+			return false;
+		}
+	}
 
 	private void finish(boolean any, boolean changed) {
 		List<String> rp = mc.options.resourcePacks;

@@ -63,7 +63,7 @@ public abstract class Module {
 		if (on) onEnable(); else onDisable();
 	}
 
-	public void toggle() { setEnabled(!enabled); }
+	public void toggle() { setEnabled(!enabled); dev.yoru.client.Config.save(); } // saved right away so a crash does not lose the switch
 
 	/** Only allowed in singleplayer (combat / base finding tools). */
 	public boolean singleplayerOnly() { return false; }
