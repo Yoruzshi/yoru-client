@@ -320,6 +320,17 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.getInput().typeChars("fre");
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("18_menu_search_typed");
+			ctx.setScreen(() -> new ClickGui().tab(8));
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("18b_hoshi_space");
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] Space: sessions={} days={} servers={} today={}ms", dev.yoru.client.Space.SESSIONS.size(), dev.yoru.client.Space.DAYS, dev.yoru.client.Space.SERVERS, dev.yoru.client.Space.dayMs(java.time.LocalDate.now().toEpochDay())));
+			ctx.setScreen(() -> new ClickGui().tab(4));
+			ctx.waitTicks(15);
+			ctx.takeScreenshot("18c_configs");
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, null)); // back to the state the key-capture test below expects
+			ctx.waitTicks(10);
+			ctx.getInput().typeChars("fre");
+			ctx.waitTicks(10);
 			ctx.runOnClient(mc -> setMode("Themes", "Module columns", 0));
 			// keybind capture: arm the menu's capture for Fullbright, then press a real letter key
 			ctx.runOnClient(mc -> {

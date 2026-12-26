@@ -114,6 +114,7 @@ public class ClickGui extends Screen {
 			case 5 -> view = View.SETTINGS;
 			case 6 -> view = View.FONTS;
 			case 7 -> { category = Category.SKY; expanded = dev.yoru.client.modules.SkyPacks.INSTANCE; view = View.CATEGORY; }
+			case 8 -> view = View.SPACE;
 			default -> view = View.HOME;
 		}
 		return this;
