@@ -16,6 +16,8 @@ MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling", "imm
         "nuit", "nuit-interop",
         # re-added at the user's request (their final list): chunk gen/loading, extra culling, async particles, cloth-config library
         "c2me-fabric", "moreculling", "cloth-config",
+        # from the user's own 240 fps list: cached Enum.values() (less garbage) and HUD updates spread over several frames
+        "jasione", "gnetum",
         # referenced by Modrinth project id (the fetch endpoint takes either)
         "TjSm1wrD",  # modernfix
         "AtOSAunf",  # obe
