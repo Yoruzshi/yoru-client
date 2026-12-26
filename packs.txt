@@ -1,0 +1,163 @@
+=== Aurora Night.zip
+=== BestSaturation.zip
+assets/minecraft/textures/item/totem_of_undying.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/chainmail.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/copper.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/diamond.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/gold.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/leather.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/leather_overlay.png
+assets/minecraft/textures/entity/equipment/humanoid_leggings/netherite.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/chainmail.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/copper.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/diamond.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/gold.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/leather.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/leather_overlay.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/netherite.png
+assets/minecraft/textures/entity/equipment/humanoid_baby/turtle_scute.png
+assets/minecraft/textures/entity/equipment/humanoid/chainmail.png
+assets/minecraft/textures/entity/equipment/humanoid/copper.png
+assets/minecraft/textures/entity/equipment/humanoid/diamond.png
+assets/minecraft/textures/entity/equipment/humanoid/gold.png
+assets/minecraft/textures/entity/equipment/humanoid/leather.png
+assets/minecraft/textures/entity/equipment/humanoid/leather_overlay.png
+assets/minecraft/textures/entity/equipment/humanoid/netherite.png
+assets/minecraft/textures/entity/equipment/humanoid/turtle_scute.png
+=== Blades Of Majestica.zip
+assets/minecraft/textures/item/steelsword.png
+assets/minecraft/textures/item/epicsword.png
+assets/minecraft/textures/item/moltensword.png
+assets/minecraft/textures/item/swords/netherite_sword.png
+assets/minecraft/textures/item/herosword.png
+assets/minecraft/textures/item/legendarysword.png
+assets/minecraft/textures/item/fallengodsword.png
+assets/minecraft/textures/item/ancient_royal_greatsword.png
+assets/minecraft/textures/item/carian_sword.png
+assets/minecraft/textures/item/cyber_sword.png
+assets/minecraft/textures/item/demonlordsword.png
+assets/minecraft/textures/item/divine_axe_rhitta.png
+assets/minecraft/textures/item/powerfusesword.png
+assets/minecraft/textures/item/sculk_sword.png
+assets/minecraft/textures/item/death_name_sword.png
+assets/minecraft/textures/item/floral_longsword.png
+assets/minecraft/textures/item/longsword.png
+assets/minecraft/textures/item/unique_longsword_dull.png
+assets/minecraft/textures/item/unique_longsword_holy.png
+assets/minecraft/textures/item/unique_longsword_holy_layer_32x32.png
+assets/minecraft/textures/item/unique_longsword_holy_layer_32x32.png.mcmeta
+assets/minecraft/items/copper_axe.json
+assets/minecraft/items/copper_pickaxe.json
+assets/minecraft/items/copper_sword.json
+assets/minecraft/items/diamond_axe.json
+assets/minecraft/items/diamond_pickaxe.json
+assets/minecraft/items/diamond_sword.json
+assets/minecraft/items/golden_axe.json
+assets/minecraft/items/golden_pickaxe.json
+assets/minecraft/items/golden_sword.json
+assets/minecraft/items/iron_axe.json
+assets/minecraft/items/iron_pickaxe.json
+assets/minecraft/items/iron_sword.json
+assets/minecraft/items/netherite_axe.json
+assets/minecraft/items/netherite_pickaxe.json
+assets/minecraft/items/netherite_sword.json
+assets/minecraft/items/stone_axe.json
+assets/minecraft/items/stone_pickaxe.json
+assets/minecraft/items/stone_sword.json
+assets/minecraft/items/wooden_axe.json
+assets/minecraft/items/wooden_pickaxe.json
+assets/minecraft/items/wooden_sword.json
+assets/minecraft/models/item/ancient_royal_great_sword.json
+assets/minecraft/models/item/cariansword.json
+assets/minecraft/models/item/cybersword.json
+assets/minecraft/models/item/death_knight_sword.json
+assets/minecraft/models/item/demonlordsword.json
+assets/minecraft/models/item/epicsword.json
+assets/minecraft/models/item/fallengodsword.json
+assets/minecraft/models/item/floral_longsword.json
+assets/minecraft/models/item/herosword.json
+assets/minecraft/models/item/holymoonlightsword.json
+assets/minecraft/models/item/legendarysword.json
+assets/minecraft/models/item/longsword.json
+assets/minecraft/models/item/moltensword.json
+assets/minecraft/models/item/powerfusesword.json
+assets/minecraft/models/item/sculksword.json
+assets/minecraft/models/item/steelsword.json
+assets/minecraft/models/item/toxic_longsword.json
+assets/minecraft/models/item/crucible_sword.json
+=== Blue Hour.zip
+=== Candy Clouds.zip
+=== Clean Deepslate.zip
+=== Cozy Dusk.zip
+=== FrostGlass_Christmas_v5.0.zip
+=== Golden Hour.zip
+=== Hoshi_Knives.zip
+=== Low Shield.zip
+=== LowOnFire v26.2§8.zip
+=== Nebula.zip
+=== Potato_Pack.zip
+assets/minecraft/textures/models/armor/chainmail_layer_2.png
+assets/minecraft/textures/models/armor/iron_layer_2.png
+assets/minecraft/textures/models/armor/leather_layer_1.png
+assets/minecraft/textures/models/armor/leather_layer_2.png
+assets/minecraft/textures/models/armor/diamond_layer_2.png
+assets/minecraft/textures/models/armor/diamond_layer_1.png
+assets/minecraft/textures/models/armor/netherite_layer_2.png
+assets/minecraft/textures/models/armor/gold_layer_2.png
+assets/minecraft/textures/models/armor/leather_layer_2_overlay.png
+assets/minecraft/textures/models/armor/iron_layer_1.png
+assets/minecraft/textures/models/armor/gold_layer_1.png
+assets/minecraft/textures/models/armor/netherite_layer_1.png
+assets/minecraft/textures/models/armor/turtle_layer_1.png
+assets/minecraft/textures/models/armor/leather_layer_1_overlay.png
+assets/minecraft/textures/models/armor/chainmail_layer_1.png
+=== Spunky Pack Classic.zip
+assets/minecraft/models/item/totem_of_undying.json
+--- assets/minecraft/models/item/totem_of_undying.json
+{
+    "comments": "Pop reducer by pycat#6987",
+    "parent": "item/smaller_util",
+    "textures": {
+        "layer0": "item/totem_of_undying"
+    },
+      "display": {
+        "fixed": {
+            "rotation": [ 0, 180, 0 ],
+            "translation": [ 0, -4, 0 ],
+            "scale": [ 0.2, 0.2, 0.2 ]
+        }
+  }
+}
+
+=== Starfall.zip
+=== Totem_Santa_Hat.zip
+assets/minecraft/textures/item/totem_of_undying.png
+=== Totems_Grayscale_Pack_2.0.zip
+assets/minecraft/textures/item/totem_of_undying.png
+=== Vanilla_CPVP_FPS.zip
+assets/minecraft/models/item/totem_of_undying.json
+assets/minecraft/textures/item/totem_of_undying.png.mcmeta
+--- assets/minecraft/models/item/totem_of_undying.json
+{
+    "parent": "item/smaller_util",
+    "textures": {
+        "layer0": "item/totem_of_undying"
+    },
+      "display": {
+        "fixed": {
+            "rotation": [ 0, 180, 0 ],
+            "translation": [ 0, 0, 0 ],
+            "scale": [ 0.25, 0.25, 0.25 ]
+        }
+  }
+}
+
+=== shorterswords.zip
+assets/minecraft/textures/item/copper_sword.png
+assets/minecraft/textures/item/diamond_sword.png
+assets/minecraft/textures/item/golden_sword.png
+assets/minecraft/textures/item/iron_sword.png
+assets/minecraft/textures/item/netherite_sword.png
+assets/minecraft/textures/item/stone_sword.png
+assets/minecraft/textures/item/wooden_sword.png
+=== §3Fresh §bWeapons & Tools.zip
