@@ -41,7 +41,7 @@ import net.minecraft.resources.Identifier;
  * module cards open in place to show their settings.
  */
 public class ClickGui extends Screen {
-	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS, FONTS }
+	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS, FONTS, SPACE }
 
 	private static final int W = 520, H = 326, SIDE = 118;
 	// palette
@@ -233,6 +233,7 @@ public class ClickGui extends Screen {
 				case CONFIGS -> configs(g, mx, my, y0, mx1, mx2);
 				case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
 				case FONTS -> fonts(g, mx, my, y0, mx1, mx2);
+				case SPACE -> space(g, mx, my, y0, mx1, mx2);
 				case PVP -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; category(g, mx, my, x0, y0, mx1, mx2); }
 			}
 		} catch (Throwable t) {
@@ -293,8 +294,8 @@ public class ClickGui extends Screen {
 		avatar(g, x0 + 12, py + 2, 20);
 		String name = minecraft.getUser().getName();
 		tb(g, trim(name, SIDE - 46), x0 + 38, py + 3, TEXT);
-		t(g, "View profile", x0 + 38, py + 13, DIM);
-		areas.add(new Area(x0 + 8, py, x0 + SIDE - 8, py + 24, (b, xx, yy) -> go(View.HOME)));
+		t(g, "Hoshi Space", x0 + 38, py + 13, DIM);
+		areas.add(new Area(x0 + 8, py, x0 + SIDE - 8, py + 24, (b, xx, yy) -> go(View.SPACE)));
 	}
 
 	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
@@ -936,6 +937,115 @@ public class ClickGui extends Screen {
 		tb(g, "Theme", x1 + 12, y + 9, TEXT);
 		t(g, "Accent color and panel style live in Client › Themes.", x1 + 12, y + 22, SUB);
 		button(g, mx, my, x2 - 80, y + 12, "Open", () -> { category = Category.CLIENT; expanded = Theme.INSTANCE; go(View.CATEGORY); });
+	}
+
+	// ---------------------------------------------------------------- Hoshi Space (profile + real playtime records from dev.yoru.client.Space)
+	private java.time.YearMonth spaceMonth = java.time.YearMonth.now();
+	private float spaceSpin;
+
+	private static String hoursShort(long ms) { return ms < 60000 ? "" : ms < 3600000 ? ms / 60000 + "m" : String.format("%.1fh", ms / 3600000.0); }
+
+	private void space(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
+		int top = header(g, mx, my, y0, x1, x2, "Hoshi Space", "Your time in Minecraft, saved on this computer", false);
+		int bottom = y0 + H - 12, b1 = top + 122, p2 = x1 + 104;
+
+		// rotating 3D skin (the real player through the entity renderer, so cosmetics show)
+		card(g, x1, top, p2, b1);
+		String name = minecraft.getUser().getName();
+		if (minecraft.player != null) {
+			int sw = p2 - x1 - 16, ex0 = Math.round((x1 + 8) * s), ey0 = Math.round((top + 6) * s), ex1 = Math.round((x1 + 8 + sw) * s), ey1 = Math.round((b1 - 22) * s);
+			try {
+				var st = (net.minecraft.client.renderer.entity.state.LivingEntityRenderState) minecraft.getEntityRenderDispatcher().extractEntity(minecraft.player, 1.0F);
+				st.shadowPieces.clear(); st.outlineColor = 0; st.displayFireAnimation = false; st.nameTag = null;
+				spaceSpin = (spaceSpin + 1.2f) % 360f;
+				st.bodyRot = 180f + spaceSpin; st.yRot = 0f; st.xRot = 0f;
+				float scale = (ey1 - ey0) / (Math.max(0.5f, st.boundingBoxHeight) * 1.25f) * 0.85f;
+				g.entity(st, scale, new org.joml.Vector3f(0, st.boundingBoxHeight / 2f, 0), new org.joml.Quaternionf().rotateZ((float) Math.PI), new org.joml.Quaternionf(), ex0, ey0, ex1, ey1);
+			} catch (RuntimeException e) { avatar(g, (x1 + p2) / 2 - 22, top + 26, 44); }
+		} else avatar(g, (x1 + p2) / 2 - 22, top + 26, 44);
+		g.centeredText(font, Component.literal(trim(name, p2 - x1 - 12)).withStyle(UI), (x1 + p2) / 2, b1 - 14, TEXT);
+
+		// headline numbers
+		int c1 = p2 + 8;
+		card(g, c1, top, x2, b1);
+		var now = java.time.YearMonth.now();
+		String best = dev.yoru.client.Space.topServer();
+		String[][] rows = {
+			{"Time with Hoshi", dev.yoru.client.Stats.fmt(dev.yoru.client.Stats.totalMs)},
+			{"This month", dev.yoru.client.Stats.fmt(dev.yoru.client.Space.monthMs(now))},
+			{"Days played this month", String.valueOf(dev.yoru.client.Space.monthDays(now))},
+			{"Streak (best)", dev.yoru.client.Space.currentStreak() + " d  (" + dev.yoru.client.Space.bestStreak() + ")"},
+			{"Longest session", dev.yoru.client.Stats.fmt(dev.yoru.client.Space.longestSession())},
+			{"Sessions", String.valueOf(dev.yoru.client.Stats.sessions)},
+			{"Most played", best == null ? "-" : trim(best, 120)},
+		};
+		for (int i = 0; i < rows.length; i++) {
+			int ry = top + 9 + i * 15;
+			t(g, rows[i][0], c1 + 10, ry, SUB);
+			tr(g, rows[i][1], x2 - 10, ry, TEXT);
+		}
+
+		// scrolling part: calendar, month comparison, servers
+		int sy0 = b1 + 8;
+		g.enableScissor(x1 - 2, sy0, x2 + 2, bottom);
+		int y = sy0 - (int) scroll;
+		var ym = spaceMonth;
+		int offset = ym.atDay(1).getDayOfWeek().getValue() - 1, rowsN = (offset + ym.lengthOfMonth() + 6) / 7, calH = 38 + rowsN * 24 + 6;
+		card(g, x1, y, x2, y + calH);
+		String label = ym.getMonth().getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH) + " " + ym.getYear();
+		tb(g, label, x1 + 10, y + 8, TEXT);
+		if (y + 4 > sy0 - 12 && y + 4 < bottom - 12) {
+			int bx = button(g, mx, my, x2 - 12 - 2 * 30 - 4, y + 4, "<", () -> spaceMonth = spaceMonth.minusMonths(1));
+			button(g, mx, my, bx + 4, y + 4, ">", () -> { if (spaceMonth.isBefore(java.time.YearMonth.now())) spaceMonth = spaceMonth.plusMonths(1); });
+		}
+		int cw = (x2 - x1 - 20) / 7;
+		String[] wd = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+		for (int i = 0; i < 7; i++) t(g, wd[i], x1 + 10 + i * cw + (cw - 3 - w(wd[i])) / 2, y + 24, DIM);
+		long todayDay = java.time.LocalDate.now().toEpochDay();
+		String hover = null;
+		for (int d = 1; d <= ym.lengthOfMonth(); d++) {
+			int col = (offset + d - 1) % 7, row = (offset + d - 1) / 7, cx = x1 + 10 + col * cw, cy = y + 36 + row * 24;
+			long day = ym.atDay(d).toEpochDay(), ms = dev.yoru.client.Space.dayMs(day);
+			float k = Math.min(1f, ms / (3 * 3600000f));
+			Render.round(g, cx, cy, cx + cw - 3, cy + 21, 4, ms >= 60000 ? accent(45 + (int) (150 * k)) : 0x14FFFFFF);
+			if (day == todayDay) Render.outline(g, cx, cy, cx + cw - 3, cy + 21, 4, accent(255));
+			t(g, String.valueOf(d), cx + 3, cy + 2, ms >= 60000 ? TEXT : DIM);
+			String hs = hoursShort(ms);
+			if (!hs.isEmpty()) t(g, hs, cx + 3, cy + 11, TEXT);
+			if (my >= sy0 && my < bottom && Render.hover(mx, my, cx, cy, cx + cw - 3, cy + 21)) hover = ym.atDay(d) + "  -  " + (ms < 60000 ? "no play" : dev.yoru.client.Stats.fmt(ms));
+		}
+		if (hover != null) tr(g, hover, x2 - 12 - 2 * 30 - 10, y + 9, SUB);
+		y += calH + 8;
+
+		// this month vs the one before
+		var prev = ym.minusMonths(1);
+		long a = dev.yoru.client.Space.monthMs(ym), b = dev.yoru.client.Space.monthMs(prev);
+		int da = dev.yoru.client.Space.monthDays(ym), db = dev.yoru.client.Space.monthDays(prev);
+		card(g, x1, y, x2, y + 50);
+		t(g, "VS PREVIOUS MONTH", x1 + 10, y + 8, DIM);
+		t(g, "Time  " + dev.yoru.client.Stats.fmt(a) + "  (" + (a >= b ? "+" : "-") + dev.yoru.client.Stats.fmt(Math.abs(a - b)) + " vs " + dev.yoru.client.Stats.fmt(b) + ")", x1 + 10, y + 21, TEXT);
+		t(g, "Days  " + da + "  (" + (da >= db ? "+" : "-") + Math.abs(da - db) + " vs " + db + ")", x1 + 10, y + 33, TEXT);
+		y += 58;
+
+		// time per server
+		var list = dev.yoru.client.Space.serversByTime();
+		int shown = Math.min(6, list.size()), srvH = 26 + Math.max(1, shown) * 20;
+		card(g, x1, y, x2, y + srvH);
+		t(g, "TIME PER SERVER", x1 + 10, y + 8, DIM);
+		if (list.isEmpty()) t(g, "Nothing recorded yet. Join a world or a server.", x1 + 10, y + 24, SUB);
+		long max = list.isEmpty() ? 1 : Math.max(1, list.get(0).getValue());
+		boolean leak = dev.yoru.client.modules.AntiLeak.INSTANCE != null && dev.yoru.client.modules.AntiLeak.INSTANCE.isEnabled();
+		for (int i = 0; i < shown; i++) {
+			int ry = y + 22 + i * 20;
+			t(g, leak && !list.get(i).getKey().equals("Singleplayer") ? "•••" : trim(list.get(i).getKey(), x2 - x1 - 90), x1 + 10, ry, TEXT);
+			tr(g, dev.yoru.client.Stats.fmt(list.get(i).getValue()), x2 - 10, ry, SUB);
+			Render.round(g, x1 + 10, ry + 10, x2 - 10, ry + 13, 1, 0x18FFFFFF);
+			Render.round(g, x1 + 10, ry + 10, x1 + 10 + Math.max(4, (int) ((x2 - x1 - 20) * (list.get(i).getValue() / (double) max))), ry + 13, 1, accent(255));
+		}
+		y += srvH + 6;
+		g.disableScissor();
+		int content = y + (int) scroll - sy0;
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - sy0))));
 	}
 
 	// ---------------------------------------------------------------- fonts

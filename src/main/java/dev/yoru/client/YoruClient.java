@@ -45,9 +45,10 @@ public class YoruClient implements ClientModInitializer {
 		Fonts.init();
 		PackFixer.runAsync();
 		Stats.init();
+		Space.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(YoruClient::tick);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> { Config.save(); Stats.save(); });
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> { Config.save(); Stats.save(); Space.stop(); });
 		// also save every 30 s: closing the game from the launcher / a crash skipped the save, so toggles and settings were lost
 		int[] autosave = {0};
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (mc.options != null && ++autosave[0] % 600 == 0) Config.save(); });
@@ -96,6 +97,7 @@ public class YoruClient implements ClientModInitializer {
 		while (cycleTotemKey.consumeClick())
 			if (dev.yoru.client.modules.PvpPacks.INSTANCE != null) dev.yoru.client.modules.PvpPacks.INSTANCE.cycleTotem();
 		Stats.tick();
+		Space.tick(mc);
 		if (mc.level != null && mc.level.getGameTime() % 1200 == 0) Stats.save(); // every ~60s
 
 		boolean singleplayer = mc.hasSingleplayerServer();
