@@ -324,20 +324,19 @@ public class YoruTitleScreen extends Screen {
 	private net.minecraft.client.gui.components.PlayerSkinWidget skin;
 	private final float[] hover = new float[ITEMS.length];
 
-	private static final String[] SUBS = {"Jump back into a world", "Servers & LAN", "Browse installed mods", "Modules, themes & skins", "Minecraft options", "Close the game"};
+	private static final String[] SUBS = {"Your worlds", "Servers & LAN", "Installed mods", "Modules & skins", "Options", "Exit game"};
 
-	/** Menu column: logo, then glass buttons, centred between the screen edge and the character (mirrored with it). */
+	/** Menu: logo, then a 3 x 2 grid of cozy glass cards, centred between the screen edge and the character (mirrored with it). */
 	private int colCx() { return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)); }
-	private int colW() { return Math.min(210, (int) (width * 0.36f)); }
-	private int step() { return Math.max(22, Math.min(38, (height - 95) / 5)); }
-	private int small() { return Math.max(18, step() - 10); } // the Settings / Quit row
+	private int colW() { return Math.min(300, (int) (width * 0.46f)); }
+	private int cw() { return (colW() - 12) / 3; }
+	private int ch() { return Math.max(34, Math.min(54, (height - 120) / 3)); }
 	private int logoH() { return Math.max(36, Math.min(80, height * 6 / 25)); }
-	private int top() { return Math.max(6, (height - (logoH() + 16 + 4 * step() + 4 + small())) / 2); }
-	private int itemY(int i) { return top() + logoH() + 16 + (i < 4 ? i * step() : 4 * step() + 4); }
-	private int itemH(int i) { return i < 4 ? step() - 4 : small(); }
-	/** The first four are full width; Settings and Quit sit side by side underneath. */
-	private int itemX1(int i) { return i < 4 ? itemX() : i == 4 ? itemX() : itemX() + colW() / 2 + 3; }
-	private int itemX2(int i) { return i < 4 ? itemX() + colW() : i == 4 ? itemX() + colW() / 2 - 3 : itemX() + colW(); }
+	private int top() { return Math.max(6, (height - (logoH() + 16 + 2 * ch() + 6 + 30)) / 2); }
+	private int itemY(int i) { return top() + logoH() + 16 + (i / 3) * (ch() + 6); }
+	private int itemH(int i) { return ch(); }
+	private int itemX1(int i) { return itemX() + (i % 3) * (cw() + 6); }
+	private int itemX2(int i) { return itemX1(i) + cw(); }
 	private int itemX() { return colCx() - colW() / 2; }
 
 	private void addSkin() {
@@ -375,13 +374,13 @@ public class YoruTitleScreen extends Screen {
 
 		// logo, version, then the glass buttons
 		int cx = colCx() + (int) ((1 - ease) * -20), lh = logoH();
-		if (Logo.hasFull()) { if (ease > 0.5f) Logo.drawFull(g, cx - Logo.fullWidth(lh) / 2, top(), lh); }
+		if (Logo.hasFull()) { if (ease > 0.5f) interactiveLogo(g, cx, lh, mx, my, now); }
 		else g.centeredText(font, Component.literal("Hoshi Client").withStyle(BIG), cx, top() + lh / 2 - 4, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))));
 		g.centeredText(font, Component.literal("Minecraft 26.4").withStyle(UI), cx, top() + lh + 2, Render.alpha(0xC8C6D2, Math.max(5, (int) (200 * ease))));
 
 		for (int i = 0; i < ITEMS.length; i++) {
 			float d = Math.max(0, Math.min(1, (in * 900 - 120 - i * 70) / 450f));
-			int bh = itemH(i), iy = itemY(i), x1 = itemX1(i) + (cx - colCx()) + (int) ((1 - d) * -24), x2 = x1 + itemX2(i) - itemX1(i);
+			int bh = itemH(i), iy = itemY(i), x1 = itemX1(i) + (cx - colCx()), x2 = x1 + cw();
 			boolean hov = Render.hover(mx, my, x1, iy, x2, iy + bh);
 			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.25f;
 			int a1 = Math.max(5, (int) (255 * d)), r = Math.min(bh / 2, 12);
@@ -394,10 +393,14 @@ public class YoruTitleScreen extends Screen {
 			Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFF1E1822, 0xFFFFFFFF, hover[i] * 0.22f), (int) ((140 + 60 * hover[i]) * d)));
 			Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((38 + 60 * hover[i]) * d)));
 			}
-			boolean sub = i < 4 && bh >= 25; // two lines need room (GUI units); otherwise the title is centred alone
-			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), i < 4 ? x1 + 14 : x1 + (x2 - x1 - font.width(ITEMS[i])) / 2, sub ? iy + 3 : iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
-			if (sub) g.text(font, Component.literal(SUBS[i]).withStyle(UI), x1 + 14, iy + 13, Render.alpha(0xB4B2C0, (int) (200 * d)), false);
-			if (i < 4) g.text(font, Component.literal("\u203a").withStyle(BOLD), x2 - 16 + (int) (hover[i] * 3), iy + (bh - 9) / 2, Render.alpha(Theme.INSTANCE.accent(255, i * 0.08f), (int) (150 * d + 100 * hover[i])), false);
+			int lift = (int) (hover[i] * 2);
+			int tw = font.width(Component.literal(ITEMS[i]).withStyle(BOLD)), mid = (x1 + x2) / 2, ty = iy - lift + (bh >= 40 ? bh / 2 - 11 : bh / 2 - 8);
+			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), mid - tw / 2, ty, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
+			String sb = SUBS[i];
+			g.text(font, Component.literal(sb).withStyle(UI), mid - font.width(Component.literal(sb).withStyle(UI)) / 2, ty + 12, Render.alpha(0xB4B2C0, (int) (190 * d)), false);
+			// a little star-coloured underline that grows from the middle on hover
+			int half = (int) ((x2 - x1) / 2f * 0.7f * hover[i]);
+			g.fill(mid - half, iy - lift + bh - 4, mid + half, iy - lift + bh - 3, Theme.INSTANCE.accent((int) (230 * d), i * 0.12f));
 		}
 
 		int pby = height - 26;
@@ -420,10 +423,45 @@ public class YoruTitleScreen extends Screen {
 		if (!introDone) loadingFade(g, now);
 	}
 
-	private void ellipse(GuiGraphicsExtractor g, float cx, float cy, float rx, float ry, int color) {
-		for (int y = (int) -ry; y <= ry; y++) {
-			int half = (int) (rx * Math.sqrt(Math.max(0, 1 - (y / ry) * (y / ry))));
-			g.fill((int) cx - half, (int) cy + y, (int) cx + half, (int) cy + y + 1, color);
+	// ---- interactive logo: it leans toward the mouse, glows and sparkles when hovered, and bursts into stars when clicked
+	private final java.util.List<float[]> burst = new java.util.ArrayList<>(); // x, y, vx, vy, born(ms)
+	private float logoHover; // eased 0..1
+
+	private boolean overLogo(double mx, double my) {
+		int lh = logoH(), lw = Logo.fullWidth(lh), cx = colCx();
+		return Render.hover(mx, my, cx - lw / 2, top(), cx + lw / 2, top() + lh);
+	}
+
+	private void interactiveLogo(GuiGraphicsExtractor g, int cx, int lh, int mx, int my, long now) {
+		boolean hov = overLogo(mx, my);
+		logoHover += ((hov ? 1 : 0) - logoHover) * 0.18f;
+		float lean = Math.max(-1, Math.min(1, (mx - cx) / (width * 0.5f))), lift = Math.max(-1, Math.min(1, (my - top()) / (height * 0.5f)));
+		float k = 1 + 0.05f * logoHover, bob = (float) Math.sin(now / 1100.0) * 1.2f, ly = top() + lh / 2f;
+		if (logoHover > 0.02f) // soft halo behind the logo
+			for (int i = 3; i >= 1; i--) Render.round(g, cx - Logo.fullWidth(lh) / 2 - i * 4, top() - i * 3, cx + Logo.fullWidth(lh) / 2 + i * 4, top() + lh + i * 3, 18 + i * 4, Render.alpha(0xB9A8FF, (int) (14 * logoHover)));
+		g.pose().pushMatrix();
+		g.pose().translate(cx + lean * 4, ly + bob + lift * 2);
+		g.pose().rotate(lean * 0.025f);
+		g.pose().scale(k, k);
+		Logo.drawFull(g, -Logo.fullWidth(lh) / 2, -lh / 2, lh);
+		g.pose().popMatrix();
+		if (logoHover > 0.05f) // sparkles orbit the logo while hovered
+			for (int i = 0; i < 5; i++) {
+				double ang = now / 1400.0 + i * Math.PI * 2 / 5;
+				star(g, cx + (float) Math.cos(ang) * Logo.fullWidth(lh) * 0.5f, ly + (float) Math.sin(ang * 1.3) * lh * 0.55f, 2.5f + i % 2, now + i * 300L, (int) (230 * logoHover));
+			}
+		burst.removeIf(b -> now - b[4] > 1400);
+		for (float[] b : burst) {
+			float age = (now - b[4]) / 1000f, x = b[0] + b[2] * age * 60, y = b[1] + b[3] * age * 60 + 90 * age * age;
+			star(g, x, y, 3 + (int) (b[4] % 3), now, (int) (255 * Math.max(0, 1 - age / 1.4f)));
+		}
+	}
+
+	private void logoBurst(long now) {
+		int cx = colCx(), lh = logoH();
+		for (int i = 0; i < 16; i++) {
+			double a = Math.PI * 2 * i / 16 + Math.random() * 0.3, sp = 0.6 + Math.random() * 1.1;
+			burst.add(new float[] {cx, top() + lh / 2f, (float) Math.cos(a) * (float) sp, (float) Math.sin(a) * (float) sp - 0.5f, now + i});
 		}
 	}
 
@@ -439,18 +477,6 @@ public class YoruTitleScreen extends Screen {
 			int a = (int) (Math.sin(life * Math.PI) * 200 * ease);
 			star(g, x, y, 3 + i % 3, now + i * 400L, a);
 		}
-	}
-
-	/** Yoru's 🌑 moon mark: a dark full moon with a softly animated accent rim and crater details. */
-	private void flower(GuiGraphicsExtractor g, float cx, float cy, float r, long now, float alpha) {
-		if (alpha < 0.05f) return;
-		int a = Math.max(0, Math.min(255, (int) (255 * alpha)));
-		float pulse = 1f + 0.035f * (float) Math.sin(now / 900.0);
-		int outer = (int) (r * pulse);
-		disc(g, cx, cy, outer, Theme.INSTANCE.accent(a, 0));
-		disc(g, cx, cy, Math.max(1, outer - 2), Render.alpha(0x090B14, a));
-		ellipse(g, cx - r * .27f, cy - r * .22f, r * .16f, r * .11f, Render.alpha(0x343747, (int) (a * .62f)));
-		ellipse(g, cx + r * .25f, cy + r * .18f, r * .10f, r * .08f, Render.alpha(0x343747, (int) (a * .48f)));
 	}
 
 	/** Four-point star logo made of tapered bars, gently turning. */
@@ -471,75 +497,13 @@ public class YoruTitleScreen extends Screen {
 		g.pose().popMatrix();
 	}
 
-	/** Our loading screen fading away by itself, revealing the menu. */
+	/** The Starlight splash fading away by itself, revealing the menu. */
 	private void loadingFade(GuiGraphicsExtractor g, long now) {
-		String mode = MainMenu.INSTANCE.intro.get();
-		float t = (now - introStart) / 1000f, dur = mode.equals("Sakura bloom") ? 2.4f : mode.equals("Crimson Eye") ? 2.2f : mode.equals("Hologram") ? 2.1f : 1.3f;
+		float t = (now - introStart) / 1000f, dur = 1.8f;
 		if (t > dur) { finishIntro(); return; }
 		float a = Math.max(0, Math.min(1, 1 - (t - dur * 0.35f) / (dur * 0.65f)));
-		g.fill(0, 0, width, height, Render.alpha(0x07060C, (int) (255 * a)));
-		if (mode.equals("Sakura bloom")) petals(g, now);
-		if (mode.equals("Crimson Eye")) { crimsonEye(g, now, t, dur, a); return; }
-		if (mode.equals("Hologram")) { hologram(g, now, t, dur, a); return; }
-		flower(g, width / 2f, height / 2f - 10, 18 + 6 * (1 - a), now, a);
-		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), width / 2, height / 2 + 16, Render.alpha(0xFFFFFF, (int) (255 * a)));
+		Splash.draw(g, width, height, -1, now - introStart, a);
 	}
-
-	/** An original crimson eye that opens, glows and narrows shut as it hands off to the menu - not a copy of any anime's symbol. */
-	private void crimsonEye(GuiGraphicsExtractor g, long now, float t, float dur, float a) {
-		float cx = width / 2f, cy = height / 2f - 10;
-		float openT = Math.max(0, Math.min(1, t / (dur * 0.4f)));
-		float shutT = Math.max(0, Math.min(1, (t - dur * 0.75f) / (dur * 0.25f)));
-		float ease = (1 - (1 - openT) * (1 - openT)) * (1 - shutT * shutT);
-		float halfW = width * 0.22f, halfH = Math.max(0.6f, halfW * 0.4f * ease);
-		int veil = Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * a)));
-		ellipse(g, cx, cy, halfW, halfH, Render.alpha(0x0B0509, Math.max(5, (int) (255 * a))));
-		if (ease > 0.04f) {
-			float ir = halfH * 1.7f;
-			disc(g, cx, cy, ir, Render.alpha(0x7A0A10, (int) (235 * a * ease)));
-			disc(g, cx, cy, ir * 0.58f, Render.alpha(0xE23A2A, (int) (255 * a * ease)));
-			g.pose().pushMatrix();
-			g.pose().translate(cx, cy);
-			g.pose().rotate((float) (now / 2600.0));
-			int spokes = 6;
-			for (int i = 0; i < spokes; i++) {
-				g.pose().pushMatrix();
-				g.pose().rotate((float) (Math.PI * 2 * i / spokes));
-				g.fill(-1, (int) -(ir * 1.5f), 1, (int) -(ir * 0.6f), Render.alpha(0xFF6B4A, (int) (200 * a * ease)));
-				g.pose().popMatrix();
-			}
-			g.pose().popMatrix();
-			disc(g, cx, cy, Math.max(1, ir * 0.18f), Render.alpha(0x05020A, (int) (255 * a * ease)));
-		}
-		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), (int) cx, (int) (cy + width * 0.22f * 0.4f + 20), veil);
-	}
-
-	/** The logo materializing out of a grid of flickering dots, like a hologram booting up - own mark, own animation. */
-	private void hologram(GuiGraphicsExtractor g, long now, float t, float dur, float a) {
-		float cx = width / 2f, cy = height / 2f - 10;
-		float reveal = Math.max(0, Math.min(1, t / (dur * 0.55f)));
-		int cell = 6, half = 70;
-		for (int gx = -half; gx <= half; gx += cell) {
-			for (int gy = -half; gy <= half; gy += cell) {
-				float nx = gx / (float) half, ny = gy / (float) half;
-				if (Math.abs(nx) + Math.abs(ny) > 1f) continue; // diamond silhouette
-				float hash = hologramHash(gx, gy);
-				if (hash > reveal) continue;
-				float flicker = 0.75f + 0.25f * (float) Math.sin(now / 90.0 + hash * 30);
-				int col = Render.alpha(0xE23A2A, (int) (255 * a * flicker));
-				g.fill((int) (cx + gx), (int) (cy + gy), (int) (cx + gx + cell - 1), (int) (cy + gy + cell - 1), col);
-			}
-		}
-		int textA = (int) (255 * a * Math.max(0, Math.min(1, reveal * 1.4f - 0.3f)));
-		g.centeredText(font, Component.literal("YORU").withStyle(BOLD), (int) cx, (int) (cy + half + 20), Render.alpha(0xFFFFFF, textA));
-	}
-
-	private static float hologramHash(int gx, int gy) {
-		float v = (float) Math.sin(gx * 12.9898f + gy * 78.233f) * 43758.5453f;
-		return v - (float) Math.floor(v);
-	}
-
-	
 
 	private static final int THUMB_W = 50, THUMB_H = 28;
 
@@ -595,6 +559,7 @@ public class YoruTitleScreen extends Screen {
 		int sw = font.width(Component.literal("\u2727  Skins").withStyle(UI)) + 18, sx = width - 8 - sw;
 		if (Render.hover(e.x(), e.y(), sx, pby, sx + sw, pby + 18)) { minecraft.gui.setScreen(new ClickGui().tab(1).parent(this)); return true; }
 		picker = false;
+		if (overLogo(e.x(), e.y())) { logoBurst(System.currentTimeMillis()); return true; }
 
 		for (int i = 0; i < ITEMS.length; i++) {
 			int iy = itemY(i);

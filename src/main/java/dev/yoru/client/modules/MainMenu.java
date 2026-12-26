@@ -10,7 +10,7 @@ public class MainMenu extends Module {
 	// the order is the index the title screen switches on: new scenes go at the end
 	private static final String[] BUILT_IN_BG = {"Night Sky", "Sakura", "Aurora", "Ocean Moon", "Mist", "Cozy Cabin"};
 
-	public final Setting.Mode intro = add(new Setting.Mode("Intro", 4, "Loading fade", "Sakura bloom", "Crimson Eye", "None", "Hologram"));
+	public final Setting.Mode intro = add(new Setting.Mode("Intro", 0, "Starlight", "None"));
 	public final Setting.Mode background = add(new Setting.Mode("Background", 5, BUILT_IN_BG));
 	public final Setting.Bool parallax = add(new Setting.Bool("Parallax", true));
 	public final Setting.Bool particles = add(new Setting.Bool("Particles", true));
