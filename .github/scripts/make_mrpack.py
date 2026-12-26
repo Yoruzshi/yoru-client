@@ -1,4 +1,4 @@
-"""Builds Yoru-Client-<ver>.mrpack: Yoru jar in overrides + latest 26.4 Fabric builds of the listed Modrinth mods
+"""Builds Hoshi-Client-<ver>.mrpack: Yoru jar in overrides + latest 26.4 Fabric builds of the listed Modrinth mods
 (with their required dependencies) + PvP resource packs.
 
   python3 make_mrpack.py            -> writes the .mrpack (needs build/libs jar)
@@ -174,12 +174,12 @@ version = os.environ.get("VERSION", "dev")
 pack_entries = [f for f in files if f["path"].startswith("resourcepacks/")]
 index = {
     "formatVersion": 1, "game": "minecraft", "versionId": version,
-    "name": "Yoru Client", "summary": "Yoru Client for Minecraft 26.4",
+    "name": "Hoshi Client", "summary": "Hoshi Client for Minecraft 26.4",
     "files": [f for f in files if not f["path"].startswith("resourcepacks/")],
     "dependencies": {"minecraft": MC, "fabric-loader": loader},
 }
 jar = [p for p in glob.glob("build/libs/yoru-client-*.jar") if not p.endswith("-sources.jar")][0]
-out = f"Yoru-Client-{version}.mrpack"
+out = f"Hoshi-Client-{version}.mrpack"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("modrinth.index.json", json.dumps(index, indent=2))
     z.write(jar, f"overrides/mods/{os.path.basename(jar)}")

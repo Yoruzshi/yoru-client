@@ -21,7 +21,7 @@ public class Capes extends Module {
 	public final Setting.Bool elytra = add(new Setting.Bool("On elytra too", true));
 
 	public Capes() {
-		super("Capes", "HD capes painted by Yoru: Yoru night, Sakura, Aurora, Ember, Galaxy, Ocean and Frost. Visible to you on your own player.", Category.COSMETICS, false);
+		super("Capes", "HD capes painted by Hoshi: Hoshi night, Sakura, Aurora, Ember, Galaxy, Ocean and Frost. Visible to you on your own player.", Category.COSMETICS, false);
 		INSTANCE = this;
 	}
 

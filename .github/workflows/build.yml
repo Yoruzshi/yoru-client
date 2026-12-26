@@ -132,8 +132,8 @@ jobs:
         if: steps.gametest.outcome == 'success'
         uses: actions/upload-artifact@v5
         with:
-          name: Yoru-Client-mrpack
-          path: Yoru-Client-*.mrpack
+          name: Hoshi-Client-mrpack
+          path: Hoshi-Client-*.mrpack
           if-no-files-found: error
       - name: publish release
         if: steps.gametest.outcome == 'success'
@@ -143,4 +143,4 @@ jobs:
           JAR=$(ls build/libs/yoru-client-*.jar | grep -v sources)
           NOTES="Importa el .mrpack en FreesmLauncher (Agregar instancia > Importar)."
           [ -f missing.txt ] && NOTES="$NOTES Mods no disponibles aun para 26.4: $(tr '\n' ' ' < missing.txt)"
-          gh release create "v$VERSION" Yoru-Client-$VERSION.mrpack "$JAR" --title "Yoru Client $VERSION" --notes "$NOTES" --latest
+          gh release create "v$VERSION" Hoshi-Client-$VERSION.mrpack "$JAR" --title "Hoshi Client $VERSION" --notes "$NOTES" --latest

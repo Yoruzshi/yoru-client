@@ -26,7 +26,7 @@ public class MainMenu extends Module {
 	private int scan;
 
 	public MainMenu() {
-		super("Main Menu", "Yoru's title screen: our loading screen fading into the menu, your character on the right, animated backgrounds you pick from the bottom-left corner, and your skins one click away.", Category.CLIENT, true);
+		super("Main Menu", "Hoshi's title screen: our loading screen fading into the menu, your character on the right, animated backgrounds you pick from the bottom-left corner, and your skins one click away.", Category.CLIENT, true);
 		INSTANCE = this;
 		refreshAnimeBackgrounds();
 	}

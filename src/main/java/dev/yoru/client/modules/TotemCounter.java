@@ -28,7 +28,7 @@ public class TotemCounter extends HudModule {
 		if (!isEnabled() || (!self.value && e == mc.player)) return;
 		String name = e.getName().getString();
 		int n = pops.merge(name, 1, Integer::sum);
-		if (chat.value && mc.player != null) mc.player.sendSystemMessage(Component.literal("§d[Yoru] §f" + name + " popped §d" + n + "§f totem" + (n == 1 ? "" : "s")));
+		if (chat.value && mc.player != null) mc.player.sendSystemMessage(Component.literal("§d[Hoshi] §f" + name + " popped §d" + n + "§f totem" + (n == 1 ? "" : "s")));
 	}
 
 	@Override

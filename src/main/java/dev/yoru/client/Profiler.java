@@ -40,7 +40,7 @@ public final class Profiler {
 			List<String> out = new ArrayList<>();
 			double total = 0;
 			for (var e : all) total += e.getValue() / 1e6 / secs;
-			out.add(String.format("Yoru modules: %.1f ms/s total", total));
+			out.add(String.format("Hoshi modules: %.1f ms/s total", total));
 			for (int i = 0; i < Math.min(10, all.size()); i++) out.add(String.format("%-18s %6.2f ms/s", all.get(i).getKey().name, all.get(i).getValue() / 1e6 / secs));
 			lines = out;
 			if (now - lastLog > 10_000_000_000L) { lastLog = now; YoruClient.LOG.info("Profiler: {}", String.join(" | ", out)); }

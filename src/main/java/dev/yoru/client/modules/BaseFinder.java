@@ -107,7 +107,7 @@ public class BaseFinder extends Module implements World3D.Renderer {
 		long stashCount = m.stream().filter(k -> k.color == STASH).count();
 		if (stashCount > lastMarks) {
 			Mark last = m.stream().filter(k -> k.color == STASH).reduce((a, b) -> b).orElseThrow();
-			mc.player.sendSystemMessage(Component.literal("§d[Yoru] §fChunk Finder: chunk " + last.cx + ", " + last.cz + " (§d" + last.why + "§f) at x " + (last.cx * 16 + 8) + " z " + (last.cz * 16 + 8)));
+			mc.player.sendSystemMessage(Component.literal("§d[Hoshi] §fChunk Finder: chunk " + last.cx + ", " + last.cz + " (§d" + last.why + "§f) at x " + (last.cx * 16 + 8) + " z " + (last.cz * 16 + 8)));
 		}
 		lastMarks = (int) stashCount;
 	}

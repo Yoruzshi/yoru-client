@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "yoru",
 	"version": "${version}",
-	"name": "Yoru Client",
+	"name": "Hoshi Client",
   "icon": "assets/yoru/icon.png",
 	"description": "Visual client for Minecraft 26.4",
 	"authors": ["Yoruzshi"],

@@ -26,7 +26,7 @@ public class InfoBar extends HudModule {
 		if (fps.value) sep(sb).append(mc.getFps()).append(" FPS");
 		if (server.value) sep(sb).append(leak ? "•••" : mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "Singleplayer");
 		if (clock.value) sep(sb).append(LocalTime.now().format(CLOCK));
-		String s = sb.length() == 0 ? "Yoru" : sb.toString();
+		String s = sb.length() == 0 ? "Hoshi" : sb.toString();
 		w = Hud.width(s) + 16;
 		h = 16;
 		Hud.pill(g, 0, 0, w, h);

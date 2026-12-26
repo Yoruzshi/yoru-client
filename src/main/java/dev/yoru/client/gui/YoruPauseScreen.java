@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /** In-world Esc menu: centred logo and a stacked column of buttons, replacing the vanilla pause screen. */
 public class YoruPauseScreen extends Screen {
 	private static final boolean MODMENU = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("modmenu");
-	private static final String[] ITEMS = MODMENU ? new String[] {"Back to game", "Yoru settings", "Options", "Mods", "Disconnect"} : new String[] {"Back to game", "Yoru settings", "Options", "Disconnect"};
+	private static final String[] ITEMS = MODMENU ? new String[] {"Back to game", "Hoshi settings", "Options", "Mods", "Disconnect"} : new String[] {"Back to game", "Hoshi settings", "Options", "Disconnect"};
 	private static final int BW = 160, BH = 22, GAP = 6;
 	private final float[] hover = new float[ITEMS.length];
 
@@ -57,7 +57,7 @@ public class YoruPauseScreen extends Screen {
 			if (!Render.hover(e.x(), e.y(), x1, y1, x1 + BW, y1 + BH)) continue;
 			switch (ITEMS[i]) {
 				case "Back to game" -> onClose();
-				case "Yoru settings" -> minecraft.gui.setScreen(new ClickGui().parent(this));
+				case "Hoshi settings" -> minecraft.gui.setScreen(new ClickGui().parent(this));
 				case "Options" -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
 				case "Mods" -> openMods();
 				default -> {

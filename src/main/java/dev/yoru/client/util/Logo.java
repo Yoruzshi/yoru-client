@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The client logos, read once from assets/yoru/textures/gui: logo.png (the small star, used instead of the "Y" box) and
- * logo_full.png (star + "Yoru Client" text, for the main screen). A missing file draws nothing (returns false).
+ * logo_full.png (star + "Hoshi Client" text, for the main screen). A missing file draws nothing (returns false).
  */
 public final class Logo {
 	private record Img(TextureResources tex, int w, int h) {}

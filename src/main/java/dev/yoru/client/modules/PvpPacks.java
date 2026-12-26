@@ -498,7 +498,7 @@ public class PvpPacks extends Module {
 		m.setModes(names.toArray(String[]::new));
 	}
 
-	/** Bound to a (rebindable, see Options > Controls > Yoru) keybind - cycles to the next totem skin, "Dxmy's Totems"-style. */
+	/** Bound to a (rebindable, see Options > Controls > Hoshi Client) keybind - cycles to the next totem skin, "Dxmy's Totems"-style. */
 	public void cycleTotem() {
 		if (totem.modes.length == 0) return;
 		totem.index = (totem.index + 1) % totem.modes.length;

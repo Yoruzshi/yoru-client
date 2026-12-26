@@ -89,7 +89,7 @@ public class ClickGui extends Screen {
 	private static Category lastCategory = Category.VISUALS;
 
 	public ClickGui() {
-		super(Component.literal("Yoru"));
+		super(Component.literal("Hoshi"));
 		view = lastView;
 		category = lastCategory;
 		if (dev.yoru.client.modules.SkyPacks.INSTANCE != null) dev.yoru.client.modules.SkyPacks.INSTANCE.rescan();
@@ -265,7 +265,7 @@ public class ClickGui extends Screen {
 			Render.round(g, lx, ly, lx + 18, ly + 18, 5, accent(255));
 			tb(g, "Y", lx + 6, ly + 5, 0xFF16141C);
 		}
-		tb(g, "Yoru Client", lx + 24, ly + 1, TEXT);
+		tb(g, "Hoshi Client", lx + 24, ly + 1, TEXT);
 		t(g, "Version " + version(), lx + 24, ly + 11, DIM);
 
 		int y = y0 + 40;
@@ -914,7 +914,7 @@ public class ClickGui extends Screen {
 		y += 48;
 		card(g, x1, y, x2, y + 50);
 		tb(g, "Vanilla", x1 + 12, y + 9, TEXT);
-		t(g, "Turns every Yoru visual off and resets their settings.", x1 + 12, y + 21, SUB);
+		t(g, "Turns every Hoshi visual off and resets their settings.", x1 + 12, y + 21, SUB);
 		button(g, mx, my, x2 - 80, y + 16, "Reset all", () -> { ModuleManager.vanilla(); Config.save(); });
 		y += 58;
 		card(g, x1, y, x2, y + 40);

@@ -46,6 +46,14 @@ final class ModelThumb {
 			JsonObject m = parse(json);
 			JsonObject texMap = m.has("textures") ? m.getAsJsonObject("textures") : new JsonObject();
 			Map<String, BufferedImage> imgs = new HashMap<>();
+			if (!m.has("elements")) { // flat item (parent item/handheld): the sprite itself, scaled to fit
+				byte[] b = texMap.has("layer0") ? tex.apply(texMap.get("layer0").getAsString().replace("minecraft:", "")) : null;
+				BufferedImage i = b == null ? null : javax.imageio.ImageIO.read(new ByteArrayInputStream(b));
+				if (i == null) return null;
+				int[] flat = new int[out * out];
+				for (int y = 0; y < out; y++) for (int x = 0; x < out; x++) flat[y * out + x] = i.getRGB(x * i.getWidth() / out, y * i.getHeight() / out);
+				return flat;
+			}
 			JsonObject gui = m.has("display") && m.getAsJsonObject("display").has("gui") ? m.getAsJsonObject("display").getAsJsonObject("gui") : null;
 			double[] gr = arr(gui, "rotation", 0), gt = arr(gui, "translation", 0), gs = arr(gui, "scale", 1);
 			List<Face> faces = new ArrayList<>();

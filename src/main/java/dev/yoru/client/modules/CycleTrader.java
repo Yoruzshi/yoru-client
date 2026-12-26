@@ -139,5 +139,5 @@ public class CycleTrader extends Module {
 
 	private void fail(String why) { say("§c" + why); setEnabled(false); }
 
-	private void say(String s) { if (mc.player != null) mc.player.sendSystemMessage(Component.literal("§d[Yoru] §f" + s)); }
+	private void say(String s) { if (mc.player != null) mc.player.sendSystemMessage(Component.literal("§d[Hoshi] §f" + s)); }
 }

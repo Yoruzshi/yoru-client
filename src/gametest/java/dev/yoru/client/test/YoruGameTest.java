@@ -290,19 +290,21 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(300);
 			ctx.takeScreenshot("15_hud_frost_off");
 			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] HUD off: packs={}", mc.options.resourcePacks));
-			// named 3D sword (Blades of Majestica) on a plain diamond sword, and a contact sheet of every thumbnail
+			// knives (3D karambit, CounterCraft model, flat CS sprite) on a plain diamond sword, plus a contact sheet of every thumbnail
 			ctx.runOnClient(mc -> {
 				try {
 					var dirp = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots");
 					java.nio.file.Files.createDirectories(dirp);
-					javax.imageio.ImageIO.write(dev.yoru.client.modules.PvpPacks.swordSheet(), "png", dirp.resolve("0090_blades_sheet.png").toFile());
-				} catch (Exception e) { dev.yoru.client.YoruClient.LOG.warn("[test] sword sheet failed", e); }
+					javax.imageio.ImageIO.write(dev.yoru.client.modules.PvpPacks.swordSheet(), "png", dirp.resolve("0090_knives_sheet.png").toFile());
+				} catch (Exception e) { dev.yoru.client.YoruClient.LOG.warn("[test] knife sheet failed", e); }
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
-				pickMode("PvP Packs", "Sword", "Pheonix");
 			});
 			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:diamond_sword");
-			ctx.waitTicks(300);
-			ctx.takeScreenshot("15_blades_sword_in_hand");
+			for (String kn : new String[]{"Karambit Doppler Ruby", "Stilletto", "Butterfly Knife Case Hardened"}) {
+				ctx.runOnClient(mc -> pickMode("PvP Packs", "Sword", kn));
+				ctx.waitTicks(300);
+				ctx.takeScreenshot("15_knife_" + kn.replace(' ', '_'));
+			}
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Sword", "Vanilla"));
 			ctx.waitTicks(300);
 			ctx.setScreen(() -> new ClickGui(Category.PACKS, mod("PvP Packs")));

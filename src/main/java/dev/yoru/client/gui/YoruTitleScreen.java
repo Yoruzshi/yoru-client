@@ -380,7 +380,7 @@ public class YoruTitleScreen extends Screen {
 		// logo, version, then the glass buttons
 		int cx = colCx() + (int) ((1 - ease) * -20), lh = logoH();
 		if (Logo.hasFull()) { if (ease > 0.5f) Logo.drawFull(g, cx - Logo.fullWidth(lh) / 2, top(), lh); }
-		else g.centeredText(font, Component.literal("Yoru Client").withStyle(BIG), cx, top() + lh / 2 - 4, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))));
+		else g.centeredText(font, Component.literal("Hoshi Client").withStyle(BIG), cx, top() + lh / 2 - 4, Render.alpha(0xFFFFFF, Math.max(5, (int) (255 * ease))));
 		g.centeredText(font, Component.literal("Minecraft 26.4").withStyle(UI), cx, top() + lh + 2, Render.alpha(0xC8C6D2, Math.max(5, (int) (200 * ease))));
 
 		for (int i = 0; i < ITEMS.length; i++) {
