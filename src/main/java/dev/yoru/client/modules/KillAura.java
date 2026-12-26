@@ -24,7 +24,7 @@ public class KillAura extends Module {
 	private final Setting.Bool servers = add(new Setting.Bool("Allow on servers", false));
 	private final Setting.Bool walls = add(new Setting.Bool("Through walls", false));
 
-	public KillAura() { super("Kill Aura", "Hits the closest target for you, only with full-charge hits. Singleplayer by default; "Allow on servers" is for anarchy servers only.", Category.COMBAT, false); }
+	public KillAura() { super("Kill Aura", "Hits the closest target for you, only with full-charge hits. Singleplayer by default; the Allow on servers option is for anarchy servers only.", Category.COMBAT, false); }
 
 	@Override
 	public boolean singleplayerOnly() { return !servers.value; } // off on servers unless you opt in: most servers ban it
