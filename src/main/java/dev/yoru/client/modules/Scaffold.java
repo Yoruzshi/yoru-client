@@ -28,7 +28,6 @@ public class Scaffold extends Module {
 			if (mc.level.getBlockState(n).canBeReplaced()) continue;
 			Direction face = d.getOpposite();
 			mc.gameMode.useItemOn(p, hand, new BlockHitResult(Vec3.atCenterOf(n).relative(face, 0.5), face, n, false));
-			mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSwingPacket(hand));
 			return;
 		}
 	}

@@ -44,7 +44,6 @@ public class AutoCrystal extends Module {
 		for (var e : mc.level.getEntitiesOfClass(EndCrystal.class, p.getBoundingBox().inflate(range.value))) {
 			if (e.position().distanceToSqr(eye) > r2 || e.distanceTo(target) > 6 || e.distanceTo(p) < 2.5) continue;
 			mc.gameMode.attack(p, e);
-			mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSwingPacket(InteractionHand.MAIN_HAND));
 			wait = 0;
 			return;
 		}
@@ -65,7 +64,6 @@ public class AutoCrystal extends Module {
 		}
 		if (best == null) return;
 		mc.gameMode.useItemOn(p, hand, new BlockHitResult(Vec3.atCenterOf(best).add(0, 0.5, 0), Direction.UP, best, false));
-		mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSwingPacket(hand));
 		wait = 0;
 	}
 }
