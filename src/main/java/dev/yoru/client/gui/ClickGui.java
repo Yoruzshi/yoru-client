@@ -611,7 +611,7 @@ public class ClickGui extends Screen {
 	private static final int TILE = 30;
 
 	/** Height of one setting row; tile pickers need a grid below their name. */
-	private static final int SKY_BANNER = 70, TILE_COLS = 6;
+	private static final int SKY_BANNER = 150, TILE_COLS = 6;
 
 	private static boolean isSkyPicker(Setting st) { return dev.yoru.client.modules.SkyPacks.INSTANCE != null && st == dev.yoru.client.modules.SkyPacks.INSTANCE.picker(); }
 
