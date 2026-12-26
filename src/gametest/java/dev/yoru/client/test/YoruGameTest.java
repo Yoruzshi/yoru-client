@@ -336,7 +336,7 @@ public class YoruGameTest implements FabricClientGameTest {
 
 			// Sky picker preview with real anime packs (picked in the model only: the module is off so nothing is applied)
 			ctx.runOnClient(mc -> mod("Sky Packs").setEnabled(false));
-			for (String sky : new String[]{"Akame", "_bAnimeSky", "Code_Geass"}) {
+			for (String sky : new String[]{"Cozy Dusk", "Aurora Night", "Golden Hour"}) {
 				ctx.runOnClient(mc -> {
 					var sp2 = dev.yoru.client.modules.SkyPacks.INSTANCE; sp2.rescan();
 					var pk = sp2.picker();
@@ -344,12 +344,12 @@ public class YoruGameTest implements FabricClientGameTest {
 				});
 				ctx.setScreen(() -> new ClickGui().tab(7));
 				ctx.waitTicks(200); // the big sky image decodes in the background
-				ctx.takeScreenshot("15b_sky_preview_" + sky);
+				ctx.takeScreenshot("15b_sky_preview_" + sky.replace(" ", "_"));
 				ctx.setScreen(() -> null);
 			}
 			// Instant sky (own cube, no reload) looking around, two real packs
 			sp.getServer().runCommand("/time set 18000");
-			for (String pack : new String[]{"Akame", "Code_Geass"}) {
+			for (String pack : new String[]{"Cozy Dusk", "Nebula"}) {
 				ctx.runOnClient(mc -> {
 					var sp2 = dev.yoru.client.modules.SkyPacks.INSTANCE; sp2.rescan();
 					var pk = sp2.picker();
@@ -360,11 +360,11 @@ public class YoruGameTest implements FabricClientGameTest {
 				for (int yaw : new int[]{0, 90, 180, 270}) {
 					ctx.runOnClient(mc -> { mc.player.setYRot(yaw); mc.player.setYHeadRot(yaw); mc.player.setXRot(-25); });
 					ctx.waitTicks(10);
-					ctx.takeScreenshot("15c_sky_" + pack + "_" + yaw);
+					ctx.takeScreenshot("15c_sky_" + pack.replace(" ", "_") + "_" + yaw);
 				}
 				ctx.runOnClient(mc -> mc.player.setXRot(-85));
 				ctx.waitTicks(10);
-				ctx.takeScreenshot("15c_sky_" + pack + "_up");
+				ctx.takeScreenshot("15c_sky_" + pack.replace(" ", "_") + "_up");
 				ctx.runOnClient(mc -> { mc.player.setXRot(0); mod("Sky Packs").setEnabled(false); });
 				ctx.waitTicks(20);
 			}
