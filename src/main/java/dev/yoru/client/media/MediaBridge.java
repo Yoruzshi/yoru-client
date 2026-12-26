@@ -32,7 +32,7 @@ public final class MediaBridge {
 
 	public static synchronized void start() {
 		if (!SUPPORTED || thread != null) return;
-		Runtime.getRuntime().addShutdownHook(new Thread(() -> { Process c = child; if (c != null) c.destroyForcibly(); })); // no PowerShell left running after the game closes
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> { Process c = child; if (c != null) c.destroyForcibly(); Path d = dir; if (d != null) try (var w = Files.walk(d)) { w.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete()); } catch (Exception ignored) {} })); // no PowerShell or temp folder left behind after the game closes
 		thread = new Thread(MediaBridge::run, "Yoru media");
 		thread.setDaemon(true);
 		thread.start();

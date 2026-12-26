@@ -29,7 +29,7 @@ public final class Render {
 		g.pose().pushMatrix();
 		g.pose().scale(1f / s, 1f / s);
 		// thickness of one GUI pixel = s physical pixels: ring between two filled rounded shapes would need alpha holes, so stack s thin outlines
-		for (int k = 0; k < s; k++) outlinePx(g, x1 * s + k, y1 * s + k, x2 * s - k, y2 * s - k, Math.max(0, r * s - k), color);
+		for (int k = 0; k < s; k += s > 2 ? 2 : 1) outlinePx(g, x1 * s + k, y1 * s + k, x2 * s - k, y2 * s - k, Math.max(0, r * s - k), color); // every other ring from GUI scale 3: half the draw calls, line still looks solid
 		g.pose().popMatrix();
 	}
 

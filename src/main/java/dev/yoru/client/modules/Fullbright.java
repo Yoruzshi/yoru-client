@@ -12,8 +12,14 @@ public class Fullbright extends Module {
 	private boolean swapped;
 
 	/** options.txt is written while gamma is 16 (outside its range), which logs an error and reloads wrong: write the real value instead. */
-	public void beforeSave() { if (saved != null && isEnabled()) { swapped = true; ((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(saved); } }
-	public void afterSave() { if (swapped) { swapped = false; ((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(level.value); } }
+	private double restore;
+	public void beforeSave() {
+		double cur = mc.options.gamma().get();
+		if (cur <= 1.0) return; // in range: nothing to hide
+		restore = cur; swapped = true;
+		((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(saved != null && saved <= 1.0 ? saved : 0.5);
+	}
+	public void afterSave() { if (swapped) { swapped = false; ((OptionInstanceAccessor) (Object) mc.options.gamma()).yoru$setValue(restore); } }
 
 	public Fullbright() { super("Fullbright", "Light up caves and nights so you can see everything clearly.", Category.VISUALS, false); INSTANCE = this; }
 
