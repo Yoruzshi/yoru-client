@@ -39,8 +39,8 @@ def hand_pose(m, base_rot, base_tr, base_scale, ry, rz):
 
 def fix_display(m):
     d = m.setdefault("display", {})
-    d["firstperson_righthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.68, -90, 25)
-    d["firstperson_lefthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.68, 90, -25)
+    d["firstperson_righthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.58, -90, 25)
+    d["firstperson_lefthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.58, 90, -25)
     d["thirdperson_righthand"] = hand_pose(m, 0, [0, 4, 0.5], 0.85, -90, 55)
     d["thirdperson_lefthand"] = hand_pose(m, 0, [0, 4, 0.5], 0.85, 90, -55)
 

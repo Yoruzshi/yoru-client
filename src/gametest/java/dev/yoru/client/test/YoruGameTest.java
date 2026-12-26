@@ -33,8 +33,8 @@ public class YoruGameTest implements FabricClientGameTest {
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("00_loading_fade");
 		ctx.runOnClient(mc -> YoruTitleScreen.skipIntro());
-		String[] bgs = {"night", "sakura", "aurora", "ocean", "mist", "photo1", "photo2", "photo3", "photo4", "video1"};
-		for (int i : new int[] {2, 3, 0, 1, 4, 5, 6, 7, 8, 9}) {
+		String[] bgs = {"night", "sakura", "aurora", "ocean", "mist", "cabin"};
+		for (int i : new int[] {2, 3, 0, 1, 4, 5}) {
 			ctx.runOnClient(mc -> dev.yoru.client.modules.MainMenu.INSTANCE.background.index = i);
 			ctx.waitTicks(100); // painted scenes need a moment on first show
 			ctx.takeScreenshot("01_title_" + bgs[i]);

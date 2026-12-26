@@ -9,6 +9,7 @@ import java.util.Random;
 import dev.yoru.client.Config;
 import dev.yoru.client.YoruClient;
 import dev.yoru.client.gui.bg.BgTextures;
+import dev.yoru.client.gui.bg.CabinPainter;
 import dev.yoru.client.gui.bg.Canvas;
 import dev.yoru.client.gui.bg.NightPainter;
 import dev.yoru.client.gui.bg.ScenePainters;
@@ -35,9 +36,6 @@ import net.minecraft.resources.Identifier;
  */
 public class YoruTitleScreen extends Screen {
 	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit"};
-	private static final String[] PHOTO_RES = {"photo1", "photo2", "photo3", "photo4"};
-	private static final int[][] PHOTO_SIZE = {{1434, 736}, {1136, 640}, {1307, 736}, {1308, 736}};
-	private static final int VIDEO_W = 736, VIDEO_H = 414, VIDEO_FRAMES = 96, VIDEO_FPS = 12;
 	private static final int BW = 190, BH = 22;
 
 	/** The intro plays once per game launch. */
@@ -83,18 +81,13 @@ public class YoruTitleScreen extends Screen {
 		boolean par = MainMenu.INSTANCE.parallax.value;
 		px += ((par ? (mx - width / 2f) / width : 0) - px) * 0.08f;
 		py += ((par ? (my - height / 2f) / height : 0) - py) * 0.08f;
-		String bgName = MainMenu.INSTANCE.background.get();
-		if (bgName.startsWith("Anime: ")) animePanorama(g, bgName.substring(7), now);
-		else switch (bg()) {
+		switch (bg()) {
 			case 1 -> sakura(g, now);
 			case 2 -> aurora(g, now);
 			case 3 -> ocean(g, now);
 			case 4 -> mist(g, now);
-			default -> {
-				if (bg() == 9) video(g, now);
-				else if (bg() >= 5) photo(g, bg() - 5);
-				else night(g, now);
-			}
+			case 5 -> cabin(g, now);
+			default -> night(g, now);
 		}
 		// shade behind the menu so the text reads on bright scenes too
 		int shade = bg() == 4 ? 200 : 60, sw = (int) (width * (bg() == 4 ? 0.6f : 0.5f));
@@ -147,6 +140,40 @@ public class YoruTitleScreen extends Screen {
 		float d = (((now - start) / 1000f * width * speed) % W() + W()) % W();
 		layer(g, set, name, depth, -d);
 		layer(g, set, name, depth, W() - d);
+	}
+
+	/** Cozy Cabin (see CabinPainter): dusk, pine ridges, a cabin whose window flickers, chimney smoke and fireflies. */
+	private void cabin(GuiGraphicsExtractor g, long now) {
+		if (!painted(g, "cabin", (w, h) -> new CabinPainter(w, h).paint(), 0xFF130E31, 0xFFE0728A)) return;
+		layer(g, "cabin", "sky", 0.1f, 0);
+		layer(g, "cabin", "far", 0.3f, 0);
+		layer(g, "cabin", "near", 0.55f, 0);
+		layer(g, "cabin", "hill", 0.75f, 0);
+		layer(g, "cabin", "cabin", 0.85f, 0);
+		float H = H(), t = (now - start) / 1000f;
+		float ox = -M() + px * 40 * 0.85f, oy = py * 9 * 0.85f - (H - height) / 2;
+		// window flicker: a faint warm wash that breathes like a candle
+		float wx = ox + CabinPainter.WINDOW_X * W(), wy = oy + CabinPainter.WINDOW_Y * H, k = height / 540f * 1.35f;
+		int fl = (int) (22 + 14 * Math.sin(t * 7.3) * Math.sin(t * 2.1 + 1) + 8 * Math.sin(t * 13.7));
+		g.fill((int) (wx - 11 * k), (int) (wy - 10 * k), (int) (wx + 11 * k), (int) (wy + 10 * k), Render.alpha(0xFFE08A, Math.max(0, fl)));
+		// chimney smoke: soft grey puffs rising, drifting and fading
+		if (MainMenu.INSTANCE.particles.value) {
+			float cxs = ox + CabinPainter.CHIMNEY_X * W(), cys = oy + CabinPainter.CHIMNEY_Y * H;
+			for (int i = 0; i < 9; i++) {
+				float f = ((t * 0.16f + i / 9f) % 1f), r = (3 + f * 13) * k;
+				float x = cxs + (float) Math.sin(t * 0.7 + i * 2.1) * 6 * f * k + f * f * 30 * k, y = cys - f * 90 * k;
+				Render.round(g, (int) (x - r), (int) (y - r), (int) (x + r), (int) (y + r), (int) r, Render.alpha(0xCFC6D8, (int) (46 * (1 - f) * Math.min(1, f * 6))));
+			}
+			// fireflies: slow warm dots wandering low over the hills
+			for (int i = 0; i < 26; i++) {
+				float u = (i * 0.6180339f) % 1f, v = 0.62f + ((i * 0.3819660f) % 1f) * 0.33f;
+				float x = u * width + (float) Math.sin(t * 0.4 + i * 3.7) * 22 + px * 25, y = v * height + (float) Math.cos(t * 0.5 + i * 1.9) * 14;
+				float glow = 0.5f + 0.5f * (float) Math.sin(t * 1.6 + i * 2.3);
+				if (glow < 0.15f) continue;
+				g.fill((int) x - 2, (int) y - 2, (int) x + 3, (int) y + 3, Render.alpha(0xFFE08A, (int) (26 * glow)));
+				g.fill((int) x, (int) y, (int) x + 1, (int) y + 1, Render.alpha(0xFFF4C0, (int) (230 * glow)));
+			}
+		}
 	}
 
 	private void night(GuiGraphicsExtractor g, long now) {
@@ -270,37 +297,6 @@ public class YoruTitleScreen extends Screen {
 			BgTextures.draw(g, "ocean", "glitter", cx - W() / 2 + jx, sea + (float) Math.sin(t * 1.3 + i) * 0.6f, W(), H / 3);
 		}
 		layer(g, "ocean", "cliff", 0.9f, 0);
-	}
-
-	/** A bundled piece of art, cropped (not squished) to fill the screen. */
-	private void photo(GuiGraphicsExtractor g, int idx) {
-		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png"),
-				PHOTO_SIZE[idx][0], PHOTO_SIZE[idx][1], 0, 0, width, height);
-	}
-
-	/** One of your own packs' anime title art, slowly zoomed and panned like a showcase reel instead of a static photo. */
-	private void animePanorama(GuiGraphicsExtractor g, String pack, long now) {
-		var tex = dev.yoru.client.modules.MainMenu.animeTexture(pack);
-		if (tex == null) { night(g, now); return; } // pack got removed or has no panorama - fall back cleanly, never crash
-		int[] sz = dev.yoru.client.modules.MainMenu.animeSize(pack);
-		int iw = sz[0], ih = sz[1];
-		double t = (now - start) / 1000.0;
-		float zoom = 1.08f + 0.05f * (float) Math.sin(t * 0.08);
-		float panX = (float) Math.sin(t * 0.05) * 0.06f, panY = (float) Math.cos(t * 0.04) * 0.04f;
-		float boxAspect = width / (float) height, imgAspect = iw / (float) ih;
-		int uw, vh;
-		if (imgAspect > boxAspect) { vh = (int) (ih / zoom); uw = (int) (vh * boxAspect); }
-		else { uw = (int) (iw / zoom); vh = (int) (uw / boxAspect); }
-		int u = Math.max(0, Math.min(iw - uw, (int) ((iw - uw) * (0.5f + panX))));
-		int v = Math.max(0, Math.min(ih - vh, (int) ((ih - vh) * (0.5f + panY))));
-		Render.tex(g, tex, 0, 0, width, height, u, v, uw, vh, iw, ih);
-	}
-
-	/** A looping bundled video clip, cropped (not squished) to fill the screen. Frames were pre-extracted (same quality as the source, just thinned to 12fps to keep the pack small). */
-	private void video(GuiGraphicsExtractor g, long now) {
-		int frame = 1 + (int) ((now - start) / 1000f * VIDEO_FPS) % VIDEO_FRAMES;
-		Identifier id = Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/video1/f" + String.format("%03d", frame) + ".png");
-		cover(g, id, VIDEO_W, VIDEO_H, 0, 0, width, height);
 	}
 
 	/** Draws a texture region cropped (never squished) to exactly fill (x, y, w, h). */
@@ -543,31 +539,13 @@ public class YoruTitleScreen extends Screen {
 		return v - (float) Math.floor(v);
 	}
 
+	
+
 	private static final int THUMB_W = 50, THUMB_H = 28;
-
-	/** Cropped thumbnail of a bundled photo background, for the picker row. */
-	private void thumbPhoto(GuiGraphicsExtractor g, int idx, int x, int y) {
-		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/" + PHOTO_RES[idx] + ".png"),
-				PHOTO_SIZE[idx][0], PHOTO_SIZE[idx][1], x, y, THUMB_W, THUMB_H);
-	}
-
-	/** Thumbnail for the video background: first frame, cropped the same way. */
-	private void thumbVideo(GuiGraphicsExtractor g, int x, int y) {
-		cover(g, Identifier.fromNamespaceAndPath(YoruClient.ID, "textures/gui/bg/video1/f001.png"), VIDEO_W, VIDEO_H, x, y, THUMB_W, THUMB_H);
-	}
-
-	/** One tile for an "Anime: X" option appended by MainMenu from the user's own packs - real art, cropped like a photo thumbnail. */
-	private void thumbAnime(GuiGraphicsExtractor g, String label, int x, int y) {
-		String pack = label.substring("Anime: ".length());
-		var tex = MainMenu.animeTexture(pack);
-		if (tex == null) { g.fill(x, y, x + THUMB_W, y + THUMB_H, 0xFF2A2D33); return; }
-		int[] sz = MainMenu.animeSize(pack);
-		cover(g, tex, sz[0], sz[1], x, y, THUMB_W, THUMB_H);
-	}
 
 	private void pickerRow(GuiGraphicsExtractor g, int mx, int my, int pby) {
 		int y = pby - THUMB_H - 22;
-		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}};
+		int[][] cols = {{0xFF05060C, 0xFF161B30}, {0xFF2A1B3D, 0xFFE9809A}, {0xFF020812, 0xFF3CFFB0}, {0xFF070B1E, 0xFF2B3566}, {0xFF2A2D33, 0xFF5D626B}, {0xFF2D1D5A, 0xFFE0728A}};
 		String[] names = MainMenu.INSTANCE.background.modes;
 		int maxScroll = Math.max(0, names.length * (THUMB_W + 6) - (width - 16));
 		pickScroll = Math.max(0, Math.min(pickScroll, maxScroll));
@@ -576,10 +554,7 @@ public class YoruTitleScreen extends Screen {
 			if (x + THUMB_W < 0 || x > width) continue; // off-screen, skip drawing it
 			boolean sel = i == bg(), hov = Render.hover(mx, my, x, y, x + THUMB_W, y + THUMB_H + 12);
 			Render.round(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, Render.alpha(0x0E0C14, 200));
-			if (names[i].startsWith("Anime: ")) thumbAnime(g, names[i], x, y);
-			else if (i == 9) thumbVideo(g, x, y);
-			else if (i >= 5) thumbPhoto(g, i - 5, x, y);
-			else for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
+			for (int r = 0; r < THUMB_H; r++) g.fill(x, y + r, x + THUMB_W, y + r + 1, Render.lerp(cols[i][0], cols[i][1], r / (float) THUMB_H));
 			if (i == 1) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.6f, 7, 0xFFFFE3C8);
 			if (i == 3) disc(g, x + THUMB_W / 2f, y + THUMB_H * 0.35f, 4, 0xFFEFF4FF);
 			Render.outline(g, x - 2, y - 2, x + THUMB_W + 2, y + THUMB_H + 14, 7, sel ? Theme.INSTANCE.accent(255, 0) : hov ? 0x80FFFFFF : 0x30FFFFFF);
