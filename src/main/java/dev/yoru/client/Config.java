@@ -16,7 +16,44 @@ public final class Config {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("yoru/config.json");
 
+	private static final Path PROFILES = FILE.resolveSibling("profiles");
+	public static final int MAX_PROFILES = 5;
+
 	private Config() {}
+
+	/** Names of the saved profiles (files in config/yoru/profiles). */
+	public static java.util.List<String> profiles() {
+		try (var st = Files.list(PROFILES)) {
+			return st.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".json")).map(n -> n.substring(0, n.length() - 5)).sorted().toList();
+		} catch (Exception e) { return java.util.List.of(); }
+	}
+
+	private static Path profile(String name) {
+		Path f = PROFILES.resolve(name + ".json");
+		if (!f.getFileName().toString().equals(name + ".json")) throw new IllegalArgumentException(name); // never leave the profiles folder
+		return f;
+	}
+
+	/** Saves the current setup into a profile (creating or overwriting it). */
+	public static void saveProfile(String name) {
+		try { save(); Files.createDirectories(PROFILES); Files.copy(FILE, profile(name), java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+		catch (Exception e) { YoruClient.LOG.error("Could not save profile {}", name, e); }
+	}
+
+	/** Makes a profile the active setup and applies it right away. */
+	public static void loadProfile(String name) {
+		try { Files.createDirectories(FILE.getParent()); Files.copy(profile(name), FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING); load(); save(); }
+		catch (Exception e) { YoruClient.LOG.error("Could not load profile {}", name, e); }
+	}
+
+	public static void deleteProfile(String name) {
+		try { Files.deleteIfExists(profile(name)); } catch (Exception e) { YoruClient.LOG.error("Could not delete profile {}", name, e); }
+	}
+
+	public static String nextProfileName() {
+		var have = profiles();
+		for (int i = 1; ; i++) if (!have.contains("Profile " + i)) return "Profile " + i;
+	}
 
 	public static void load() {
 		if (!Files.exists(FILE)) return;
@@ -41,13 +78,19 @@ public final class Config {
 				YoruClient.LOG.warn("Could not load config of {}", m.name, e);
 			}
 			if (!enableLater.isEmpty() || !disableLater.isEmpty()) {
-				boolean[] done = {false};
-				net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-					if (done[0] || mc.options == null) return;
-					done[0] = true;
+				Runnable apply = () -> {
 					for (Module m : disableLater) try { m.setEnabled(false); } catch (RuntimeException e) { YoruClient.LOG.warn("Could not disable {}", m.name, e); }
 					for (Module m : enableLater) try { m.setEnabled(true); } catch (RuntimeException e) { YoruClient.LOG.warn("Could not enable {}", m.name, e); }
-				});
+				};
+				if (net.minecraft.client.Minecraft.getInstance().options != null) apply.run();
+				else {
+					boolean[] done = {false};
+					net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+						if (done[0] || mc.options == null) return;
+						done[0] = true;
+						apply.run();
+					});
+				}
 			}
 		} catch (Exception e) {
 			YoruClient.LOG.error("Could not read Yoru config, using defaults", e);

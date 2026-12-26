@@ -897,12 +897,27 @@ public class ClickGui extends Screen {
 
 	// ---------------------------------------------------------------- configs / settings
 	private void configs(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
-		int y = header(g, mx, my, y0, x1, x2, "Configs", "Your settings save automatically", false);
-		card(g, x1, y, x2, y + 64);
-		tb(g, "Standard", x1 + 12, y + 10, TEXT);
-		t(g, "config/yoru/config.json", x1 + 12, y + 22, SUB);
-		int bx = button(g, mx, my, x1 + 12, y + 38, "Save now", Config::save);
-		button(g, mx, my, bx + 6, y + 38, "Reload", Config::load);
+		int y = header(g, mx, my, y0, x1, x2, "Configs", "Your settings save automatically. Profiles keep whole setups.", false);
+		card(g, x1, y, x2, y + 50);
+		tb(g, "Active setup", x1 + 12, y + 8, TEXT);
+		t(g, "config/yoru/config.json", x1 + 12, y + 20, SUB);
+		int bx = button(g, mx, my, x1 + 12, y + 30, "Save now", Config::save);
+		button(g, mx, my, bx + 6, y + 30, "Reload", Config::load);
+		y += 58;
+		var list = Config.profiles();
+		tb(g, "PROFILES", x1 + 2, y, DIM);
+		if (list.size() < Config.MAX_PROFILES) button(g, mx, my, x2 - 12 - w("New from current setup") - 8, y - 4, "New from current setup", () -> Config.saveProfile(Config.nextProfileName()));
+		y += 14;
+		if (list.isEmpty()) t(g, "No profiles yet. Make one to switch between setups (PvP, build, recording...).", x1 + 2, y + 4, SUB);
+		for (String n : list) {
+			card(g, x1, y, x2, y + 26);
+			tb(g, n, x1 + 12, y + 9, TEXT);
+			int rx = x2 - 8;
+			rx -= w("Delete") + 20; button(g, mx, my, rx, y + 5, "Delete", () -> Config.deleteProfile(n));
+			rx -= w("Overwrite") + 26; button(g, mx, my, rx, y + 5, "Overwrite", () -> Config.saveProfile(n));
+			rx -= w("Load") + 26; button(g, mx, my, rx, y + 5, "Load", () -> Config.loadProfile(n));
+			y += 30;
+		}
 	}
 
 	private void settings(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
