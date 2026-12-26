@@ -13,7 +13,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Attacks nearby targets. Singleplayer only (auto-off on servers). */
+/** Attacks nearby targets. Singleplayer unless "Allow on servers" is switched on. */
 public class KillAura extends Module {
 	private final Setting.Num range = add(new Setting.Num("Range", 3.5, 2, 6, 0.1));
 	private final Setting.Mode priority = add(new Setting.Mode("Priority", 0, "Closest", "Lowest HP", "Angle"));
@@ -21,12 +21,13 @@ public class KillAura extends Module {
 	private final Setting.Bool animals = add(new Setting.Bool("Animals", false));
 	private final Setting.Bool players = add(new Setting.Bool("Players", false));
 	private final Setting.Bool rotate = add(new Setting.Bool("Look at target", true));
+	private final Setting.Bool servers = add(new Setting.Bool("Allow on servers", false));
 	private final Setting.Bool walls = add(new Setting.Bool("Through walls", false));
 
-	public KillAura() { super("Kill Aura", "Hits the closest target for you, only with full-charge hits. Singleplayer only.", Category.COMBAT, false); }
+	public KillAura() { super("Kill Aura", "Hits the closest target for you, only with full-charge hits. Singleplayer by default; "Allow on servers" is for anarchy servers only.", Category.COMBAT, false); }
 
 	@Override
-	public boolean singleplayerOnly() { return true; }
+	public boolean singleplayerOnly() { return !servers.value; } // off on servers unless you opt in: most servers ban it
 
 	@Override
 	public void onTick() {
