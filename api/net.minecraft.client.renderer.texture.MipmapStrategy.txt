@@ -1,0 +1,17 @@
+Compiled from "MipmapStrategy.java"
+public final class net.minecraft.client.renderer.texture.MipmapStrategy extends java.lang.Enum<net.minecraft.client.renderer.texture.MipmapStrategy> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.client.renderer.texture.MipmapStrategy AUTO;
+  public static final net.minecraft.client.renderer.texture.MipmapStrategy MEAN;
+  public static final net.minecraft.client.renderer.texture.MipmapStrategy CUTOUT;
+  public static final net.minecraft.client.renderer.texture.MipmapStrategy STRICT_CUTOUT;
+  public static final net.minecraft.client.renderer.texture.MipmapStrategy DARK_CUTOUT;
+  public static final com.mojang.serialization.Codec<net.minecraft.client.renderer.texture.MipmapStrategy> CODEC;
+  private final java.lang.String name;
+  private static final net.minecraft.client.renderer.texture.MipmapStrategy[] $VALUES;
+  public static net.minecraft.client.renderer.texture.MipmapStrategy[] values();
+  public static net.minecraft.client.renderer.texture.MipmapStrategy valueOf(java.lang.String);
+  private net.minecraft.client.renderer.texture.MipmapStrategy(java.lang.String);
+  public java.lang.String getSerializedName();
+  private static net.minecraft.client.renderer.texture.MipmapStrategy[] $values();
+  static {};
+}

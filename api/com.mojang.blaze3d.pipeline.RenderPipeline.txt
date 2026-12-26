@@ -1,0 +1,31 @@
+Compiled from "RenderPipeline.java"
+public class com.mojang.blaze3d.pipeline.RenderPipeline implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderPipeline {
+  private final net.minecraft.resources.Identifier location;
+  private final java.util.Map<com.mojang.renderpearl.api.pipeline.ShaderType, net.minecraft.resources.Identifier> shaders;
+  private final net.minecraft.client.renderer.ShaderDefines shaderDefines;
+  private final java.util.List<com.mojang.renderpearl.api.pipeline.BindGroupLayout> bindGroupLayouts;
+  private final com.mojang.renderpearl.api.pipeline.DepthStencilState depthStencilState;
+  private final com.mojang.renderpearl.api.pipeline.PolygonMode polygonMode;
+  private final boolean cull;
+  private final java.util.List<com.mojang.renderpearl.api.pipeline.ColorTargetState> colorTargetStates;
+  private final java.util.List<com.mojang.blaze3d.vertex.VertexFormat> vertexFormatPerBuffer;
+  private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology primitiveTopology;
+  private final int pushConstantSize;
+  protected com.mojang.blaze3d.pipeline.RenderPipeline(net.minecraft.resources.Identifier, java.util.Map<com.mojang.renderpearl.api.pipeline.ShaderType, net.minecraft.resources.Identifier>, net.minecraft.client.renderer.ShaderDefines, java.util.Collection<com.mojang.renderpearl.api.pipeline.BindGroupLayout>, com.mojang.renderpearl.api.pipeline.ColorTargetState[], com.mojang.renderpearl.api.pipeline.DepthStencilState, com.mojang.renderpearl.api.pipeline.PolygonMode, boolean, com.mojang.blaze3d.vertex.VertexFormat[], com.mojang.renderpearl.api.pipeline.PrimitiveTopology, int);
+  public java.lang.String toString();
+  public com.mojang.renderpearl.api.pipeline.PolygonMode getPolygonMode();
+  public boolean isCull();
+  public java.util.List<com.mojang.renderpearl.api.pipeline.ColorTargetState> getColorTargetStates();
+  public com.mojang.renderpearl.api.pipeline.DepthStencilState getDepthStencilState();
+  public net.minecraft.resources.Identifier getLocation();
+  public java.util.List<com.mojang.blaze3d.vertex.VertexFormat> getVertexFormatBindings();
+  public com.mojang.blaze3d.vertex.VertexFormat getVertexFormatBinding(int);
+  public com.mojang.renderpearl.api.pipeline.PrimitiveTopology getPrimitiveTopology();
+  public java.util.Map<com.mojang.renderpearl.api.pipeline.ShaderType, net.minecraft.resources.Identifier> getShaders();
+  public net.minecraft.client.renderer.ShaderDefines getShaderDefines();
+  public java.util.List<com.mojang.renderpearl.api.pipeline.BindGroupLayout> getBindGroupLayouts();
+  public boolean wantsDepthTexture();
+  public int pushConstantSize();
+  public static com.mojang.blaze3d.pipeline.RenderPipeline$Builder builder(com.mojang.blaze3d.pipeline.RenderPipeline$Snippet...);
+  public static com.mojang.blaze3d.pipeline.RenderPipeline fromSnippets(java.lang.String, com.mojang.blaze3d.pipeline.RenderPipeline$Snippet...);
+}

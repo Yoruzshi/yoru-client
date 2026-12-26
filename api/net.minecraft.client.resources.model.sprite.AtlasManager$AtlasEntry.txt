@@ -1,0 +1,13 @@
+Compiled from "AtlasManager.java"
+final class net.minecraft.client.resources.model.sprite.AtlasManager$AtlasEntry extends java.lang.Record implements java.lang.AutoCloseable {
+  private final net.minecraft.client.renderer.texture.TextureAtlas atlas;
+  private final net.minecraft.client.resources.model.sprite.AtlasManager$AtlasConfig config;
+  private net.minecraft.client.resources.model.sprite.AtlasManager$AtlasEntry(net.minecraft.client.renderer.texture.TextureAtlas, net.minecraft.client.resources.model.sprite.AtlasManager$AtlasConfig);
+  public void close();
+  private java.util.concurrent.CompletableFuture<net.minecraft.client.renderer.texture.SpriteLoader$Preparations> scheduleLoad(net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.client.renderer.texture.TextureAtlas atlas();
+  public net.minecraft.client.resources.model.sprite.AtlasManager$AtlasConfig config();
+}

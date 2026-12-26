@@ -1,0 +1,25 @@
+Compiled from "TextureManager.java"
+public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.server.packs.resources.PreparableReloadListener,com.mojang.renderpearl.util.UncheckedAutoCloseable {
+  private static final org.slf4j.Logger LOGGER;
+  private final java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureManager$Entry<?, ?>> byPath;
+  private final net.minecraft.server.packs.resources.ResourceManager resourceManager;
+  private final net.minecraft.client.renderer.texture.TextureResources missingTexture;
+  public net.minecraft.client.renderer.texture.TextureManager(net.minecraft.server.packs.resources.ResourceManager);
+  public <ResourcesType extends net.minecraft.client.renderer.texture.TextureProvider$IntermediaryResources, HandleType extends net.minecraft.client.renderer.texture.TextureHandle> void registerProvider(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureProvider<ResourcesType, HandleType>);
+  private void safeClose(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureManager$Entry<?, ?>);
+  public net.minecraft.client.renderer.texture.TextureHandle getTexture(net.minecraft.resources.Identifier);
+  public void release(net.minecraft.resources.Identifier);
+  public void close();
+  public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener$SharedState, java.util.concurrent.Executor, net.minecraft.server.packs.resources.PreparableReloadListener$PreparationBarrier, java.util.concurrent.Executor);
+  public void dumpTextures(java.nio.file.Path);
+  private static void lambda$dumpTextures$0(java.nio.file.Path, net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureManager$Entry);
+  private static void lambda$reload$4(java.util.Map, java.lang.Void, java.lang.Throwable);
+  private static void lambda$reload$2(java.util.Map, java.lang.Void);
+  private static void lambda$reload$3(net.minecraft.client.renderer.texture.TextureManager$Entry, java.util.concurrent.CompletableFuture);
+  private static java.util.concurrent.CompletableFuture[] lambda$reload$1(int);
+  private static void lambda$reload$0(java.util.Map, net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureManager$Entry);
+  private static void lambda$close$0(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureManager$Entry);
+  private static net.minecraft.client.renderer.texture.TextureManager$Entry lambda$getTexture$0(net.minecraft.resources.Identifier);
+  private static java.lang.String lambda$new$0();
+  static {};
+}

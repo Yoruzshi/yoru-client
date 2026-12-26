@@ -1,0 +1,5 @@
+Compiled from "TextureHandle.java"
+public interface net.minecraft.client.renderer.texture.TextureHandle {
+  public abstract com.mojang.renderpearl.api.textures.GpuTextureView textureView();
+  public abstract com.mojang.renderpearl.api.textures.GpuSampler sampler();
+}
