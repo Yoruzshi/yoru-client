@@ -5,11 +5,44 @@ usage: make_knives.py OUT.zip KARAMBIT.zip COUNTERCRAFT.zip CSKNIVES.zip
 Each pack keeps its models under its own folder (kv/, cc/, cs/) in the minecraft namespace; one diamond_sword.json
 selects them by custom name, the way PvP Packs already discovers 3D swords. Pack authors are listed in CREDITS.txt.
 """
-import json, re, sys, zipfile, os
+import json, math, re, sys, zipfile, os
 
 def jload(zf, name):
     t = zf.read(name).decode("utf-8-sig")
     return json.loads(re.sub(r",(\s*[}\]])", r"\1", t))
+
+
+def _rz(a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+def _ry(a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+def _mm(a, b): return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+def _mv(m, v): return [sum(m[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+def hand_pose(m, base_rot, base_tr, base_scale, ry, rz):
+    """Display transform for a model whose blade points up (+Y) so it sits in the hand like a vanilla sword sprite
+    (blade diagonal, tip top-right). Minecraft applies translate, then rotate (Rz*Ry*Rx), then scale around (8,8,8);
+    the translation also cancels the offset between the model's own centre and (8,8,8)."""
+    els = m["elements"]
+    lo = [min(e["from"][i] for e in els) for i in range(3)]
+    hi = [max(e["to"][i] for e in els) for i in range(3)]
+    ctr = [(lo[i] + hi[i]) / 2 for i in range(3)]
+    ext = max(hi[i] - lo[i] for i in range(3))
+    sc = base_scale * max(0.3, min(1.4, 16.0 / ext))
+    # Minecraft's rotationXYZ is Rx*Ry*Rz: Rz tilts the sprite in its own plane first, then Ry turns it to the side.
+    # A sprite blade is already 45 degrees to the right, so an upright (+Y) blade needs 45 degrees less roll.
+    M = _mm(_ry(ry), _rz(rz - 45))
+    off = _mv(M, [(ctr[i] - 8) * sc for i in range(3)])
+    tr = [round(base_tr[i] - off[i], 3) for i in range(3)]
+    return {"rotation": [0, ry, rz - 45],
+            "translation": tr, "scale": [round(sc, 3)] * 3}
+
+def fix_display(m):
+    d = m.setdefault("display", {})
+    d["firstperson_righthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.68, -90, 25)
+    d["firstperson_lefthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.68, 90, -25)
+    d["thirdperson_righthand"] = hand_pose(m, 0, [0, 4, 0.5], 0.85, -90, 55)
+    d["thirdperson_lefthand"] = hand_pose(m, 0, [0, 4, 0.5], 0.85, 90, -55)
 
 def clean(label):
     label = re.sub(r"\s*\|\s*Pattern #\d+", "", label)
@@ -40,6 +73,7 @@ def add_model(zf, prefix, ns, model_path, label):
         if tfile + ".mcmeta" in zf.namelist():
             files[f"assets/minecraft/textures/item/{prefix}/{tbase}.png.mcmeta"] = zf.read(tfile + ".mcmeta")
         m["textures"][k] = f"item/{prefix}/{tbase}"
+    if m.get("elements"): fix_display(m)
     files[f"assets/minecraft/models/{new_model}.json"] = json.dumps(m).encode()
     label = clean(label)
     n = 2
