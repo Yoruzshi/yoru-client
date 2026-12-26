@@ -44,7 +44,7 @@ public class AutoCrystal extends Module {
 		for (var e : mc.level.getEntitiesOfClass(EndCrystal.class, p.getBoundingBox().inflate(range.value))) {
 			if (e.position().distanceToSqr(eye) > r2 || e.distanceTo(target) > 6 || e.distanceTo(p) < 2.5) continue;
 			mc.gameMode.attack(p, e);
-			p.swing(InteractionHand.MAIN_HAND);
+			mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSwingPacket(InteractionHand.MAIN_HAND));
 			wait = 0;
 			return;
 		}
@@ -58,14 +58,14 @@ public class AutoCrystal extends Module {
 			var st = mc.level.getBlockState(b);
 			if (!st.is(Blocks.OBSIDIAN) && !st.is(Blocks.BEDROCK)) continue;
 			if (!mc.level.getBlockState(b.above()).isAir() || !mc.level.getBlockState(b.above(2)).isAir()) continue;
-			if (Vec3.atCenterOf(b).distanceToSqr(eye) > r2 || b.getCenter().distanceTo(p.position()) < 2.5) continue;
+			if (Vec3.atCenterOf(b).distanceToSqr(eye) > r2 || Vec3.atCenterOf(b).distanceTo(p.position()) < 2.5) continue;
 			if (!mc.level.getEntities(null, new AABB(b.above())).isEmpty()) continue; // something already stands there
-			double d = b.getCenter().distanceToSqr(target.position());
+			double d = Vec3.atCenterOf(b).distanceToSqr(target.position());
 			if (d < bestD) { bestD = d; best = b; }
 		}
 		if (best == null) return;
 		mc.gameMode.useItemOn(p, hand, new BlockHitResult(Vec3.atCenterOf(best).add(0, 0.5, 0), Direction.UP, best, false));
-		p.swing(hand);
+		mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSwingPacket(hand));
 		wait = 0;
 	}
 }
