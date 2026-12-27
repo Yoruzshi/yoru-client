@@ -37,6 +37,24 @@ def hand_pose(m, base_rot, base_tr, base_scale, ry, rz):
     return {"rotation": [0, ry, rz - 45],
             "translation": tr, "scale": [round(sc, 3)] * 3}
 
+def _rx(a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+def keep_pose(m, key, base_tr, sc):
+    """Keeps the author's own rotation for this hand (their karambits are modelled to be held that way, the generic upright
+    pose flips them) but re-centres the model on the hand and sets one scale, since the author's pose has no translation."""
+    d = m["display"][key]; rx, ry, rz = d["rotation"]
+    els = m["elements"]
+    ctr = [(min(e["from"][i] for e in els) + max(e["to"][i] for e in els)) / 2 for i in range(3)]
+    M = _mm(_rx(rx), _mm(_ry(ry), _rz(rz)))
+    off = _mv(M, [(ctr[i] - 8) * sc for i in range(3)])
+    return {"rotation": [rx, ry, rz], "translation": [round(base_tr[i] - off[i], 3) for i in range(3)], "scale": [sc] * 3}
+
+def fix_display_keep(m):
+    for k, tr, sc in (("firstperson_righthand", [1.13, 3.2, 1.13], .4), ("firstperson_lefthand", [-1.13, 3.2, 1.13], .4),
+                      ("thirdperson_righthand", [0, 4, 0.5], .5), ("thirdperson_lefthand", [0, 4, 0.5], .5)):
+        if k in m.get("display", {}): m["display"][k] = keep_pose(m, k, tr, sc)
+
 def fix_display(m):
     d = m.setdefault("display", {})
     d["firstperson_righthand"] = hand_pose(m, 0, [1.13, 3.2, 1.13], 0.58, -90, 25)
@@ -74,7 +92,7 @@ def add_model(zf, prefix, ns, model_path, label):
             files[f"assets/minecraft/textures/item/{prefix}/{tbase}.png.mcmeta"] = zf.read(tfile + ".mcmeta")
         m["textures"][k] = f"item/{prefix}/{tbase}"
     # Punchy's karambits ship their own hand poses; the generic upright pose flips them.
-    if m.get("elements") and prefix != "kv": fix_display(m)
+    if m.get("elements"): (fix_display_keep if prefix == "kv" else fix_display)(m)
     files[f"assets/minecraft/models/{new_model}.json"] = json.dumps(m).encode()
     label = clean(label)
     n = 2
