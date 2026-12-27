@@ -73,7 +73,8 @@ def add_model(zf, prefix, ns, model_path, label):
         if tfile + ".mcmeta" in zf.namelist():
             files[f"assets/minecraft/textures/item/{prefix}/{tbase}.png.mcmeta"] = zf.read(tfile + ".mcmeta")
         m["textures"][k] = f"item/{prefix}/{tbase}"
-    if m.get("elements"): fix_display(m)
+    # Punchy's karambits ship their own hand poses; the generic upright pose flips them.
+    if m.get("elements") and prefix != "kv": fix_display(m)
     files[f"assets/minecraft/models/{new_model}.json"] = json.dumps(m).encode()
     label = clean(label)
     n = 2
