@@ -31,14 +31,17 @@ public class CycleTrader extends Module {
 			"Feather Falling", "Power", "Infinity", "Frost Walker", "Soul Speed", "Swift Sneak", "Thorns", "Respiration", "Depth Strider", "Any"};
 	private final Setting.Mode want = add(new Setting.Mode("Enchantment", 0, ENCHANTS));
 	private final Setting.Bool maxLevel = add(new Setting.Bool("Max level only", true));
-	private final Setting.Num price = add(new Setting.Num("Max price", 24, 5, 64, 1));
+	private final Setting.Num minLevel = add(new Setting.Num("Min enchant level", 1, 1, 5, 1)); // used when "Max level only" is off
+	private final Setting.Num minPrice = add(new Setting.Num("Min emeralds", 1, 1, 64, 1));
+	private final Setting.Num price = add(new Setting.Num("Max emeralds", 24, 1, 64, 1));
+	private final Setting.Bool useAxe = add(new Setting.Bool("Break with axe", true));
 	private enum Step { BREAK, PLACE, SETTLE, OPEN, CHECK }
 	private Step step;
 	private BlockPos lectern;
 	private int timer, tries, rolls;
 
 	public CycleTrader() {
-		super("Cycle Trader", "Rerolls a librarian until it sells the book you want: look at its lectern (with a spare lectern in your hotbar) and turn this on. Singleplayer worlds only.", Category.COMBAT, false);
+		super("Cycle Trader", "Rerolls a librarian until it sells the book you want: look at its lectern (spare lectern, and an axe if you have one, in your hotbar) and turn this on. Set the enchant level and emerald range in its options. Singleplayer worlds only.", Category.COMBAT, false);
 	}
 
 	@Override public boolean singleplayerOnly() { return true; }
@@ -66,6 +69,7 @@ public class CycleTrader extends Module {
 			case BREAK -> {
 				if (mc.gui.screen() != null) mc.player.closeContainer();
 				if (mc.level.getBlockState(lectern).isAir()) { step = Step.PLACE; timer = 0; return; }
+				if (useAxe.value) { int axe = axeSlot(); if (axe >= 0) mc.player.getInventory().setSelectedSlot(axe); } // a lectern is wood: an axe breaks it far faster than a hand
 				if (timer == 1) mc.gameMode.startDestroyBlock(lectern, Direction.UP);
 				else mc.gameMode.continueDestroyBlock(lectern, Direction.UP);
 				if (timer > 200) fail("Can't break the lectern.");
@@ -107,7 +111,8 @@ public class CycleTrader extends Module {
 	/** The book's enchant name and level if this offer is what we want. */
 	private String match(MerchantOffer o) {
 		ItemStack r = o.getResult();
-		if (!r.is(Items.ENCHANTED_BOOK) || o.getCostA().getCount() > price.value) return null;
+		int cost = o.getCostA().getCount();
+		if (!r.is(Items.ENCHANTED_BOOK) || cost > price.value || cost < minPrice.value) return null;
 		ItemEnchantments e = r.get(DataComponents.STORED_ENCHANTMENTS);
 		if (e == null) return null;
 		for (var en : e.entrySet()) {
@@ -115,10 +120,24 @@ public class CycleTrader extends Module {
 			String id = holder.getRegisteredName(); // e.g. minecraft:mending
 			String name = id.substring(id.indexOf(':') + 1).replace('_', ' ');
 			boolean nameOk = want.is("Any") || name.equalsIgnoreCase(want.get());
-			boolean levelOk = !maxLevel.value || en.getIntValue() >= holder.value().getMaxLevel();
+			boolean levelOk = maxLevel.value ? en.getIntValue() >= holder.value().getMaxLevel() : en.getIntValue() >= minLevel.value;
 			if (nameOk && levelOk) return name + " " + en.getIntValue();
 		}
 		return null;
+	}
+
+	/** Best axe in the hotbar (netherite > diamond > iron ...), or -1. */
+	private int axeSlot() {
+		String[] tiers = {"wooden", "stone", "golden", "copper", "iron", "diamond", "netherite"};
+		int best = -1, rank = -1;
+		for (int i = 0; i < 9; i++) {
+			String id = BuiltInRegistries.ITEM.getKey(mc.player.getInventory().getItem(i).getItem()).getPath();
+			if (!id.endsWith("_axe")) continue;
+			int r = 0;
+			for (int t = 0; t < tiers.length; t++) if (id.startsWith(tiers[t] + "_")) r = t;
+			if (r > rank) { rank = r; best = i; }
+		}
+		return best;
 	}
 
 	private int hotbarSlot() {
