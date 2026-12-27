@@ -156,6 +156,18 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			sp.getServer().runCommand("/clear @a");
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
+			// Character Skins: each character seen from behind in third person (full body) and in first person (the hand)
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 15");
+			for (int idx = 0; idx < 4; idx++) {
+				final int k = idx;
+				ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mod("Character Skins").setEnabled(true); setMode("Character Skins", "Character", k); });
+				ctx.waitTicks(25);
+				ctx.takeScreenshot("03e_charskin_" + k + "_body");
+				ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+				ctx.waitTicks(15);
+				ctx.takeScreenshot("03e_charskin_" + k + "_hand");
+			}
+			ctx.runOnClient(mc -> mod("Character Skins").setEnabled(false));
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
 			ctx.waitTicks(10);
