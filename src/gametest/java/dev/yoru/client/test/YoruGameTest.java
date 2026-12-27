@@ -107,6 +107,18 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("03_itemphysic");
 			ctx.runOnClient(mc -> { mod("Clean Water").setEnabled(false); mod("Block Overlay").setEnabled(true); });
+			// ESP overlay: boxes must sit exactly on the blocks, and labels must vanish when you look away
+			sp.getServer().runCommand("/setblock -2 -60 6 minecraft:ancient_debris");
+			sp.getServer().runCommand("/setblock 3 -60 5 minecraft:spawner");
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 25");
+			ctx.runOnClient(mc -> { mod("Ancient Debris ESP").setEnabled(true); mod("Spawner Beam").setEnabled(true); });
+			ctx.waitTicks(90);
+			ctx.takeScreenshot("03c_esp_aligned");
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 180 25");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03c_esp_behind");
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
+			ctx.runOnClient(mc -> { mod("Ancient Debris ESP").setEnabled(false); mod("Spawner Beam").setEnabled(false); });
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
 			ctx.waitTicks(10);
