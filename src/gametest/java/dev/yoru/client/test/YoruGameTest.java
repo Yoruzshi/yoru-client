@@ -119,6 +119,41 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("03c_esp_behind");
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
 			ctx.runOnClient(mc -> { mod("Ancient Debris ESP").setEnabled(false); mod("Spawner Beam").setEnabled(false); });
+			// Auto Crystal / Auto Anchor: a cow stands next to obsidian; the module must place and set off its explosive on its own
+			sp.getServer().runCommand("/tp @a 20.5 -60 20.5 0 20");
+			sp.getServer().runCommand("/setblock 22 -61 22 minecraft:obsidian");
+			sp.getServer().runCommand("/summon minecraft:cow 22.5 -60 23.5 {NoAI:1b,PersistenceRequired:1b}");
+			sp.getServer().runCommand("/give @a minecraft:end_crystal 8");
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> { setBool("Auto Crystal", "Mobs (to test it)", true); mod("Auto Crystal").setEnabled(true); });
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("03d_autocrystal");
+			ctx.waitTicks(30);
+			ctx.runOnClient(mc -> {
+				mod("Auto Crystal").setEnabled(false);
+				var cows = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10), m -> m.getType() == net.minecraft.world.entity.EntityType.COW);
+				var crystals = mc.level.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EndCrystal.class, mc.player.getBoundingBox().inflate(10));
+				dev.yoru.client.YoruClient.LOG.info("[test] AutoCrystal: cows alive={} crystals left={}", cows.size(), crystals.size());
+			});
+			sp.getServer().runCommand("/kill @e[type=minecraft:cow]");
+			sp.getServer().runCommand("/clear @a");
+			sp.getServer().runCommand("/summon minecraft:cow 22.5 -60 23.5 {NoAI:1b,PersistenceRequired:1b}");
+			sp.getServer().runCommand("/give @a minecraft:respawn_anchor 2");
+			sp.getServer().runCommand("/give @a minecraft:glowstone 8");
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> { setBool("Auto Anchor", "Mobs (to test it)", true); mod("Auto Anchor").setEnabled(true); });
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("03d_autoanchor");
+			ctx.runOnClient(mc -> {
+				mod("Auto Anchor").setEnabled(false);
+				int n = 0;
+				for (int dx = -6; dx <= 6; dx++) for (int dy = -3; dy <= 3; dy++) for (int dz = -6; dz <= 6; dz++)
+					if (mc.level.getBlockState(new net.minecraft.core.BlockPos(22 + dx, -60 + dy, 23 + dz)).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR)) n++;
+				var cows = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10), m -> m.getType() == net.minecraft.world.entity.EntityType.COW);
+				dev.yoru.client.YoruClient.LOG.info("[test] AutoAnchor: anchors left={} cows alive={}", n, cows.size());
+			});
+			sp.getServer().runCommand("/clear @a");
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
 			ctx.waitTicks(10);
