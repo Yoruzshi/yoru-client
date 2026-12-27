@@ -22,10 +22,10 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || state.id != mc.player.getId() || state.isInvisible) return;
 		PlayerModel model = getParentModel();
+		net.minecraft.client.model.geom.ModelPart[] parts = {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
 		for (Module m : ModuleManager.MODULES) {
 			if (!(m instanceof Cosmetic c) || !c.isEnabled()) continue;
 			if (c.part() == Cosmetic.Part.LIMBS) {
-				net.minecraft.client.model.geom.ModelPart[] parts = {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
 				for (int i = 0; i < parts.length; i++) {
 					final int idx = i;
 					ps.pushPose();
@@ -38,6 +38,16 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			ps.pushPose();
 			(c.part() == Cosmetic.Part.HEAD ? model.head : model.body).translateAndRotate(ps);
 			nodes.submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> c.geometry(pose, buf, state));
+			ps.popPose();
+		}
+		var cs = dev.yoru.client.modules.CharacterSkins.INSTANCE;
+		Model4D m4 = cs != null && cs.isEnabled() ? cs.model4d() : null;
+		if (m4 != null) for (int i = 0; i < parts.length; i++) {
+			if (!m4.has(i)) continue;
+			final int idx = i;
+			ps.pushPose();
+			parts[i].translateAndRotate(ps);
+			nodes.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(m4.texture), (pose, buf) -> m4.emit(idx, pose, buf, light));
 			ps.popPose();
 		}
 	}

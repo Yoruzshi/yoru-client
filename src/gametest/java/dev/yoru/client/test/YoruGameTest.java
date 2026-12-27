@@ -156,6 +156,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			sp.getServer().runCommand("/clear @a");
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
+			ctx.runOnClient(mc -> { // API probe for the first-person 4D hand (log only)
+				for (Class<?> k : new Class<?>[] {net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class, net.minecraft.client.renderer.SubmitNodeCollector.class})
+					for (var m : k.getDeclaredMethods()) dev.yoru.client.YoruClient.LOG.info("[api] {}.{}{}", k.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes()).replace("class ", "").replace("interface ", ""));
+			});
 			// Character Skins: each character seen from behind in third person (full body) and in first person (the hand)
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 15");
 			for (int idx = 0; idx < 4; idx++) {
