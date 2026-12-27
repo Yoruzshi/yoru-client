@@ -161,6 +161,8 @@ public class YoruGameTest implements FabricClientGameTest {
 					for (var m : k.getDeclaredMethods()) dev.yoru.client.YoruClient.LOG.info("[api] {}.{}{}", k.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes()).replace("class ", "").replace("interface ", ""));
 			});
 			// Character Skins: each character seen from behind in third person (full body) and in first person (the hand)
+			sp.getServer().runCommand("/effect give @a minecraft:fire_resistance 600 0 true");
+			ctx.waitTicks(200); // the anchor test left the player burning
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 15");
 			for (int idx = 0; idx < 4; idx++) {
 				final int k = idx;
@@ -174,13 +176,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mod("Character Skins").setEnabled(false));
 			// Shock Wave: drop from 4 blocks, the landing must throw a ring along the floor
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 40");
-			ctx.runOnClient(mc -> { mod("Shock Wave").setEnabled(true); setMode("Shock Wave", "When", 2); setMode("Shock Wave", "Style", 1); });
+			ctx.runOnClient(mc -> { mod("Shock Wave").setEnabled(true); setMode("Shock Wave", "When", 2); setMode("Shock Wave", "Style", 0); });
 			ctx.waitTicks(20);
 			sp.getServer().runCommand("/tp @a 0.5 -56 0.5 0 40");
-			ctx.waitTicks(11);
+			ctx.waitTicks(10);
 			ctx.takeScreenshot("03f_shockwave_land");
-			ctx.waitTicks(8);
+			ctx.waitTicks(5);
 			ctx.takeScreenshot("03f_shockwave_land2");
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("03f_shockwave_land3");
 			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
