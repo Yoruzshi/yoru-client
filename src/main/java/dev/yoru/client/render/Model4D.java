@@ -47,6 +47,32 @@ public final class Model4D {
 		return m;
 	}
 
+	private static final Map<Identifier, Object> TYPES = new HashMap<>();
+
+	/**
+	 * A textured entity render type for the texture, found by reflection because RenderTypes' names move between versions;
+	 * null (and one log line listing what exists) when none matches. T is inferred as whatever the caller needs.
+	 */
+	@SuppressWarnings("unchecked")
+	public static synchronized <T> T renderType(Identifier tex) {
+		if (TYPES.containsKey(tex)) return (T) TYPES.get(tex);
+		Object found = null;
+		var all = net.minecraft.client.renderer.rendertype.RenderTypes.class.getMethods();
+		try {
+			outer:
+			for (String n : new String[] {"entityCutoutNoCull", "entityCutout", "entityNoOutline", "entitySolid", "entityTranslucent"})
+				for (var m : all)
+					if (m.getName().equals(n) && m.getParameterCount() == 1 && m.getParameterTypes()[0] == Identifier.class) { found = m.invoke(null, tex); break outer; }
+		} catch (Exception e) { YoruClient.LOG.warn("4D render type failed: {}", e.toString()); }
+		if (found == null) {
+			StringBuilder sb = new StringBuilder();
+			for (var m : all) if (m.getName().toLowerCase().contains("entity")) sb.append(m.getName()).append(java.util.Arrays.toString(m.getParameterTypes()).replace("class ", "")).append(' ');
+			YoruClient.LOG.warn("4D: no textured render type found; RenderTypes has: {}", sb);
+		}
+		TYPES.put(tex, found);
+		return (T) found;
+	}
+
 	public boolean has(int part) { for (Cube c : cubes) if (c.p == part) return true; return false; }
 
 	public void emit(int part, PoseStack.Pose pose, VertexConsumer b, int light) {
