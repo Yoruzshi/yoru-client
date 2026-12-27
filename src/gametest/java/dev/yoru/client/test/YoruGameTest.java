@@ -120,7 +120,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
 			ctx.runOnClient(mc -> { mod("Ancient Debris ESP").setEnabled(false); mod("Spawner Beam").setEnabled(false); });
 			// Auto Crystal / Auto Anchor: a cow stands next to obsidian; the module must place and set off its explosive on its own
-			sp.getServer().runCommand("/tp @a 20.5 -60 20.5 0 20");
+			sp.getServer().runCommand("/tp @a 20.5 -60 19.5 0 20");
 			sp.getServer().runCommand("/setblock 22 -61 22 minecraft:obsidian");
 			sp.getServer().runCommand("/summon minecraft:cow 22.5 -60 23.5 {NoAI:1b,PersistenceRequired:1b}");
 			sp.getServer().runCommand("/give @a minecraft:end_crystal 8");
