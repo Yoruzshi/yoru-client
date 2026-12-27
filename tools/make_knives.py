@@ -51,8 +51,8 @@ def keep_pose(m, key, base_tr, sc):
     return {"rotation": [rx, ry, rz], "translation": [round(base_tr[i] - off[i], 3) for i in range(3)], "scale": [sc] * 3}
 
 def fix_display_keep(m):
-    for k, tr, sc in (("firstperson_righthand", [1.13, 3.2, 1.13], .4), ("firstperson_lefthand", [-1.13, 3.2, 1.13], .4),
-                      ("thirdperson_righthand", [0, 4, 0.5], .5), ("thirdperson_lefthand", [0, 4, 0.5], .5)):
+    for k, tr, sc in (("firstperson_righthand", [1.13, 3.2, 1.13], .24), ("firstperson_lefthand", [-1.13, 3.2, 1.13], .24),
+                      ("thirdperson_righthand", [0, 4, 0.5], .34), ("thirdperson_lefthand", [0, 4, 0.5], .34)):
         if k in m.get("display", {}): m["display"][k] = keep_pose(m, k, tr, sc)
 
 def fix_display(m):
