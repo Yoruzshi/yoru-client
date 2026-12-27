@@ -24,6 +24,7 @@ public class AutoCrystal extends Module {
 	private final Setting.Bool players = add(new Setting.Bool("Players", true));
 	private final Setting.Bool mobs = add(new Setting.Bool("Mobs (to test it)", false));
 	private final Setting.Bool autoSwitch = add(new Setting.Bool("Switch to crystals", true));
+	private final Setting.Num keepAway = add(new Setting.Num("Keep away", 3, 2, 6, 0.5));
 	private final Setting.Num minHealth = add(new Setting.Num("Stop below HP", 6, 0, 20, 1));
 	private int wait;
 
@@ -49,7 +50,7 @@ public class AutoCrystal extends Module {
 		if (target == null) return;
 		// break first: a crystal in reach next to the target
 		for (var e : mc.level.getEntitiesOfClass(EndCrystal.class, p.getBoundingBox().inflate(range.value))) {
-			if (e.position().distanceToSqr(eye) > r2 || e.distanceTo(target) > 6 || e.distanceTo(p) < 2.5) continue;
+			if (e.position().distanceToSqr(eye) > r2 || e.distanceTo(target) > 6 || e.distanceTo(p) < keepAway.value) continue;
 			Hotbar.look(e.position().add(0, 0.5, 0));
 			mc.gameMode.attack(p, e);
 			wait = 0;
@@ -69,7 +70,7 @@ public class AutoCrystal extends Module {
 			var st = mc.level.getBlockState(b);
 			if (!st.is(Blocks.OBSIDIAN) && !st.is(Blocks.BEDROCK)) continue;
 			if (!mc.level.getBlockState(b.above()).isAir() || !mc.level.getBlockState(b.above(2)).isAir()) continue;
-			if (Vec3.atCenterOf(b).distanceToSqr(eye) > r2 || Vec3.atCenterOf(b).distanceTo(p.position()) < 2.5) continue;
+			if (Vec3.atCenterOf(b).distanceToSqr(eye) > r2 || Vec3.atCenterOf(b).distanceTo(p.position()) < keepAway.value) continue;
 			if (!mc.level.getEntities(null, new AABB(b.above())).isEmpty()) continue; // something already stands there
 			double d = Vec3.atCenterOf(b).distanceToSqr(target.position());
 			if (d < bestD) { bestD = d; best = b; }

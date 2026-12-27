@@ -124,6 +124,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/setblock 22 -61 22 minecraft:obsidian");
 			sp.getServer().runCommand("/summon minecraft:cow 22.5 -60 23.5 {NoAI:1b,PersistenceRequired:1b}");
 			sp.getServer().runCommand("/give @a minecraft:end_crystal 8");
+			sp.getServer().runCommand("/effect give @a minecraft:resistance 600 4 true"); // the explosions must not kill the test player
 			ctx.waitTicks(10);
 			ctx.runOnClient(mc -> { setBool("Auto Crystal", "Mobs (to test it)", true); mod("Auto Crystal").setEnabled(true); });
 			ctx.waitTicks(30);
@@ -138,6 +139,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/kill @e[type=minecraft:cow]");
 			sp.getServer().runCommand("/clear @a");
 			sp.getServer().runCommand("/summon minecraft:cow 22.5 -60 23.5 {NoAI:1b,PersistenceRequired:1b}");
+			sp.getServer().runCommand("/effect give @a minecraft:resistance 600 4 true");
 			sp.getServer().runCommand("/give @a minecraft:respawn_anchor 2");
 			sp.getServer().runCommand("/give @a minecraft:glowstone 8");
 			ctx.waitTicks(10);
