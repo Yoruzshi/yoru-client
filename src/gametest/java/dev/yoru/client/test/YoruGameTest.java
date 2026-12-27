@@ -131,7 +131,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			ctx.runOnClient(mc -> {
 				mod("Auto Crystal").setEnabled(false);
-				var cows = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10), m -> m.getType() == net.minecraft.world.entity.EntityType.COW);
+				var cows = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10), m -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath().equals("cow"));
 				var crystals = mc.level.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EndCrystal.class, mc.player.getBoundingBox().inflate(10));
 				dev.yoru.client.YoruClient.LOG.info("[test] AutoCrystal: cows alive={} crystals left={}", cows.size(), crystals.size());
 			});
@@ -149,7 +149,7 @@ public class YoruGameTest implements FabricClientGameTest {
 				int n = 0;
 				for (int dx = -6; dx <= 6; dx++) for (int dy = -3; dy <= 3; dy++) for (int dz = -6; dz <= 6; dz++)
 					if (mc.level.getBlockState(new net.minecraft.core.BlockPos(22 + dx, -60 + dy, 23 + dz)).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR)) n++;
-				var cows = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10), m -> m.getType() == net.minecraft.world.entity.EntityType.COW);
+				var cows = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10), m -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath().equals("cow"));
 				dev.yoru.client.YoruClient.LOG.info("[test] AutoAnchor: anchors left={} cows alive={}", n, cows.size());
 			});
 			sp.getServer().runCommand("/clear @a");
