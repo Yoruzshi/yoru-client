@@ -40,16 +40,5 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			nodes.submitCustomGeometry(ps, RenderTypes.debugFilledBox(), (pose, buf) -> c.geometry(pose, buf, state));
 			ps.popPose();
 		}
-		var cs = dev.yoru.client.modules.CharacterSkins.INSTANCE;
-		Model4D m4 = cs != null && cs.isEnabled() ? cs.model4d() : null;
-		Object rt4 = m4 == null ? null : Model4D.renderType(m4.texture);
-		if (m4 != null && rt4 != null) for (int i = 0; i < parts.length; i++) {
-			if (!m4.has(i)) continue;
-			final int idx = i;
-			ps.pushPose();
-			parts[i].translateAndRotate(ps);
-			nodes.submitCustomGeometry(ps, Model4D.renderType(m4.texture), (pose, buf) -> m4.emit(idx, pose, buf, light));
-			ps.popPose();
-		}
 	}
 }

@@ -156,24 +156,8 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			sp.getServer().runCommand("/clear @a");
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 30");
-			ctx.runOnClient(mc -> { // API probe for the first-person 4D hand (log only)
-				for (Class<?> k : new Class<?>[] {net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class, net.minecraft.client.renderer.SubmitNodeCollector.class})
-					for (var m : k.getDeclaredMethods()) dev.yoru.client.YoruClient.LOG.info("[api] {}.{}{}", k.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes()).replace("class ", "").replace("interface ", ""));
-			});
-			// Character Skins: each character seen from behind in third person (full body) and in first person (the hand)
 			sp.getServer().runCommand("/effect give @a minecraft:fire_resistance 600 0 true");
 			ctx.waitTicks(200); // the anchor test left the player burning
-			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 15");
-			for (int idx = 0; idx < 4; idx++) {
-				final int k = idx;
-				ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mod("Character Skins").setEnabled(true); setMode("Character Skins", "Character", k); });
-				ctx.waitTicks(25);
-				ctx.takeScreenshot("03e_charskin_" + k + "_body");
-				ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-				ctx.waitTicks(15);
-				ctx.takeScreenshot("03e_charskin_" + k + "_hand");
-			}
-			ctx.runOnClient(mc -> mod("Character Skins").setEnabled(false));
 			// Shock Wave: drop from 4 blocks, the landing must throw a ring along the floor
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 40");
 			ctx.runOnClient(mc -> { mod("Shock Wave").setEnabled(true); setMode("Shock Wave", "When", 2); setMode("Shock Wave", "Style", 0); });
