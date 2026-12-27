@@ -24,7 +24,7 @@ import net.minecraft.client.renderer.texture.TextureResources;
  * Applies an OptiFine-style cube sky (3x2 starfield image) with no resource reload: the image is decoded off-thread, uploaded
  * once and drawn as a sky cube by SkyRendererMixin right after the vanilla sky disc. Packs that aren't a plain 3x2 cube sky
  * report UNSUPPORTED and the caller falls back to the normal (reloading) pack route.
- * shortcut: static cube (no day/night rotation or fade), upgrade by reading the pack's sky*.properties.
+ * The cube turns slowly (Sky Packs' drift setting). shortcut: no day/night fade, upgrade by reading the pack's sky*.properties.
  */
 public final class InstantSky {
 	public enum State { LOADING, ACTIVE, UNSUPPORTED, NONE }
@@ -47,6 +47,9 @@ public final class InstantSky {
 
 	/** Test hook: pretend every pack is unsupported so the old reload route (Nuit) can be compared against the cube. */
 	public static volatile boolean forceReload;
+
+	/** Degrees per second the whole sky turns around a slightly tilted axis (set by Sky Packs, 0 = still). */
+	public static volatile float drift = 1.5f;
 
 	private InstantSky() {}
 
@@ -156,7 +159,10 @@ public final class InstantSky {
 		if (!active()) return false;
 		var idx = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		GpuBuffer ib = idx.getBuffer(36);
-		var transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
+		Matrix4f mv = RenderSystem.getModelViewMatrixCopy();
+		float turn = (float) Math.toRadians((System.nanoTime() / 1e9 * drift) % 360.0); // the sky slowly turns: stars, planets and mountains glide by
+		mv.rotate(turn, 0.18f, 0.97f, 0.12f);
+		var transform = RenderSystem.getDynamicUniforms().writeTransform(mv);
 		p.pushDebugGroup(() -> "yoru sky");
 		p.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.END_SKY)), p.activeSubpass()));
 		RenderSystem.bindDefaultUniforms(p);

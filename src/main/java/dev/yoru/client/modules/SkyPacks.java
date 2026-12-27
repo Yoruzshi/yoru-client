@@ -20,6 +20,8 @@ public class SkyPacks extends Module {
 	/** Re-reads the packs folder (the menu calls this when it opens, so a pack added after launch shows up). */
 	public void rescan() { refresh(); }
 
+	private final Setting.Num drift = add(new Setting.Num("Sky drift (deg/s)", 1.5, 0, 6, 0.1));
+
 	private String lastStamp;
 
 	private void refresh() { String st = PvpPacks.stamp(); if (st.equals(lastStamp)) return; lastStamp = st; PvpPacks.set(sky, PvpPacks.packs(), PvpPacks.SKY_PROBE_ALL); dev.yoru.client.YoruClient.LOG.info("Sky Packs: {} skies found", sky.modes.length - 1); if (!preloaded) { preloaded = true; SkyPreview.preload(sky.modes.clone()); } }
@@ -29,6 +31,7 @@ public class SkyPacks extends Module {
 	public void onTick() {
 		// OptiFine cube skies apply instantly (own renderer); anything else still goes through the pack mix
 		String sel = sky.get();
+		InstantSky.drift = drift.f(); // live: read again every frame, nothing reloads
 		PvpPacks.setSky(InstantSky.set(sel) == InstantSky.State.UNSUPPORTED ? sel : "Vanilla");
 	}
 

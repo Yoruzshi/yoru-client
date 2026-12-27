@@ -372,7 +372,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			}
 			// Instant sky (own cube, no reload) looking around, two real packs
 			sp.getServer().runCommand("/time set 18000");
-			for (String pack : new String[]{"Cozy Dusk", "Nebula"}) {
+			for (String pack : new String[]{"Cozy Dusk", "Black Hole", "Saturn"}) {
 				ctx.runOnClient(mc -> {
 					var sp2 = dev.yoru.client.modules.SkyPacks.INSTANCE; sp2.rescan();
 					var pk = sp2.picker();
