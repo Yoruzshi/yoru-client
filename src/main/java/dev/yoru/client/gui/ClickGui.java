@@ -487,29 +487,59 @@ public class ClickGui extends Screen {
 		String sub = (search.isEmpty() ? blurb(category) : "Results for “" + search + "”") + " · " + on + " of " + list.size() + " active";
 		int top = header(g, mx, my, y0, x1, x2, title, sub, true);
 		int bottom = y0 + H - 10;
-		g.enableScissor(x1 - 2, top, x2 + 2, bottom);
-		int cols = 2 + Theme.INSTANCE.columns.index, gap = 8;
-		int colW = (x2 - x1 - gap * (cols - 1)) / cols;
-		int y = top - (int) scroll;
-		if (list.isEmpty()) t(g, "Nothing here yet.", x1, top + 4, SUB);
-		// rows of `cols` cards; an opened card takes a whole row to itself so its settings have room
-		for (int i = 0; i < list.size(); ) {
+		if (list.isEmpty()) { t(g, "Nothing here yet.", x1, top + 4, SUB); return; }
+		if (expanded == null || !list.contains(expanded)) expanded = list.get(0);
+		if (expanded != lastSel) { lastSel = expanded; scroll = 0; }
+		final Module sel = expanded;
+		int barTop = bottom - 28, paneBottom = barTop - 6, LW = 132;
+		splitX = x1 + LW + 4;
+		// ---- left: every module with its switch
+		card(g, x1, top, x1 + LW, paneBottom);
+		int lt = top + 4, lb = paneBottom - 4, rowH = 22;
+		listScroll = Math.max(0, Math.min(listScroll, Math.max(0, list.size() * rowH - (lb - lt))));
+		g.enableScissor(x1, lt, x1 + LW, lb);
+		Module hovered = null;
+		for (int i = 0; i < list.size(); i++) {
 			Module m = list.get(i);
-			if (m == expanded) { y = moduleCard(g, mx, my, m, x1, y, x2, top, bottom) + 6; i++; continue; }
-			int rowEnd = y;
-			int n = 0;
-			while (n < cols && i < list.size() && list.get(i) != expanded) {
-				int cx = x1 + n * (colW + gap);
-				rowEnd = Math.max(rowEnd, moduleCard(g, mx, my, list.get(i), cx, y, cx + colW, top, bottom) + 6);
-				n++; i++;
+			int ry = lt + i * rowH - (int) listScroll;
+			if (ry + rowH < lt || ry > lb) continue;
+			boolean hov = Render.hover(mx, my, x1, Math.max(ry, lt), x1 + LW, Math.min(ry + rowH, lb));
+			if (hov) hovered = m;
+			if (m == sel) Render.round(g, x1 + 3, ry + 1, x1 + LW - 3, ry + rowH - 1, 6, accent(60));
+			else if (hov) Render.round(g, x1 + 3, ry + 1, x1 + LW - 3, ry + rowH - 1, 6, cardHover());
+			t(g, trim(m.name, LW - 46), x1 + 10, ry + 7, m == sel || m.isEnabled() ? TEXT : SUB);
+			toggle(g, x1 + LW - 30, ry + 5, m.isEnabled());
+			int hy1 = Math.max(ry, lt), hy2 = Math.min(ry + rowH, lb);
+			if (hy2 > hy1) {
+				areas.add(new Area(x1, hy1, x1 + LW - 34, hy2, (b, xx, yy) -> expanded = m));
+				areas.add(new Area(x1 + LW - 34, hy1, x1 + LW, hy2, (b, xx, yy) -> m.toggle()));
 			}
-			y = rowEnd;
 		}
-		int[] colY = {y, y};
 		g.disableScissor();
-		int content = Math.max(colY[0], colY[1]) + (int) scroll - top;
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - top))));
+		// ---- right: settings of the selected module
+		int d1 = x1 + LW + 8;
+		card(g, d1, top, x2, paneBottom);
+		tb(g, trim(sel.name, x2 - d1 - 60), d1 + 10, top + 8, TEXT);
+		toggle(g, x2 - 32, top + 7, sel.isEnabled());
+		areas.add(new Area(x2 - 34, top + 4, x2 - 8, top + 20, (b, xx, yy) -> sel.toggle()));
+		int clipTop = top + 24, clipBottom = paneBottom - 4;
+		g.enableScissor(d1, clipTop, x2, clipBottom);
+		int body = clipTop + 2 - (int) scroll;
+		drawSettings(g, mx, my, sel, d1 + 10, x2 - 10, body, clipTop, clipBottom);
+		if (sel instanceof JumpCircles jc) { int end = body + settingsHeight(sel) - 30; jumpPreview(g, jc, d1 + 10, end - PREVIEW_H - 2, x2 - 10, end - 2); }
+		g.disableScissor();
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, settingsHeight(sel) - 30 - (clipBottom - clipTop))));
+		// ---- bottom bar: what the hovered (or selected) module does
+		Module shown = hovered != null ? hovered : sel;
+		card(g, x1, barTop, x2, bottom);
+		tb(g, trim(shown.name, 120), x1 + 10, barTop + 5, TEXT);
+		int dy = barTop + 5;
+		for (String line : wrap(shown.description, x2 - x1 - 140, 2)) { t(g, line, x1 + 130, dy, SUB); dy += 10; }
 	}
+
+	private Module lastSel;
+	private double listScroll;
+	private int splitX = Integer.MAX_VALUE;
 
 	private static String blurb(Category c) {
 		return switch (c) {
@@ -1165,7 +1195,8 @@ public class ClickGui extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double h, double v) {
-		scroll = Math.max(0, scroll - v * 22);
+		if (view == View.CATEGORY && !hudEditor && v(mx) < splitX) listScroll = Math.max(0, listScroll - v * 22);
+		else scroll = Math.max(0, scroll - v * 22);
 		return true;
 	}
 
@@ -1178,7 +1209,6 @@ public class ClickGui extends Screen {
 			return true;
 		}
 		if (e.key() == InputConstants.KEY_ESCAPE && hudEditor) { hudEditor = false; return true; }
-		if (e.key() == InputConstants.KEY_ESCAPE && expanded != null) { expanded = null; return true; }
 		if (e.key() == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); return true; }
 		if (YoruClient.menuKey.matches(e) && search.isEmpty()) { onClose(); return true; }
 		if ((e.modifiers() & 6) == 0) { // no ctrl/alt

@@ -167,6 +167,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			for (int k = 0; k < 4; k++) { ctx.takeScreenshot("03f_shockwave_" + k); ctx.waitTicks(2); }
 			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] ShockWave waves={}", dev.yoru.client.modules.ShockWave.waves));
 			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
+			// toast: a user-made toggle (like the keybind does) pops a capsule on the HUD
+			ctx.runOnClient(mc -> mod("Shock Wave").toggle());
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("03g_toast");
+			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Jump Circles")));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("03h_gui_detail");
+			ctx.setScreen(() -> null);
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
 			ctx.waitTicks(10);
