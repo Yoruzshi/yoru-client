@@ -16,6 +16,7 @@ public class ShockWave extends Module {
 	private final Setting.Num density = add(new Setting.Num("Density", 3, 1, 6, 1));
 	private final Setting.Num rings = add(new Setting.Num("Rings", 2, 1, 3, 1));
 	private final Setting.Num minFall = add(new Setting.Num("Min fall (blocks)", 1.5, 0, 6, 0.5));
+	public static int waves; // counted for the gametest
 	private boolean wasGround = true;
 	private float fall;
 
@@ -46,6 +47,7 @@ public class ShockWave extends Module {
 	}
 
 	private void wave(float power) {
+		waves++;
 		var p = mc.player;
 		ParticleOptions opt = particle();
 		int n = 18 * density.i();

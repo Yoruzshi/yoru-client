@@ -159,16 +159,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/effect give @a minecraft:fire_resistance 600 0 true");
 			ctx.waitTicks(200); // the anchor test left the player burning
 			// Shock Wave: drop from 4 blocks, the landing must throw a ring along the floor
-			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 40");
-			ctx.runOnClient(mc -> { mod("Shock Wave").setEnabled(true); setMode("Shock Wave", "When", 2); setMode("Shock Wave", "Style", 0); });
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 15");
+			ctx.runOnClient(mc -> { mod("Block Overlay").setEnabled(false); mod("Shock Wave").setEnabled(true); setMode("Shock Wave", "When", 2); setMode("Shock Wave", "Style", 2); });
 			ctx.waitTicks(20);
-			sp.getServer().runCommand("/tp @a 0.5 -56 0.5 0 40");
-			ctx.waitTicks(10);
-			ctx.takeScreenshot("03f_shockwave_land");
-			ctx.waitTicks(5);
-			ctx.takeScreenshot("03f_shockwave_land2");
-			ctx.waitTicks(5);
-			ctx.takeScreenshot("03f_shockwave_land3");
+			sp.getServer().runCommand("/tp @a 0.5 -56 0.5 0 15");
+			ctx.waitTicks(11);
+			for (int k = 0; k < 4; k++) { ctx.takeScreenshot("03f_shockwave_" + k); ctx.waitTicks(2); }
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] ShockWave waves={}", dev.yoru.client.modules.ShockWave.waves));
 			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
