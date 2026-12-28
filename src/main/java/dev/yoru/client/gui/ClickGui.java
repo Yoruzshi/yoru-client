@@ -144,8 +144,9 @@ public class ClickGui extends Screen {
 	}
 
 	private float s = 1;
-	private float fit() { return Math.min(1.25f, Math.min((width - 16) / (float) W, (height - 16) / (float) H)); }
-	private int x0() { return (int) ((width / s - W) / 2); }
+	private static final int PANEL = 112; // character preview to the left of the window
+	private float fit() { return Math.min(1.25f, Math.min((width - 16) / (float) (W + PANEL + 8), (height - 16) / (float) H)); }
+	private int x0() { return (int) ((width / s - W - PANEL - 8) / 2) + PANEL + 8; }
 	private int y0() { return (int) ((height / s - H) / 2); }
 	private double v(double c) { return hudEditor ? c : c / s; }
 
@@ -216,6 +217,7 @@ public class ClickGui extends Screen {
 		}
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
+		previewPanel(g, mx, x0 - PANEL - 8, y0 + 14, x0 - 8, y0 + H - 14);
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
 		// page switch: content slides up a few px while fading in (the sidebar stays put)
 		int pageKey = view.ordinal() * 100 + (view == View.CATEGORY ? category.ordinal() : 0);
@@ -476,6 +478,25 @@ public class ClickGui extends Screen {
 		Render.round(g, x, y, x + 22, y + 12, 6, on ? accent(255) : 0xFF3A3843);
 		int k = on ? x + 11 : x + 1;
 		Render.round(g, k, y + 1, k + 10, y + 11, 5, 0xFFFFFFFF);
+	}
+
+	private float panelSpin;
+
+	/** You, spinning slowly, left of the window - the real player entity so the cosmetics show live. */
+	private void previewPanel(GuiGraphicsExtractor g, int mx, int x1, int top, int x2, int bottom) {
+		Render.round(g, x1, top, x2, bottom, 10, bgColor());
+		Render.outline(g, x1, top, x2, bottom, 10, accent(60));
+		if (minecraft.player == null) { g.centeredText(font, Component.literal("Join a world").withStyle(UI), (x1 + x2) / 2, (top + bottom) / 2, SUB); return; }
+		int ex0 = Math.round((x1 + 6) * s), ey0 = Math.round((top + 8) * s), ex1 = Math.round((x2 - 6) * s), ey1 = Math.round((bottom - 24) * s);
+		try {
+			var st = (net.minecraft.client.renderer.entity.state.LivingEntityRenderState) minecraft.getEntityRenderDispatcher().extractEntity(minecraft.player, 1.0F);
+			st.shadowPieces.clear(); st.outlineColor = 0; st.displayFireAnimation = false; st.nameTag = null;
+			panelSpin = (panelSpin + 1.0f) % 360f;
+			st.bodyRot = 180f + panelSpin; st.yRot = 0f; st.xRot = 0f;
+			float scale = (ey1 - ey0) / (Math.max(0.5f, st.boundingBoxHeight) * 1.25f) * 0.85f;
+			g.entity(st, scale, new org.joml.Vector3f(0, st.boundingBoxHeight / 2f, 0), new org.joml.Quaternionf().rotateZ((float) Math.PI), new org.joml.Quaternionf(), ex0, ey0, ex1, ey1);
+		} catch (RuntimeException e) { /* preview is cosmetic: never break the menu */ }
+		g.centeredText(font, Component.literal(trim(minecraft.getUser().getName(), x2 - x1 - 10)).withStyle(UI), (x1 + x2) / 2, bottom - 16, TEXT);
 	}
 
 	// ---------------------------------------------------------------- category: cards that open in place
@@ -1150,6 +1171,15 @@ public class ClickGui extends Screen {
 			Render.outline(g, x - 2, y - 2, x2 + 2, y2 + 2, 3, h == dragHud ? 0xFFFFFFFF : 0x80FFFFFF);
 			areas.add(new Area(x, y, x2, y2, (b, xx, yy) -> { dragHud = h; dragOffX = xx - x; dragOffY = yy - y; }));
 		}
+		int bx = 8;
+		t(g, "Layouts", bx, 9, 0xFFFFFFFF); bx += w("Layouts") + 10;
+		for (String n : Config.hudLayouts()) {
+			int nx = button(g, mx, my, bx, 5, n, () -> Config.loadHudLayout(n));
+			areas.add(new Area(bx, 5, nx, 21, (b, xx, yy) -> { if (b == 1) Config.deleteHudLayout(n); else Config.loadHudLayout(n); }));
+			bx = nx + 4;
+		}
+		if (Config.hudLayouts().size() < Config.MAX_PROFILES) button(g, mx, my, bx, 5, "+ Save this layout", () -> Config.saveHudLayout(Config.nextHudName()));
+		else t(g, "(5 saved - right-click one to delete)", bx, 9, 0xFFAAAAAA);
 		g.centeredText(font, Component.literal("Drag HUD elements. Press ESC or click here to go back.").withStyle(UI), width / 2, height - 30, 0xFFFFFFFF);
 		areas.add(new Area(width / 2 - 140, height - 34, width / 2 + 140, height - 20, (b, xx, yy) -> hudEditor = false));
 	}

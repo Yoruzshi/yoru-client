@@ -19,7 +19,7 @@ public class ModuleToasts extends HudModule {
 	private final Setting.Bool showDesc = add(new Setting.Bool("Show description", true));
 
 	public ModuleToasts() {
-		super("Notifications", "A capsule at the top of the screen when you turn a module on or off with its keybind.", true, 0.5, 0.04);
+		super("Notifications", "A capsule at the top of the screen when you turn a module on or off with its keybind.", true, 0.5, 0.15);
 		INSTANCE = this;
 	}
 

@@ -55,6 +55,56 @@ public final class Config {
 		for (int i = 1; ; i++) if (!have.contains("Profile " + i)) return "Profile " + i;
 	}
 
+	// ---- HUD layouts: where every HUD element sits (position, scale, on/off), saved apart from the module settings
+	private static final Path HUD_LAYOUTS = FILE.resolveSibling("hud");
+
+	public static java.util.List<String> hudLayouts() {
+		try (var st = Files.list(HUD_LAYOUTS)) {
+			return st.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".json")).map(n -> n.substring(0, n.length() - 5)).sorted().toList();
+		} catch (Exception e) { return java.util.List.of(); }
+	}
+
+	public static String nextHudName() {
+		var have = hudLayouts();
+		for (int i = 1; ; i++) if (!have.contains("Layout " + i)) return "Layout " + i;
+	}
+
+	private static Path hudFile(String name) {
+		Path f = HUD_LAYOUTS.resolve(name + ".json");
+		if (!f.getFileName().toString().equals(name + ".json")) throw new IllegalArgumentException(name);
+		return f;
+	}
+
+	public static void saveHudLayout(String name) {
+		try {
+			JsonObject root = new JsonObject();
+			for (Module m : ModuleManager.MODULES) if (m instanceof dev.yoru.client.module.HudModule h) {
+				JsonObject o = new JsonObject();
+				o.addProperty("enabled", h.isEnabled());
+				o.addProperty("x", h.x.value); o.addProperty("y", h.y.value); o.addProperty("scale", h.scale.value);
+				root.add(h.name, o);
+			}
+			Files.createDirectories(HUD_LAYOUTS);
+			Files.writeString(hudFile(name), GSON.toJson(root));
+		} catch (Exception e) { YoruClient.LOG.error("Could not save HUD layout {}", name, e); }
+	}
+
+	public static void loadHudLayout(String name) {
+		try {
+			JsonObject root = GSON.fromJson(Files.readString(hudFile(name)), JsonObject.class);
+			for (Module m : ModuleManager.MODULES) if (m instanceof dev.yoru.client.module.HudModule h && root.has(h.name)) {
+				JsonObject o = root.getAsJsonObject(h.name);
+				h.x.set(o.get("x").getAsDouble()); h.y.set(o.get("y").getAsDouble()); h.scale.set(o.get("scale").getAsDouble());
+				h.setEnabled(o.get("enabled").getAsBoolean());
+			}
+			save();
+		} catch (Exception e) { YoruClient.LOG.error("Could not load HUD layout {}", name, e); }
+	}
+
+	public static void deleteHudLayout(String name) {
+		try { Files.deleteIfExists(hudFile(name)); } catch (Exception e) { YoruClient.LOG.error("Could not delete HUD layout {}", name, e); }
+	}
+
 	public static void load() {
 		if (!Files.exists(FILE)) return;
 		try {

@@ -175,6 +175,11 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Jump Circles")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("03h_gui_detail");
+			ctx.runOnClient(mc -> dev.yoru.client.Config.saveHudLayout("Layout 1"));
+			ctx.setScreen(() -> new ClickGui().tab(3));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03i_hud_layouts");
+			ctx.runOnClient(mc -> { dev.yoru.client.Config.loadHudLayout("Layout 1"); dev.yoru.client.YoruClient.LOG.info("[test] hud layouts={}", dev.yoru.client.Config.hudLayouts()); dev.yoru.client.Config.deleteHudLayout("Layout 1"); });
 			ctx.setScreen(() -> null);
 			// physical-pixel rounding only kicks in above GUI scale 1: look at the HUD and the menu at scale 2
 			ctx.runOnClient(mc -> { mc.getWindow().setGuiScale(2); });
