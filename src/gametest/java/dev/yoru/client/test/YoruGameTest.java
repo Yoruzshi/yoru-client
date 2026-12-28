@@ -167,6 +167,15 @@ public class YoruGameTest implements FabricClientGameTest {
 			for (int k = 0; k < 4; k++) { ctx.takeScreenshot("03f_shockwave_" + k); ctx.waitTicks(2); }
 			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] ShockWave waves={}", dev.yoru.client.modules.ShockWave.waves));
 			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
+			// Time Changer: force midnight client-side, then noon
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -35");
+			ctx.runOnClient(mc -> { mod("Time Changer").setEnabled(true); setMode("Time Changer", "Time", 5); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03j_time_midnight");
+			ctx.runOnClient(mc -> { setMode("Time Changer", "Time", 3); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03k_time_sunset");
+			ctx.runOnClient(mc -> mod("Time Changer").setEnabled(false));
 			// toast: a user-made toggle (like the keybind does) pops a capsule on the HUD
 			ctx.runOnClient(mc -> mod("Shock Wave").toggle());
 			ctx.waitTicks(6);
@@ -202,14 +211,6 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(6);
 			ctx.takeScreenshot("04_third_person");
-			ctx.runOnClient(mc -> { // TEMP API probe for Time Changer
-				var cm = mc.level.clockManager();
-				java.util.Set<Class<?>> ks = new java.util.LinkedHashSet<>();
-				for (var m : cm.getClass().getDeclaredMethods()) if (m.getName().equals("getInstance")) { Class<?> r = m.getReturnType(); ks.add(r); for (Class<?> i : r.getInterfaces()) ks.add(i); }
-				ks.add(cm.getClass().getSuperclass());
-				for (Class<?> k : ks) { dev.yoru.client.YoruClient.LOG.info("[probe] CLASS {}", k.getName()); for (var m : k.getDeclaredMethods()) dev.yoru.client.YoruClient.LOG.info("[probe] {}#{} {} {}", k.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes()), m.getReturnType().getSimpleName()); }
-				dev.yoru.client.YoruClient.LOG.info("[probe] overworld={} default={}", mc.level.getOverworldClockTime(), mc.level.getDefaultClockTime());
-			});
 			// first person, effect 3 blocks ahead, vanilla particles wiped so only the 3D geometry is left to look at
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -5");
 			ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mod("Kill Effects").setEnabled(true); });
