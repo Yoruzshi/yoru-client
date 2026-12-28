@@ -204,8 +204,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("04_third_person");
 			ctx.runOnClient(mc -> { // TEMP API probe for Time Changer
 				var cm = mc.level.clockManager();
-				for (Class<?> c = cm.getClass(); c != null && c != Object.class; c = c.getSuperclass())
-					for (var m : c.getDeclaredMethods()) dev.yoru.client.YoruClient.LOG.info("[probe] {}#{} {} {}", c.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes()), m.getReturnType().getSimpleName());
+				java.util.Set<Class<?>> ks = new java.util.LinkedHashSet<>();
+				for (var m : cm.getClass().getDeclaredMethods()) if (m.getName().equals("getInstance")) { Class<?> r = m.getReturnType(); ks.add(r); for (Class<?> i : r.getInterfaces()) ks.add(i); }
+				ks.add(cm.getClass().getSuperclass());
+				for (Class<?> k : ks) { dev.yoru.client.YoruClient.LOG.info("[probe] CLASS {}", k.getName()); for (var m : k.getDeclaredMethods()) dev.yoru.client.YoruClient.LOG.info("[probe] {}#{} {} {}", k.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes()), m.getReturnType().getSimpleName()); }
 				dev.yoru.client.YoruClient.LOG.info("[probe] overworld={} default={}", mc.level.getOverworldClockTime(), mc.level.getDefaultClockTime());
 			});
 			// first person, effect 3 blocks ahead, vanilla particles wiped so only the 3D geometry is left to look at
