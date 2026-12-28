@@ -202,6 +202,19 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(6);
 			ctx.takeScreenshot("04_third_person");
+			ctx.runOnClient(mc -> { mod("Kill Effects").setEnabled(true); setMode("Kill Effects", "Effect", 10); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
+			ctx.waitTicks(14);
+			ctx.takeScreenshot("04b_kill_shatter");
+			ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", 11); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
+			ctx.waitTicks(16);
+			ctx.takeScreenshot("04c_kill_block");
+			ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", 12); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("04d_kill_pillar");
+			ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", 13); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("04e_kill_thunder");
+			ctx.runOnClient(mc -> mod("Kill Effects").setEnabled(false));
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 
 			ctx.setScreen(ClickGui::new);

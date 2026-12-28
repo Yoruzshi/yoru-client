@@ -19,7 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 /** Effect when something you hit dies. */
 public class KillEffects extends Module implements World3D.Renderer {
 	public static KillEffects INSTANCE;
-	private final Setting.Mode effect = add(new Setting.Mode("Effect", 0, "Soul Reaper", "Blood Burst", "Sakura Bloom", "Glacial Shatter", "Spectre Spiral", "Flame Pillar", "Shockwave", "Void Collapse", "Celestial Sigil", "Dragon Burst"));
+	private final Setting.Mode effect = add(new Setting.Mode("Effect", 0, "Soul Reaper", "Blood Burst", "Sakura Bloom", "Glacial Shatter", "Spectre Spiral", "Flame Pillar", "Shockwave", "Void Collapse", "Celestial Sigil", "Dragon Burst", "Shatter Cubes", "Falling Block", "Light Pillar", "Thunder Strike"));
 	private final Setting.Color color = add(new Setting.Color("Color", 0.0f, false));
 	private final Setting.Bool sound = add(new Setting.Bool("Sound", true));
 
@@ -29,7 +29,7 @@ public class KillEffects extends Module implements World3D.Renderer {
 	private final List<Impact> impacts = new ArrayList<>();
 
 	public KillEffects() {
-		super("Kill Effects", "Ten animated 3D finishers with distinct styles and colors.", Category.VISUALS, false);
+		super("Kill Effects", "Fourteen animated 3D finishers (shatter into cubes, a black block that falls on the spot, a light pillar, lightning...) with colors and sound.", Category.VISUALS, false);
 		INSTANCE = this;
 	}
 
@@ -96,6 +96,9 @@ public class KillEffects extends Module implements World3D.Renderer {
 							Math.cos(a) * speed * 1.25, 0.06, Math.sin(a) * speed * 1.25);
 				}
 			}
+			case "Light Pillar" -> { for (int i = 0; i < 40; i++) mc.level.addParticle(ParticleTypes.END_ROD, x + (R.nextDouble() - .5) * .8, y + R.nextDouble() * .5, z + (R.nextDouble() - .5) * .8, 0, 0.12 + R.nextDouble() * .15, 0); }
+			case "Thunder Strike" -> { for (int i = 0; i < 30; i++) p(ParticleTypes.ELECTRIC_SPARK, x, y + R.nextDouble() * h, z, 0.5); }
+			case "Shatter Cubes", "Falling Block" -> { for (int i = 0; i < 25; i++) p(ParticleTypes.CLOUD, x, y + .1, z, 0.35); }
 			default -> { // Shockwave
 				for (int i = 0; i < 48; i++) {
 					double a = Math.PI * 2 * i / 48;
@@ -122,6 +125,18 @@ public class KillEffects extends Module implements World3D.Renderer {
 			case "Shockwave" -> { for(int i=0;i<3;i++){double r=.1+e*(1.1+i*.3);Draw3D.ring(pose,buf,x,y+.04+i*.025,z,r,r+.045,56,World3D.fade(c,(float)(f*(1-i*.2))),hi);} }
 			case "Void Collapse" -> { for(int i=0;i<4;i++)orbit(pose,buf,x,y+h*(.2+i*.18),z,1.1*(1-e)+.08+i*.07,-spin*(1+i*.2),c);Draw3D.cone(pose,buf,x,y,z,.7*f+.03,h*f+.2,32,i->c,World3D.fade(0xFF000000,0)); }
 			case "Celestial Sigil" -> { Draw3D.ring(pose,buf,x,y+.05,z,.9,.94,64,c,hi);Draw3D.ring(pose,buf,x,y+.06,z,.55,.59,64,c,hi);for(int i=0;i<8;i++){double a=spin*.2+i*Math.PI/4;Draw3D.cone(pose,buf,x+Math.cos(a)*.55,y+.08,z+Math.sin(a)*.55,x+Math.cos(a)*.9,y+.08,z+Math.sin(a)*.9,.025,4,c,hi);} }
+			case "Shatter Cubes" -> { double t = p * 1.8; for (int i = 0; i < 28; i++) { double a = i * 2.4, sp = .5 + (i * 37 % 10) / 10.0 * .9, up = 1.5 + (i * 13 % 7) * .25, sz = (.13 + (i % 3) * .04) * (f * .7 + .3);
+				double cx = x + Math.cos(a) * sp * t, cz = z + Math.sin(a) * sp * t, cy = Math.max(y + sz, y + h * .5 + up * t - 4.6 * t * t);
+				Draw3D.box(pose, buf, new net.minecraft.world.phys.AABB(cx - sz, cy - sz, cz - sz, cx + sz, cy + sz, cz + sz), i % 2 == 0 ? c : hi); } }
+			case "Falling Block" -> { double t0 = Math.min(1, p / .22), e2 = Math.max(0, (p - .22) / .78); double by = y + (1 - t0 * t0) * 9;
+				if (p < .22) Draw3D.box(pose, buf, new net.minecraft.world.phys.AABB(x - .55, by, z - .55, x + .55, by + 1.1, z + .55), 0xFF0C0C12);
+				else { double sq = Math.max(.05, .35 * (1 - e2)); Draw3D.box(pose, buf, new net.minecraft.world.phys.AABB(x - .55 - e2 * .2, y, z - .55 - e2 * .2, x + .55 + e2 * .2, y + sq, z + .55 + e2 * .2), World3D.fade(0xFF0C0C12, (float) (1 - e2)));
+					for (int i = 0; i < 2; i++) { double r = .3 + e2 * (1.6 + i * .5); Draw3D.ring(pose, buf, x, y + .04 + i * .02, z, r, r + .06, 56, World3D.fade(c, (float) (1 - e2)), hi); } } }
+			case "Light Pillar" -> { Draw3D.cone(pose, buf, x, y, z, .55 * f + .05, 16, 24, i -> c, World3D.fade(0xFFFFFFFF, 0)); Draw3D.cone(pose, buf, x, y, z, .25 * f + .03, 16, 16, i -> hi, World3D.fade(0xFFFFFFFF, 0));
+				Draw3D.ring(pose, buf, x, y + .04, z, .4 + e * 1.2, .46 + e * 1.2, 48, c, hi); Draw3D.ring(pose, buf, x, y + e * 7, z, .5, .55, 40, c, hi); }
+			case "Thunder Strike" -> { long seed = (now - q.start()) / 110; double[][] pts = new double[10][]; double[] w = new double[10]; int[] cs = new int[10];
+				for (int i = 0; i < 10; i++) { double t = i / 9.0, off = (i == 0 || i == 9) ? 0 : Math.sin(i * 12.9898 + seed * 78.233) * .55; pts[i] = new double[]{x + off, y + 16 * (1 - t), z + Math.cos(i * 4.1 + seed * 37.7) * .45 * (i == 9 ? 0 : 1)}; w[i] = .07 * f + .01; cs[i] = f > .75 ? 0xFFFFFFFF : hi; }
+				Draw3D.tube(pose, buf, pts, w, 5, cs); Draw3D.ring(pose, buf, x, y + .05, z, .2 + e * 1.4, .26 + e * 1.4, 48, c, hi); }
 			default -> { for(int i=0;i<6;i++){double a=spin*.8+i*Math.PI/3;double[][] pts=new double[7][];double[] w=new double[7];int[] cs=new int[7];for(int j=0;j<7;j++){double t=j/6.0,aa=a+t*.9;pts[j]=new double[]{x+Math.cos(aa)*.65,y+h*(.2+t*.8),z+Math.sin(aa)*.65};w[j]=.045*f;cs[j]=hi;}Draw3D.tube(pose,buf,pts,w,5,cs);}Draw3D.ring(pose,buf,x,y+.03,z,.3+e,.35+e,48,c,hi); }
 			}
 		}
