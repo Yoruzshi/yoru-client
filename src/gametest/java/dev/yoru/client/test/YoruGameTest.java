@@ -169,7 +169,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
 			// Time Changer: force midnight client-side, then noon
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -35");
-			ctx.runOnClient(mc -> { mod("Time Changer").setEnabled(true); setMode("Time Changer", "Time", 5); });
+			ctx.runOnClient(mc -> { mod("Time Changer").setEnabled(true); setMode("Time Changer", "Time", 4); });
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("03j_time_midnight");
 			ctx.runOnClient(mc -> { setMode("Time Changer", "Time", 3); });

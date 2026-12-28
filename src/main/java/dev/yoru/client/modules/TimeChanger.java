@@ -7,8 +7,8 @@ import dev.yoru.client.module.Setting;
 /** Client-side time of day. The ClientClockInstance mixin asks {@link #override} for the clock reading. */
 public class TimeChanger extends Module {
 	public static TimeChanger INSTANCE;
-	private static final int[] TICKS = { 1000, 6000, 12500, 13000, 18000, 18000, 23000 };
-	public final Setting.Mode time = add(new Setting.Mode("Time", 1, "Morning", "Noon", "Sunset", "Dusk", "Midnight", "Midnight (dark)", "Sunrise", "Custom"));
+	private static final int[] TICKS = { 1000, 6000, 12500, 13000, 18000, 23000 };
+	public final Setting.Mode time = add(new Setting.Mode("Time", 1, "Morning", "Noon", "Sunset", "Dusk", "Midnight", "Sunrise", "Custom"));
 	public final Setting.Num custom = add(new Setting.Num("Custom (0-24000)", 6000, 0, 24000, 250));
 	public final Setting.Bool cycle = add(new Setting.Bool("Let time pass", false));
 	private long spent;
