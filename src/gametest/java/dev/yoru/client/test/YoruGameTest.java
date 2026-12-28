@@ -202,6 +202,10 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(6);
 			ctx.takeScreenshot("04_third_person");
+			ctx.runOnClient(mc -> { // TEMP API probe for Time Changer
+				for (Class<?> c : new Class<?>[]{ mc.level.getClass(), net.minecraft.world.level.Level.class, mc.level.getLevelData().getClass(), net.minecraft.world.level.LevelReader.class })
+					for (var m : c.getDeclaredMethods()) { String n = m.getName().toLowerCase(); if (n.contains("time") || n.contains("clock") || n.contains("sun") || n.contains("skylight")) dev.yoru.client.YoruClient.LOG.info("[probe] {}#{}{}", c.getSimpleName(), m.getName(), java.util.Arrays.toString(m.getParameterTypes())); }
+			});
 			// first person, effect 3 blocks ahead, vanilla particles wiped so only the 3D geometry is left to look at
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -5");
 			ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mod("Kill Effects").setEnabled(true); });
