@@ -202,18 +202,18 @@ public class YoruGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(6);
 			ctx.takeScreenshot("04_third_person");
-			ctx.runOnClient(mc -> { mod("Kill Effects").setEnabled(true); setMode("Kill Effects", "Effect", 10); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
-			ctx.waitTicks(14);
-			ctx.takeScreenshot("04b_kill_shatter");
-			ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", 11); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
-			ctx.waitTicks(16);
-			ctx.takeScreenshot("04c_kill_block");
-			ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", 12); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
+			// first person, effect 3 blocks ahead, vanilla particles wiped so only the 3D geometry is left to look at
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -5");
+			ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mod("Kill Effects").setEnabled(true); });
 			ctx.waitTicks(10);
-			ctx.takeScreenshot("04d_kill_pillar");
-			ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", 13); KillEffects.INSTANCE.play(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ() - 3, 1.8); });
-			ctx.waitTicks(4);
-			ctx.takeScreenshot("04e_kill_thunder");
+			int[][] shots = {{10, 8}, {11, 12}, {12, 8}, {13, 3}};
+			for (int[] sh : shots) {
+				ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", sh[0]); KillEffects.INSTANCE.play(mc.player.getX() - 0.8, mc.player.getY(), mc.player.getZ() + 2.9, 1.8); mc.particleEngine.clearParticles(); });
+				ctx.waitTicks(sh[1]);
+				ctx.runOnClient(mc -> mc.particleEngine.clearParticles());
+				ctx.takeScreenshot("04" + (char) ('b' + sh[0] - 10) + "_kill_" + sh[0]);
+				ctx.waitTicks(40);
+			}
 			ctx.runOnClient(mc -> mod("Kill Effects").setEnabled(false));
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 
