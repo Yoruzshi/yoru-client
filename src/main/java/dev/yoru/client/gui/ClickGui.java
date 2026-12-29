@@ -768,7 +768,7 @@ public class ClickGui extends Screen {
 			if (rs) {
 				Setting.Num rn = (Setting.Num) st;
 				boolean rh = Render.hover(mx, my, x1 - 2, y, x1 + 10, y + 16);
-				Icons.draw(g, "reset", x1 + 4, y + 8, 4, rh ? 0xFFFFFFFF : SUB);
+				Icons.draw(g, "reset", x1 + 5, y + 8, 4, rh ? 0xFFFFFFFF : SUB);
 				if (visible) areas.add(new Area(x1 - 2, y, x1 + 10, y + 16, (btn, xx, yy) -> rn.reset()));
 			}
 			if (st instanceof Setting.Bool b) {
@@ -891,11 +891,11 @@ public class ClickGui extends Screen {
 		}
 		y += 2;
 		String lbl = "Default";
-		int dw = w(lbl) + 30;
+		int dw = w(lbl) + 32;
 		boolean dh = Render.hover(mx, my, x1, y, x1 + dw, y + 15);
 		Render.round(g, x1, y, x1 + dw, y + 15, 7, dh ? 0x30FFFFFF : 0x18FFFFFF);
-		Icons.draw(g, "reset", x1 + 10, y + 7, 4, TEXT);
-		t(g, lbl, x1 + 22, y + 4, TEXT);
+		Icons.draw(g, "reset", x1 + 11, y + 7, 4, TEXT);
+		t(g, lbl, x1 + 24, y + 4, TEXT);
 		if (y + 15 > clipTop && y < clipBottom) areas.add(new Area(x1, y, x1 + dw, y + 15, (btn, xx, yy) -> m.resetSettings()));
 	}
 

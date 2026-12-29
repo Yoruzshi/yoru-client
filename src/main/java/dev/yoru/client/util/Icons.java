@@ -33,20 +33,19 @@ public final class Icons {
 			case "hudeditor" -> { Render.outline(g, cx - s, cy - s, cx + s, cy + s, 3, c); Render.round(g, cx - s / 2, cy - s / 2, cx + 1, cy + 1, 1, c); }
 			case "configs" -> { bar(g, cx, cy - s / 2 - 1, s * 2, t, 0, c); bar(g, cx - s / 4, cy, s * 2 - s / 2, t, 0, c); bar(g, cx - s / 2, cy + s / 2 + 1, s, t, 0, c); }
 			case "knives" -> { bar(g, cx, cy - 1, s * 2 + 2, t, -Math.PI / 4, c); bar(g, cx - s / 2 - 1, cy + s / 2 + 1, s, t + 1, Math.PI / 4, c); }
-			case "reset" -> { // open ring (clockwise arrow): arc of short bars + arrowhead at the end
-				int r = Math.max(3, s);
-				double a0 = Math.toRadians(-30), a1 = Math.toRadians(250);
-				int n = 14;
-				for (int k = 0; k <= n; k++) {
-					double a = a0 + (a1 - a0) * k / n;
-					bar(g, cx + (int) Math.round(r * Math.cos(a)), cy + (int) Math.round(r * Math.sin(a)), 3, Math.max(1, t - 1), a + Math.PI / 2, c);
-				}
-				double tx = -Math.sin(a1), ty = Math.cos(a1); // direction of travel at the end
-				int hx = cx + (int) Math.round(r * Math.cos(a1) + tx * 2), hy = cy + (int) Math.round(r * Math.sin(a1) + ty * 2);
-				for (int sgn = -1; sgn <= 1; sgn += 2) {
-					double bx = Math.cos(Math.atan2(ty, tx) + Math.PI + sgn * 0.8), by = Math.sin(Math.atan2(ty, tx) + Math.PI + sgn * 0.8);
-					bar(g, hx + (int) Math.round(bx * 2), hy + (int) Math.round(by * 2), 4, Math.max(1, t - 1), Math.atan2(by, bx), c);
-				}
+			case "reset" -> { // open ring with a filled arrowhead (clockwise); 2px stamps along the arc, triangle rasterised by hand
+				double r = s + 1, a0 = Math.toRadians(-50), a1 = Math.toRadians(235);
+				for (double a = a0; a <= a1; a += 0.07) g.fill((int) Math.round(cx + r * Math.cos(a) - 1), (int) Math.round(cy + r * Math.sin(a) - 1), (int) Math.round(cx + r * Math.cos(a) + 1), (int) Math.round(cy + r * Math.sin(a) + 1), c);
+				double ex = cx + r * Math.cos(a1), ey = cy + r * Math.sin(a1), tx = -Math.sin(a1), ty = Math.cos(a1), nx = -ty, ny = tx;
+				double[] px = {ex + tx * 4, ex + nx * 3, ex - nx * 3}, py = {ey + ty * 4, ey + ny * 3, ey - ny * 3};
+				for (int yy = (int) Math.floor(Math.min(py[0], Math.min(py[1], py[2]))); yy <= Math.ceil(Math.max(py[0], Math.max(py[1], py[2]))); yy++)
+					for (int xx = (int) Math.floor(Math.min(px[0], Math.min(px[1], px[2]))); xx <= Math.ceil(Math.max(px[0], Math.max(px[1], px[2]))); xx++) {
+						double qx = xx + 0.5, qy = yy + 0.5;
+						double d1 = (qx - px[1]) * (py[0] - py[1]) - (px[0] - px[1]) * (qy - py[1]);
+						double d2 = (qx - px[2]) * (py[1] - py[2]) - (px[1] - px[2]) * (qy - py[2]);
+						double d3 = (qx - px[0]) * (py[2] - py[0]) - (px[2] - px[0]) * (qy - py[0]);
+						if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) g.fill(xx, yy, xx + 1, yy + 1, c);
+					}
 			}
 			case "fonts" -> { bar(g, cx, cy - s / 2, s * 2, t, 0, c); bar(g, cx, cy + 1, s * 2 - 1, t, Math.PI / 2, c); }
 			case "settings" -> { g.fill(cx - s, cy - s / 2, cx + s + 1, cy - s / 2 + 1, c); g.fill(cx - s, cy + s / 2, cx + s + 1, cy + s / 2 + 1, c); dot(g, cx - s / 2, cy - s / 2, 2, c); dot(g, cx + s / 2, cy + s / 2, 2, c); }
