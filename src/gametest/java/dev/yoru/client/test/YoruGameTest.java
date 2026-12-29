@@ -167,6 +167,9 @@ public class YoruGameTest implements FabricClientGameTest {
 			for (int k = 0; k < 4; k++) { ctx.takeScreenshot("03f_shockwave_" + k); ctx.waitTicks(2); }
 			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] ShockWave waves={}", dev.yoru.client.modules.ShockWave.waves));
 			ctx.runOnClient(mc -> mod("Shock Wave").setEnabled(false));
+			ctx.runOnClient(mc -> dev.yoru.client.modules.Waypoints.addHere());
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("03j0_waypoint_toast");
 			// Time Changer: force midnight client-side, then noon
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -35");
 			ctx.runOnClient(mc -> { mod("Time Changer").setEnabled(true); setMode("Time Changer", "Time", 4); });

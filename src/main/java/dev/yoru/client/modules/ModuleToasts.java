@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** Small "Name · Enabled" capsule that pops up when you switch a module with its keybind. */
 public class ModuleToasts extends HudModule {
 	public static ModuleToasts INSTANCE;
-	private record Toast(String name, String desc, boolean on, long at) {}
+	private record Toast(String name, String desc, boolean on, long at, boolean text) {}
 	private static final List<Toast> TOASTS = new ArrayList<>();
 	private final Setting.Num duration = add(new Setting.Num("Duration (s)", 2, 1, 6, 0.5));
 	private final Setting.Bool showDesc = add(new Setting.Bool("Show description", true));
@@ -28,7 +28,15 @@ public class ModuleToasts extends HudModule {
 		if (INSTANCE == null || !INSTANCE.isEnabled() || m instanceof HudModule || m == INSTANCE) return;
 		if (mc.gui.screen() instanceof dev.yoru.client.gui.ClickGui) return;
 		TOASTS.removeIf(t -> t.name.equals(m.name)); // flipping the same module twice replaces its toast
-		TOASTS.add(new Toast(m.name, m.description, on, System.currentTimeMillis()));
+		TOASTS.add(new Toast(m.name, m.description, on, System.currentTimeMillis(), false));
+		if (TOASTS.size() > 4) TOASTS.remove(0);
+	}
+
+	/** One-off message in the same capsule (e.g. "Waypoint saved"). */
+	public static void say(String head, String sub) {
+		if (INSTANCE == null || !INSTANCE.isEnabled()) return;
+		TOASTS.removeIf(t -> t.name.equals(head));
+		TOASTS.add(new Toast(head, sub, true, System.currentTimeMillis(), true));
 		if (TOASTS.size() > 4) TOASTS.remove(0);
 	}
 
@@ -36,12 +44,12 @@ public class ModuleToasts extends HudModule {
 	public void draw(GuiGraphicsExtractor g, boolean editor) {
 		long now = System.currentTimeMillis(), life = (long) (duration.value * 1000);
 		TOASTS.removeIf(t -> now - t.at > life);
-		List<Toast> list = editor ? List.of(new Toast("Free Cam", "Fly the camera around without moving.", true, now)) : TOASTS;
+		List<Toast> list = editor ? List.of(new Toast("Free Cam", "Fly the camera around without moving.", true, now, false)) : TOASTS;
 		int y = 0, maxW = 80;
 		for (Toast t : list) {
 			long age = now - t.at;
 			float a = editor ? 1f : Math.min(1f, Math.min(age / 150f, (life - age) / 250f)); // quick fade in, slower fade out
-			String head = t.name + "  ·  " + (t.on ? "Enabled" : "Disabled");
+			String head = t.text ? t.name : t.name + "  ·  " + (t.on ? "Enabled" : "Disabled");
 			String sub = showDesc.value ? trim(t.desc, 46) : "";
 			int w = Math.max(Hud.width(head), Hud.width(sub)) + 28, hh = sub.isEmpty() ? 18 : 28;
 			maxW = Math.max(maxW, w);

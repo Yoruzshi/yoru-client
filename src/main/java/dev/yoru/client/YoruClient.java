@@ -30,7 +30,7 @@ import net.minecraft.resources.Identifier;
 public class YoruClient implements ClientModInitializer {
 	public static final String ID = "yoru";
 	public static final Logger LOG = LoggerFactory.getLogger("Yoru");
-	public static KeyMapping menuKey, zoomKey, cycleTotemKey;
+	public static KeyMapping menuKey, zoomKey, cycleTotemKey, waypointKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -39,6 +39,7 @@ public class YoruClient implements ClientModInitializer {
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, cat));
 		// unbound by default (vanilla's own sentinel for "no key assigned" - raw -1 crashed MouseHandler.grabMouse's
 		// key-state scan on some drivers when a world loaded), set from Options > Controls > Yoru
+		waypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.waypoint", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), cat));
 		cycleTotemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.yoru.cycle_totem", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), cat));
 
 		Config.load();
@@ -94,6 +95,7 @@ public class YoruClient implements ClientModInitializer {
 		}
 		if (mc.gui.screen() instanceof TitleScreen && MainMenu.INSTANCE.isEnabled()) mc.gui.setScreen(new YoruTitleScreen());
 		while (menuKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new ClickGui());
+		while (waypointKey.consumeClick()) if (mc.gui.screen() == null) dev.yoru.client.modules.Waypoints.addHere();
 		while (cycleTotemKey.consumeClick())
 			if (dev.yoru.client.modules.PvpPacks.INSTANCE != null) dev.yoru.client.modules.PvpPacks.INSTANCE.cycleTotem();
 		Stats.tick();

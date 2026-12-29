@@ -40,15 +40,26 @@ public class Waypoints extends HudModule {
 		String dim = mc.level.dimension().toString(), world = world();
 		if (add.value) {
 			add.value = false;
-			int n = (int) ALL.stream().filter(w -> w.world.equals(world)).count() + 1;
-			ALL.add(new Wp(world, dim, "Place " + n, mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()));
-			save();
+			addHere();
 		}
 		if (removeNearest.value) {
 			removeNearest.value = false;
 			ALL.stream().filter(w -> w.world.equals(world) && w.dim.equals(dim)).min(java.util.Comparator.comparingDouble(w -> dist2(w))).ifPresent(w -> { ALL.remove(w); save(); });
 		}
 	}
+
+	/** Also called by the "Save waypoint" key, so it works without opening the menu. */
+	public static void addHere() {
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		String dim = mc.level.dimension().toString(), world = world();
+		int n = (int) ALL.stream().filter(w -> w.world.equals(world)).count() + 1;
+		ALL.add(new Wp(world, dim, "Place " + n, mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()));
+		save();
+		ModuleToasts.say("Waypoint saved", "Place " + n + "  ·  " + mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ() + (INSTANCE_ON() ? "" : "  (turn Waypoints on to see it)"));
+	}
+
+	private static boolean INSTANCE_ON() { return dev.yoru.client.module.ModuleManager.MODULES.stream().anyMatch(m -> m instanceof Waypoints && m.isEnabled()); }
 
 	private double dist2(Wp w) { return mc.player.distanceToSqr(w.x + 0.5, w.y, w.z + 0.5); }
 
