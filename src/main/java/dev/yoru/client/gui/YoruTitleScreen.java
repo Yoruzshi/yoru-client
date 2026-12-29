@@ -79,8 +79,9 @@ public class YoruTitleScreen extends Screen {
 		int mx = g.mouseX(), my = g.mouseY();
 		long now = System.currentTimeMillis();
 		boolean par = MainMenu.INSTANCE.parallax.value;
-		px += ((par ? (mx - width / 2f) / width : 0) - px) * 0.08f;
-		py += ((par ? (my - height / 2f) / height : 0) - py) * 0.08f;
+		float ts = now / 1000f, sw = par && MainMenu.INSTANCE.sway.value ? 1 : 0;
+		px += ((par ? (mx - width / 2f) / width : 0) + sw * 0.07f * (float) Math.sin(ts * 0.35) - px) * 0.08f;
+		py += ((par ? (my - height / 2f) / height : 0) + sw * 0.05f * (float) Math.cos(ts * 0.27) - py) * 0.08f;
 		switch (bg()) {
 			case 1 -> sakura(g, now);
 			case 2 -> aurora(g, now);
@@ -89,6 +90,7 @@ public class YoruTitleScreen extends Screen {
 			case 5 -> cabin(g, now);
 			default -> night(g, now);
 		}
+		if (MainMenu.INSTANCE.particles.value) bokeh(g, ts);
 		// shade behind the menu so the text reads on bright scenes too
 		int shade = bg() == 4 ? 200 : 60, sw = (int) (width * (bg() == 4 ? 0.6f : 0.5f));
 		for (int x = 0; x < sw; x += 2) {
@@ -100,6 +102,17 @@ public class YoruTitleScreen extends Screen {
 			int a = (int) (5 * (24 - i) / 24f * 2);
 			g.fill(0, i * height / 48, width, i * height / 48 + height / 48, a << 24);
 			g.fill(0, height - (i + 1) * height / 48, width, height - i * height / 48, (a + 2) << 24);
+		}
+	}
+
+	/** Big out-of-focus lights drifting in front of the scene, moving more than anything else: the closest layer. */
+	private void bokeh(GuiGraphicsExtractor g, float t) {
+		for (int i = 0; i < 12; i++) {
+			float u = (i * 0.6180339f) % 1f, v = (i * 0.7548777f + 0.13f) % 1f, r = (12 + (i * 7 % 5) * 7) * height / 480f;
+			float x = u * (width + 120) - 60 + px * 40 * D() * 1.9f + (float) Math.sin(t * 0.18 + i * 2.3) * 24;
+			float y = ((v - t * 0.004f * (1 + i % 3)) % 1f + 1f) % 1f * (height + 80) - 40 + py * 9 * D() * 1.9f;
+			int a = (int) (9 + 9 * Math.sin(t * 0.5 + i * 1.7) * Math.sin(t * 0.5 + i * 1.7));
+			Render.round(g, (int) (x - r), (int) (y - r), (int) (x + r), (int) (y + r), (int) r, Render.alpha(haze() | 0x606060, a));
 		}
 	}
 
@@ -125,14 +138,19 @@ public class YoruTitleScreen extends Screen {
 		return false;
 	}
 
-	private float M() { return width * 0.03f; }
+	private float D() { return MainMenu.INSTANCE.depth.f(); }
+	private float M() { return width * 0.045f; }
+
+	/** Hazy colour each scene fades into with distance (aerial perspective): every layer is drawn over a faint veil, so the far ones sink back. */
+	private int haze() { return switch (bg()) { case 1 -> 0xF2B7A0; case 2 -> 0x2B6F7A; case 3 -> 0x3A4E86; case 4 -> 0xC9D0D6; case 5 -> 0xC27A9A; default -> 0x31407A; }; }
 	private float W() { return width + 2 * M(); }
 	private float H() { return height + 2 * M() * height / width; }
 
 	/** Draws one full-screen layer with parallax depth d (0 = sky, 1 = foreground) and an extra x shift. */
 	private void layer(GuiGraphicsExtractor g, String set, String name, float depth, float shift) {
 		float H = H();
-		BgTextures.draw(g, set, name, -M() + px * 40 * depth + shift, py * 9 * depth - (H - height) / 2, W(), H);
+		if (depth > 0.15f && depth < 0.95f && shift == 0) g.fill(0, 0, width, height, Render.alpha(haze(), (int) (30 * (1 - depth) * (1 - depth) + 4)));
+		BgTextures.draw(g, set, name, -M() + px * 40 * D() * depth + shift, py * 9 * D() * depth - (H - height) / 2, W(), H);
 	}
 
 	/** A tileable layer drifting to the left. */
@@ -151,7 +169,7 @@ public class YoruTitleScreen extends Screen {
 		layer(g, "cabin", "hill", 0.75f, 0);
 		layer(g, "cabin", "cabin", 0.85f, 0);
 		float H = H(), t = (now - start) / 1000f;
-		float ox = -M() + px * 40 * 0.85f, oy = py * 9 * 0.85f - (H - height) / 2;
+		float ox = -M() + px * 40 * D() * 0.85f, oy = py * 9 * D() * 0.85f - (H - height) / 2;
 		// window flicker: a faint warm wash that breathes like a candle
 		float wx = ox + CabinPainter.WINDOW_X * W(), wy = oy + CabinPainter.WINDOW_Y * H, k = height / 540f * 1.35f;
 		int fl = (int) (22 + 14 * Math.sin(t * 7.3) * Math.sin(t * 2.1 + 1) + 8 * Math.sin(t * 13.7));
@@ -205,7 +223,7 @@ public class YoruTitleScreen extends Screen {
 		layer(g, "sakura", "near", 0.5f, 0);
 		layer(g, "sakura", "hill", 0.8f, 0);
 		// tree sways around its trunk base
-		float bx = -M() + px * 40 + W() * 0.985f, by = py * 9 + height + (H() - height) / 2 + H() * 0.02f;
+		float bx = -M() + px * 40 * D() + W() * 0.985f, by = py * 9 * D() + height + (H() - height) / 2 + H() * 0.02f;
 		g.pose().pushMatrix();
 		g.pose().translate(bx, by);
 		g.pose().rotate((float) (Math.sin(t * 0.7) * 0.006 + Math.sin(t * 1.9) * 0.0015));
@@ -271,7 +289,7 @@ public class YoruTitleScreen extends Screen {
 		drift(g, "aurora", "aurora", 0.15f, 0.003f, now);
 		drift(g, "aurora", "aurora", 0.15f, -0.002f, now + 90000); // a second sheet moving the other way makes the rays shimmer
 		// reflection in the ice: the curtains mirrored below the shoreline
-		int lakeTop = (int) (py * 9 * 0.6f - (H() - height) / 2 + H() * 0.7f);
+		int lakeTop = (int) (py * 9 * D() * 0.6f - (H() - height) / 2 + H() * 0.7f);
 		g.enableScissor(0, lakeTop, width, height);
 		g.pose().pushMatrix();
 		g.pose().translate(0, lakeTop * 2);
@@ -290,8 +308,8 @@ public class YoruTitleScreen extends Screen {
 		double t = (now - start) / 1000.0;
 		layer(g, "ocean", "sky", 0.1f, 0);
 		layer(g, "ocean", "island", 0.3f, 0);
-		float H = H(), sea = py * 9 * 0.3f - (H - height) / 2 + H * ScenePainters.SEA;
-		float cx = -M() + px * 40 * 0.1f + W() * ScenePainters.OMX;
+		float H = H(), sea = py * 9 * D() * 0.3f - (H - height) / 2 + H * ScenePainters.SEA;
+		float cx = -M() + px * 40 * D() * 0.1f + W() * ScenePainters.OMX;
 		for (int i = 0; i < 2; i++) { // two layers of glints sliding against each other
 			float jx = (float) Math.sin(t * (0.9 + i * 0.6) + i * 2) * width * 0.006f;
 			BgTextures.draw(g, "ocean", "glitter", cx - W() / 2 + jx, sea + (float) Math.sin(t * 1.3 + i) * 0.6f, W(), H / 3);
