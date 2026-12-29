@@ -417,6 +417,7 @@ public class YoruGameTest implements FabricClientGameTest {
 				dev.yoru.client.YoruClient.LOG.info("[test] knives page: {} knives, first={}", ks.size(), ks.isEmpty() ? "-" : ks.get(0));
 				if (!ks.isEmpty()) dev.yoru.client.modules.PvpPacks.INSTANCE.equipKnife(ks.stream().filter(k -> k.startsWith("Karambit")).findFirst().orElse(ks.get(0)));
 			});
+			ctx.waitTicks(300); // equipping rebuilds the pack mix and reloads resources, which would close the screen
 			ctx.setScreen(() -> new ClickGui().tab(9));
 			ctx.waitTicks(80);
 			ctx.takeScreenshot("03l_knives_page");
