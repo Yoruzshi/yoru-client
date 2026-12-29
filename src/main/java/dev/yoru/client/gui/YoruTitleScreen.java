@@ -79,9 +79,9 @@ public class YoruTitleScreen extends Screen {
 		int mx = g.mouseX(), my = g.mouseY();
 		long now = System.currentTimeMillis();
 		boolean par = MainMenu.INSTANCE.parallax.value;
-		float ts = now / 1000f, sw = par && MainMenu.INSTANCE.sway.value ? 1 : 0;
-		px += ((par ? (mx - width / 2f) / width : 0) + sw * 0.07f * (float) Math.sin(ts * 0.35) - px) * 0.08f;
-		py += ((par ? (my - height / 2f) / height : 0) + sw * 0.05f * (float) Math.cos(ts * 0.27) - py) * 0.08f;
+		float ts = now / 1000f, swayOn = par && MainMenu.INSTANCE.sway.value ? 1 : 0;
+		px += ((par ? (mx - width / 2f) / width : 0) + swayOn * 0.07f * (float) Math.sin(ts * 0.35) - px) * 0.08f;
+		py += ((par ? (my - height / 2f) / height : 0) + swayOn * 0.05f * (float) Math.cos(ts * 0.27) - py) * 0.08f;
 		switch (bg()) {
 			case 1 -> sakura(g, now);
 			case 2 -> aurora(g, now);
