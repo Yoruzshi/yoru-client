@@ -277,7 +277,7 @@ public class ClickGui extends Screen {
 		var big = knifeView.equals("Vanilla") ? null : PvpPacks.knifeTex(knifeView, 96);
 		float bob = (float) Math.sin((System.currentTimeMillis() % 4000L) / 4000.0 * Math.PI * 2) * 2.5f;
 		if (big != null) Render.tex(g, big, cx - 48, (int) (pcy - 48 + bob), 96, 96, 0, 0, 96, 96, 96, 96);
-		else if (knifeView.equals("Vanilla")) { g.pose().pushMatrix(); g.pose().translate(cx - 24, pcy - 24 + bob); g.pose().scale(3f, 3f); g.item(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), 0, 0); g.pose().popMatrix(); }
+		else if (knifeView.equals("Vanilla")) tb(g, "No knife", cx - wb("No knife") / 2, pcy - 4, SUB);
 		else { String wait = "Loading..."; t(g, wait, cx - w(wait) / 2, pcy - 4, DIM); }
 		String label = knifeView.equals("Vanilla") ? "Vanilla sword" : knifeView.replaceAll("(?i)\\.zip$", "");
 		int ty = top + 124;
@@ -303,7 +303,7 @@ public class ClickGui extends Screen {
 			boolean sel = k.equals(knifeView), eq = k.equals(on), th = Render.hover(mx, my, tx, Math.max(ty2, top), tx + tile, Math.min(ty2 + tile, bottom)) && Render.hover(mx, my, tx, ty2, tx + tile, ty2 + tile);
 			Render.round(g, tx, ty2, tx + tile, ty2 + tile, 10, sel ? Render.lerp(cardColor(), accent(255), 0.25f) : th ? cardHover() : cardColor());
 			Render.outline(g, tx, ty2, tx + tile, ty2 + tile, 10, sel ? accent(255) : LINE);
-			if (k.equals("Vanilla")) { g.pose().pushMatrix(); g.pose().translate(tx + tile / 2 - 8, ty2 + tile / 2 - 8); g.item(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), 0, 0); g.pose().popMatrix(); }
+			if (k.equals("Vanilla")) t(g, "None", tx + (tile - w("None")) / 2, ty2 + tile / 2 - 4, SUB);
 			else {
 				var tex = PvpPacks.knifeTex(k, 24);
 				if (tex != null) Render.tex(g, tex, tx + (tile - 32) / 2, ty2 + (tile - 32) / 2, 32, 32, 0, 0, 24, 24, 24, 24);
