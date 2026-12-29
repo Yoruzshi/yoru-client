@@ -32,6 +32,7 @@ public final class Icons {
 			case "skins" -> { dot(g, cx, cy - s / 2, s / 2 + 1, c); Render.round(g, cx - s, cy + 1, cx + s, cy + s + 2, s / 2 + 1, c); }
 			case "hudeditor" -> { Render.outline(g, cx - s, cy - s, cx + s, cy + s, 3, c); Render.round(g, cx - s / 2, cy - s / 2, cx + 1, cy + 1, 1, c); }
 			case "configs" -> { bar(g, cx, cy - s / 2 - 1, s * 2, t, 0, c); bar(g, cx - s / 4, cy, s * 2 - s / 2, t, 0, c); bar(g, cx - s / 2, cy + s / 2 + 1, s, t, 0, c); }
+			case "knives" -> { bar(g, cx, cy - 1, s * 2 + 2, t, -Math.PI / 4, c); bar(g, cx - s / 2 - 1, cy + s / 2 + 1, s, t + 1, Math.PI / 4, c); }
 			case "fonts" -> { bar(g, cx, cy - s / 2, s * 2, t, 0, c); bar(g, cx, cy + 1, s * 2 - 1, t, Math.PI / 2, c); }
 			case "settings" -> { g.fill(cx - s, cy - s / 2, cx + s + 1, cy - s / 2 + 1, c); g.fill(cx - s, cy + s / 2, cx + s + 1, cy + s / 2 + 1, c); dot(g, cx - s / 2, cy - s / 2, 2, c); dot(g, cx + s / 2, cy + s / 2, 2, c); }
 			case "search" -> { ring(g, cx - 1, cy - 1, s - 1, c); bar(g, cx + s - 2, cy + s - 2, s - 1, t, Math.PI / 4, c); }

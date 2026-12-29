@@ -435,12 +435,56 @@ public class PvpPacks extends Module {
 	}
 
 	/** One 24x24 thumbnail of a 3D sword model, drawn with ModelThumb. */
-	private static int[] modelThumb(String[] virt) {
+	private static int[] modelThumb(String[] virt) { return modelThumb(virt, 24); }
+
+	private static int[] modelThumb(String[] virt, int size) {
 		Path pack = packsDir().resolve(virt[0]);
 		byte[] json = readAsset(pack, "assets/minecraft/models/item/" + virt[1] + ".json");
 		if (json == null) return NO_THUMB;
-		int[] px = ModelThumb.render(new String(json, java.nio.charset.StandardCharsets.UTF_8), id -> readAsset(pack, "assets/minecraft/textures/" + id + ".png"), 24);
+		int[] px = ModelThumb.render(new String(json, java.nio.charset.StandardCharsets.UTF_8), id -> readAsset(pack, "assets/minecraft/textures/" + id + ".png"), size);
 		return px == null ? NO_THUMB : px;
+	}
+
+	/** Knives page: every named model of the knife pack(s) (the ones Blades-of-Majestica-style swords are not knives, so only packs with "knives" in the name). */
+	public static List<String> knives() {
+		return VIRTUAL.entrySet().stream().filter(e -> e.getValue()[0].toLowerCase(java.util.Locale.ROOT).contains("knive")).map(java.util.Map.Entry::getKey).sorted().toList();
+	}
+
+	/** The sword pick, which for knives is the knife key ("Vanilla" when none). */
+	public String equippedKnife() { return sword.get(); }
+
+	/** Equips a knife (or "Vanilla" to unequip) and switches the module on so it applies. */
+	public void equipKnife(String key) {
+		for (int i = 0; i < sword.modes.length; i++) if (sword.modes[i].equals(key)) { sword.pick(i); break; }
+		if (!isEnabled()) setEnabled(true);
+		dev.yoru.client.Config.save();
+	}
+
+	private static final java.util.Map<String, TextureResources> KNIFE_TEX = new java.util.HashMap<>();
+	private static final java.util.Map<String, int[]> KNIFE_PIX = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final java.util.Set<String> KNIFE_STARTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	/** A knife drawn at size x size (nearest-sampled texture); null until the worker thread has rendered it. */
+	public static TextureResources knifeTex(String key, int size) {
+		String k = size + "|" + key;
+		TextureResources t = KNIFE_TEX.get(k);
+		if (t != null) return t;
+		int[] px = KNIFE_PIX.get(k);
+		if (px == null) {
+			String[] v = VIRTUAL.get(key);
+			if (v != null && KNIFE_STARTED.add(k)) THUMB_POOL.execute(() -> {
+				int[] r = NO_THUMB;
+				try { r = modelThumb(v, size); } catch (Exception e) { YoruClient.LOG.info("Knife preview {} failed: {}", key, e.toString()); }
+				KNIFE_PIX.put(k, r);
+			});
+			return null;
+		}
+		if (px.length == 0) return null;
+		NativeImage img = new NativeImage(size, size, false);
+		for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) img.setPixel(x, y, px[y * size + x]);
+		t = TextureResources.from2dImage(() -> "yoru knife", img);
+		KNIFE_TEX.put(k, t);
+		return t;
 	}
 
 	/** Debug (CI): contact sheet of every named-sword thumbnail. */

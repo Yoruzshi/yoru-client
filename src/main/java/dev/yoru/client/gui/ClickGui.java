@@ -43,7 +43,7 @@ import net.minecraft.resources.Identifier;
  * module cards open in place to show their settings.
  */
 public class ClickGui extends Screen {
-	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS, FONTS, SPACE }
+	private enum View { HOME, CATEGORY, SKINS, PVP, CONFIGS, SETTINGS, FONTS, SPACE, KNIVES }
 
 	private static final int W = 520, H = 326, SIDE = 118;
 	// palette
@@ -115,6 +115,7 @@ public class ClickGui extends Screen {
 			case 6 -> view = View.FONTS;
 			case 7 -> { category = Category.SKY; expanded = dev.yoru.client.modules.SkyPacks.INSTANCE; view = View.CATEGORY; }
 			case 8 -> view = View.SPACE;
+			case 9 -> view = View.KNIVES;
 			default -> view = View.HOME;
 		}
 		return this;
@@ -221,7 +222,7 @@ public class ClickGui extends Screen {
 		}
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
-		if (view != View.SKINS && view != View.SPACE) previewPanel(g, mx, x0 - PANEL - 8, y0 + 14, x0 - 8, y0 + H - 14); // those pages have their own
+		if (view != View.SKINS && view != View.SPACE && view != View.KNIVES) previewPanel(g, mx, x0 - PANEL - 8, y0 + 14, x0 - 8, y0 + H - 14); // those pages have their own
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
 		// page switch: content slides up a few px while fading in (the sidebar stays put)
 		int pageKey = view.ordinal() * 100 + (view == View.CATEGORY ? category.ordinal() : 0);
@@ -241,6 +242,7 @@ public class ClickGui extends Screen {
 				case SETTINGS -> settings(g, mx, my, y0, mx1, mx2);
 				case FONTS -> fonts(g, mx, my, y0, mx1, mx2);
 				case SPACE -> space(g, mx, my, y0, mx1, mx2);
+				case KNIVES -> knives(g, mx, my, y0, mx1, mx2);
 				case PVP -> { category = Category.PACKS; expanded = PvpPacks.INSTANCE; category(g, mx, my, x0, y0, mx1, mx2); }
 			}
 		} catch (Throwable t) {
@@ -251,6 +253,67 @@ public class ClickGui extends Screen {
 		g.pose().popMatrix();
 		if (pt < 1f) g.fill(x0 + SIDE + 1, y0 + 4, x0 + W - 4, y0 + H - 4, Render.alpha(bgColor(), (int) ((1f - pt) * 255)));
 		g.pose().popMatrix();
+	}
+
+	// ---------------------------------------------------------------- knives
+	private String knifeView; // the knife shown in the big preview (clicked), not necessarily the equipped one
+
+	private void knives(GuiGraphicsExtractor g, int mx, int my, int y0, int x1, int x2) {
+		var pp = PvpPacks.INSTANCE;
+		List<String> all = new ArrayList<>();
+		all.add("Vanilla");
+		all.addAll(PvpPacks.knives());
+		String on = pp != null && pp.isEnabled() ? pp.equippedKnife() : "Vanilla";
+		if (knifeView == null || !all.contains(knifeView)) knifeView = all.contains(on) ? on : "Vanilla";
+		int top = header(g, mx, my, y0, x1, x2, "Knives", all.size() > 1 ? "Pick a knife and press Equip. Applies to every sword." : "No knife pack found in your resourcepacks folder.", false);
+		int bottom = y0 + H - 6;
+
+		// preview card (fixed, right)
+		int pw = 138, px1 = x2 - pw;
+		card(g, px1, top, x2, bottom - 2);
+		int cx = (px1 + x2) / 2, pcy = top + 62;
+		g.fillGradient(px1 + 8, top + 8, x2 - 8, top + 116, Render.alpha(accent(255), 30), Render.alpha(accent(255), 4));
+		Render.outline(g, px1 + 8, top + 8, x2 - 8, top + 116, 10, Render.alpha(accent(255), 70));
+		var big = knifeView.equals("Vanilla") ? null : PvpPacks.knifeTex(knifeView, 96);
+		float bob = (float) Math.sin((System.currentTimeMillis() % 4000L) / 4000.0 * Math.PI * 2) * 2.5f;
+		if (big != null) Render.tex(g, big, cx - 48, (int) (pcy - 48 + bob), 96, 96, 0, 0, 96, 96, 96, 96);
+		else if (knifeView.equals("Vanilla")) { g.pose().pushMatrix(); g.pose().translate(cx - 24, pcy - 24 + bob); g.pose().scale(3f, 3f); g.item(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), 0, 0); g.pose().popMatrix(); }
+		else { String wait = "Loading..."; t(g, wait, cx - w(wait) / 2, pcy - 4, DIM); }
+		String label = knifeView.equals("Vanilla") ? "Vanilla sword" : knifeView.replaceAll("(?i)\\.zip$", "");
+		int ty = top + 124;
+		for (String line : wrap(label, pw - 20, 2)) { tb(g, line, cx - wb(line) / 2, ty, TEXT); ty += 11; }
+		t(g, knifeView.equals("Vanilla") ? "No knife" : "Hoshi Knives pack", cx - w(knifeView.equals("Vanilla") ? "No knife" : "Hoshi Knives pack") / 2, ty + 1, SUB);
+		boolean equipped = knifeView.equals(on);
+		String bl = equipped ? "Equipped" : "Equip";
+		int bw = pw - 28, bx = px1 + 14, by = bottom - 2 - 28;
+		boolean hov = !equipped && Render.hover(mx, my, bx, by, bx + bw, by + 18);
+		Render.round(g, bx, by + 1, bx + bw, by + 19, 9, 0x28000000);
+		Render.round(g, bx, by, bx + bw, by + 18, 9, equipped ? Render.alpha(accent(255), 60) : hov ? Render.lerp(accent(255), 0xFFFFFFFF, 0.2f) : accent(255));
+		tb(g, bl, cx - wb(bl) / 2, by + 5, equipped ? accent(255) : 0xFF16141C);
+		if (!equipped && pp != null) { String k = knifeView; areas.add(new Area(bx, by, bx + bw, by + 18, (b, xx, yy) -> pp.equipKnife(k))); }
+
+		// tile grid (scrolls, left)
+		int gx2 = px1 - 10, tile = 42, gap = 6;
+		int cols = Math.max(1, (gx2 - x1 + gap) / (tile + gap));
+		g.enableScissor(x1 - 2, top, gx2 + 2, bottom);
+		int gy = top - (int) scroll;
+		for (int i = 0; i < all.size(); i++) {
+			String k = all.get(i);
+			int tx = x1 + (i % cols) * (tile + gap), ty2 = gy + (i / cols) * (tile + gap);
+			boolean sel = k.equals(knifeView), eq = k.equals(on), th = Render.hover(mx, my, tx, Math.max(ty2, top), tx + tile, Math.min(ty2 + tile, bottom)) && Render.hover(mx, my, tx, ty2, tx + tile, ty2 + tile);
+			Render.round(g, tx, ty2, tx + tile, ty2 + tile, 10, sel ? Render.lerp(cardColor(), accent(255), 0.25f) : th ? cardHover() : cardColor());
+			Render.outline(g, tx, ty2, tx + tile, ty2 + tile, 10, sel ? accent(255) : LINE);
+			if (k.equals("Vanilla")) { g.pose().pushMatrix(); g.pose().translate(tx + tile / 2 - 8, ty2 + tile / 2 - 8); g.item(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), 0, 0); g.pose().popMatrix(); }
+			else {
+				var tex = PvpPacks.knifeTex(k, 24);
+				if (tex != null) Render.tex(g, tex, tx + (tile - 32) / 2, ty2 + (tile - 32) / 2, 32, 32, 0, 0, 24, 24, 24, 24);
+			}
+			if (eq) { g.fill(tx + tile - 9, ty2 + 5, tx + tile - 5, ty2 + 9, accent(255)); }
+			if (ty2 + tile > top && ty2 < bottom) areas.add(new Area(tx, Math.max(ty2, top), tx + tile, Math.min(ty2 + tile, bottom), (b, xx, yy) -> knifeView = k));
+		}
+		g.disableScissor();
+		int content = ((all.size() + cols - 1) / cols) * (tile + gap);
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - (bottom - top))));
 	}
 
 	private int lastPageKey = -1;
@@ -276,27 +339,28 @@ public class ClickGui extends Screen {
 		tb(g, "Hoshi Client", lx + 24, ly + 1, TEXT);
 		t(g, "Version " + version(), lx + 24, ly + 11, DIM);
 
-		int y = y0 + 40;
+		int y = y0 + 38;
 		y = nav(g, mx, my, x0, y, "home", "Home", view == View.HOME && search.isEmpty(), 0, () -> go(View.HOME));
-		t(g, "MODULES", x0 + 12, y + 4, DIM);
-		y += 13;
+		t(g, "MODULES", x0 + 12, y + 3, DIM);
+		y += 12;
 		for (Category c : Category.values()) {
 			if (c == Category.CLIENT) continue; // lives under CLIENT below
 			long on = ModuleManager.in(c).stream().filter(Module::isEnabled).count();
 			y = nav(g, mx, my, x0, y, c.name().toLowerCase(), c.title, view == View.CATEGORY && category == c && search.isEmpty(), (int) on, () -> { category = c; expanded = null; go(View.CATEGORY); });
 		}
-		t(g, "CLIENT", x0 + 12, y + 4, DIM);
-		y += 13;
+		t(g, "CLIENT", x0 + 12, y + 3, DIM);
+		y += 12;
 		long clientOn = ModuleManager.in(Category.CLIENT).stream().filter(Module::isEnabled).count();
 		y = nav(g, mx, my, x0, y, "client", Category.CLIENT.title, view == View.CATEGORY && category == Category.CLIENT && search.isEmpty(), (int) clientOn, () -> { category = Category.CLIENT; expanded = null; go(View.CATEGORY); });
 		y = nav(g, mx, my, x0, y, "skins", "Skins", view == View.SKINS, 0, () -> go(View.SKINS));
+		y = nav(g, mx, my, x0, y, "knives", "Knives", view == View.KNIVES, 0, () -> go(View.KNIVES));
 		y = nav(g, mx, my, x0, y, "hudeditor", "HUD Editor", false, 0, () -> hudEditor = true);
 		y = nav(g, mx, my, x0, y, "configs", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
 		y = nav(g, mx, my, x0, y, "fonts", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
 		nav(g, mx, my, x0, y, "settings", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
 
 		// profile
-		int py = Math.max(y0 + H - 32, y + 14); // never let the profile row collide with the last nav item
+		int py = Math.max(y0 + H - 32, y + 10); // never let the profile row collide with the last nav item
 		g.fill(x0 + 10, py - 4, x0 + SIDE - 10, py - 3, LINE);
 		avatar(g, x0 + 12, py + 2, 20);
 		String name = minecraft.getUser().getName();

@@ -411,6 +411,16 @@ public class YoruGameTest implements FabricClientGameTest {
 				ctx.waitTicks(300);
 				ctx.takeScreenshot("15_knife_" + kn.replace(' ', '_'));
 			}
+			// Knives page: karambit equipped + viewed, thumbnails given time to render on the worker thread
+			ctx.runOnClient(mc -> {
+				var ks = dev.yoru.client.modules.PvpPacks.knives();
+				dev.yoru.client.YoruClient.LOG.info("[test] knives page: {} knives, first={}", ks.size(), ks.isEmpty() ? "-" : ks.get(0));
+				if (!ks.isEmpty()) dev.yoru.client.modules.PvpPacks.INSTANCE.equipKnife(ks.stream().filter(k -> k.startsWith("Karambit")).findFirst().orElse(ks.get(0)));
+			});
+			ctx.setScreen(() -> new ClickGui().tab(9));
+			ctx.waitTicks(80);
+			ctx.takeScreenshot("03l_knives_page");
+			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> pickMode("PvP Packs", "Sword", "Vanilla"));
 			ctx.waitTicks(300);
 			ctx.setScreen(() -> new ClickGui(Category.PACKS, mod("PvP Packs")));
