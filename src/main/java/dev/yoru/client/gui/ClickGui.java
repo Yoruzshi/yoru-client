@@ -147,6 +147,7 @@ public class ClickGui extends Screen {
 
 	private float s = 1;
 	private static final int PANEL = 112; // character preview to the left of the window
+	private static final long T0 = System.currentTimeMillis();
 	public static float shrink = 1f; // gametest only: leaves room around the window so the scenery can be seen
 	private float fit() { return shrink * Math.min(1.25f, Math.min((width - 16) / (float) (W + PANEL + 8), (height - 16) / (float) H)); }
 	private int x0() { return (int) ((width / s - W - PANEL - 8) / 2) + PANEL + 8; }
@@ -211,7 +212,7 @@ public class ClickGui extends Screen {
 		g.pose().scale(s);
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
 		int rad = Theme.INSTANCE.radius();
-		float tsec = System.currentTimeMillis() / 1000f;
+		float tsec = (System.currentTimeMillis() - T0) / 1000f; // not the raw epoch: a float cannot hold epoch seconds with any fraction
 		GuiDecor.back(g, (int) (width / s), (int) (height / s), tsec, Theme.INSTANCE.decor.get(), (mx - width / s / 2f) / (width / s));
 		for (int i = 4; i >= 1; i--) Render.round(g, x0 - i, y0 - i, x0 + W + i, y0 + H + i, rad + i, accent(10)); // soft halo
 		Render.round(g, x0, y0, x0 + W, y0 + H, rad, bgColor());
