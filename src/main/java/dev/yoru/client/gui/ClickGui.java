@@ -23,6 +23,7 @@ import dev.yoru.client.module.Setting;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.modules.PvpPacks;
 import dev.yoru.client.modules.JumpCircles;
+import dev.yoru.client.gui.bg.GuiDecor;
 import dev.yoru.client.util.Icons;
 import dev.yoru.client.util.Render;
 import net.fabricmc.loader.api.FabricLoader;
@@ -209,6 +210,8 @@ public class ClickGui extends Screen {
 		g.pose().scale(s);
 		int x0 = x0(), y0 = y0() + (int) ((1 - open) * 10);
 		int rad = Theme.INSTANCE.radius();
+		float tsec = System.currentTimeMillis() / 1000f;
+		GuiDecor.back(g, (int) (width / s), (int) (height / s), tsec, Theme.INSTANCE.decor.get(), (mx - width / s / 2f) / (width / s));
 		for (int i = 4; i >= 1; i--) Render.round(g, x0 - i, y0 - i, x0 + W + i, y0 + H + i, rad + i, accent(10)); // soft halo
 		Render.round(g, x0, y0, x0 + W, y0 + H, rad, bgColor());
 		Render.outline(g, x0, y0, x0 + W, y0 + H, rad, accent(60));
@@ -476,9 +479,10 @@ public class ClickGui extends Screen {
 	}
 
 	private void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
-		Render.round(g, x, y, x + 22, y + 12, 6, on ? accent(255) : 0xFF3A3843);
-		int k = on ? x + 11 : x + 1;
-		Render.round(g, k, y + 1, k + 10, y + 11, 5, 0xFFFFFFFF);
+		Render.round(g, x - 2, y - 1, x + 24, y + 14, 7, on ? accent(255) : 0xFF3A3843);
+		int k = on ? x + 11 : x - 1;
+		Render.round(g, k, y + 1, k + 12, y + 13, 6, 0x30000000);
+		Render.round(g, k, y, k + 12, y + 12, 6, 0xFFFFFFFF);
 	}
 
 	private float panelSpin;
@@ -681,13 +685,13 @@ public class ClickGui extends Screen {
 			boolean capturing = capturingKeyFor == m;
 			t(g, "Keybind", x1, y + 4, 0xFFD4D2DE);
 			String label;
-			if (capturing) label = "press a key...";
+			if (capturing) label = "Press a key";
 			else if (m.keyBind < 0) label = "+";
 			else label = m.bindLabel();
-			int bw = Math.max(26, w(label) + 14), bx = x2 - bw;
+			int bw = Math.max(capturing ? 74 : 28, w(label) + 18), bx = x2 - bw;
 			boolean hov = Render.hover(mx, my, bx, y, x2, y + 16);
-			Render.round(g, bx, y, x2, y + 16, 6, capturing ? accent(200) : hov ? 0x30FFFFFF : 0x18FFFFFF);
-			g.centeredText(font, Component.literal(label).withStyle(UI), bx + bw / 2, y + 4, capturing ? 0xFF0B0B10 : TEXT);
+			Render.round(g, bx, y, x2, y + 16, 8, capturing ? accent(210) : hov ? 0x30FFFFFF : 0x18FFFFFF);
+			t(g, label, bx + (bw - w(label)) / 2, y + 4, capturing ? 0xFF0B0B10 : TEXT);
 			if (visible) areas.add(new Area(bx, y, x2, y + 16, (btn, xx, yy) -> { if (btn == 1) { m.keyBind = -1; m.keyExtra = new int[0]; } else { capturingKeyFor = m; capKeys.clear(); } }));
 			y += 20;
 		}
@@ -709,10 +713,10 @@ public class ClickGui extends Screen {
 				int sx2 = x2 - 36, sx1 = Math.min(sx2 - 24, Math.max(x2 - Math.min(150, (x2 - x1) / 2 + 20), x1 + w(st.name) + (rs ? 22 : 10)));
 				double pct = (n.value - n.min) / (n.max - n.min);
 				int kx = sx1 + (int) ((sx2 - sx1) * pct);
-				Render.round(g, sx1, y + 6, sx2, y + 9, 1, 0xFF34323D);
-				Render.round(g, sx1, y + 6, kx, y + 9, 1, accent(255));
-				Render.round(g, kx - 4, y + 3, kx + 4, y + 11, 4, 0xFFFFFFFF);
-				Render.round(g, kx - 2, y + 5, kx + 2, y + 9, 2, accent(255));
+				Render.round(g, sx1, y + 5, sx2, y + 10, 2, 0xFF34323D);
+				Render.round(g, sx1, y + 5, Math.max(kx, sx1 + 4), y + 10, 2, accent(255));
+				Render.round(g, kx - 6, y + 2, kx + 6, y + 14, 6, accent(70));
+				Render.round(g, kx - 5, y + 2, kx + 5, y + 12, 5, 0xFFFFFFFF);
 				tr(g, format(n), x2, y + 4, SUB);
 				final int a = sx1, bb = sx2;
 				if (visible) areas.add(new Area(sx1 - 4, y, sx2 + 4, y + 16, (btn, xx, yy) -> { dragNum = n; dragX1 = a; dragX2 = bb; dragTo(xx); }));
@@ -787,8 +791,8 @@ public class ClickGui extends Screen {
 						g.pose().popMatrix();
 					}
 				}
-				Render.round(g, px, y, x2, y + 15, 7, 0xFF26252D);
-				Render.outline(g, px, y, x2, y + 15, 7, LINE);
+				Render.round(g, px, y, x2, y + 15, 8, 0xFF26252D);
+				Render.outline(g, px, y, x2, y + 15, 8, LINE);
 				t(g, "‹", px + 7, y + 4, SUB);
 				t(g, "›", x2 - 11, y + 4, SUB);
 				tb(g, md.get(), px + (pw - wb(md.get())) / 2, y + 4, TEXT);
