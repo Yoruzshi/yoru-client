@@ -344,18 +344,30 @@ public class YoruTitleScreen extends Screen {
 
 	private static final String[] SUBS = {"Your worlds", "Servers & LAN", "Installed mods", "Modules & skins", "Options", "Exit game"};
 
-	/** Menu: logo, then a 3 x 2 grid of cozy glass cards, centred between the screen edge and the character (mirrored with it). */
+	/** Menu column: logo, four wide rows, then Settings and Quit side by side, centred between the screen edge and the character (mirrored with it). */
 	private int colCx() { return (int) (width * (MainMenu.INSTANCE.charRight.value ? 0.40f : 0.60f)); }
-	private int colW() { return Math.min(300, (int) (width * 0.46f)); }
-	private int cw() { return (colW() - 12) / 3; }
-	private int ch() { return Math.max(34, Math.min(54, (height - 120) / 3)); }
+	private int colW() { return Math.min(230, (int) (width * 0.38f)); }
+	private int step() { return Math.max(22, Math.min(38, (height - 95) / 5)); }
+	private int small() { return Math.max(18, step() - 8); }
 	private int logoH() { return Math.max(36, Math.min(80, height * 6 / 25)); }
-	private int top() { return Math.max(6, (height - (logoH() + 16 + 2 * ch() + 6 + 30)) / 2); }
-	private int itemY(int i) { return top() + logoH() + 16 + (i / 3) * (ch() + 6); }
-	private int itemH(int i) { return ch(); }
-	private int itemX1(int i) { return itemX() + (i % 3) * (cw() + 6); }
-	private int itemX2(int i) { return itemX1(i) + cw(); }
+	private int top() { return Math.max(6, (height - (logoH() + 16 + 4 * step() + 4 + small())) / 2); }
+	private int itemY(int i) { return top() + logoH() + 16 + (i < 4 ? i * step() : 4 * step() + 4); }
+	private int itemH(int i) { return i < 4 ? step() - 4 : small(); }
+	private int itemX1(int i) { return i < 4 ? itemX() : i == 4 ? itemX() : itemX() + colW() / 2 + 3; }
+	private int itemX2(int i) { return i < 4 ? itemX() + colW() : i == 4 ? itemX() + colW() / 2 - 3 : itemX() + colW(); }
 	private int itemX() { return colCx() - colW() / 2; }
+
+	/** Tiny flat icons drawn from shapes, so they stay crisp at any GUI scale. */
+	private void icon(GuiGraphicsExtractor g, int i, int cx, int cy, int s, int c, long now) {
+		switch (i) {
+			case 0 -> { for (int k = -s; k <= s; k++) g.fill(cx - s / 2 + (s - Math.abs(k)) / 2 - 1, cy + k, cx - s / 2 + (s - Math.abs(k)) + 1, cy + k + 1, c); } // play
+			case 1 -> { Render.round(g, cx - s, cy - s / 2, cx - 1, cy + s / 2 + 1, s / 2, c); Render.round(g, cx + 1, cy - s / 2, cx + s, cy + s / 2 + 1, s / 2, Render.alpha(c, (c >>> 24) * 2 / 3)); } // two people
+			case 2 -> { int q = Math.max(2, s / 2 - 1); for (int k = 0; k < 4; k++) { int x = cx - q - 1 + (k % 2) * (q + 2), y = cy - q - 1 + (k / 2) * (q + 2); g.fill(x, y, x + q, y + q, c); } } // blocks
+			case 3 -> star(g, cx, cy, s * 2.4f, now, c >>> 24);
+			case 4 -> { Render.outline(g, cx - s, cy - s, cx + s, cy + s, s, c); Render.round(g, cx - 2, cy - 2, cx + 2, cy + 2, 2, c); } // dial
+			default -> { Render.outline(g, cx - s, cy - s + 1, cx + s, cy + s + 1, s, c); g.fill(cx, cy - s - 1, cx + 1, cy - 1, c); } // power
+		}
+	}
 
 	private void addSkin() {
 		int h = (int) (height * 0.62f), w = h / 2;
@@ -398,27 +410,33 @@ public class YoruTitleScreen extends Screen {
 
 		for (int i = 0; i < ITEMS.length; i++) {
 			float d = Math.max(0, Math.min(1, (in * 900 - 120 - i * 70) / 450f));
-			int bh = itemH(i), iy = itemY(i), x1 = itemX1(i) + (cx - colCx()), x2 = x1 + cw();
-			boolean hov = Render.hover(mx, my, x1, iy, x2, iy + bh);
-			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.25f;
-			int a1 = Math.max(5, (int) (255 * d)), r = Math.min(bh / 2, 12);
-			Render.round(g, x1, iy + 1, x2, iy + bh + 1, r, Render.alpha(0x000000, (int) (60 * d))); // soft drop shadow
-			if (Theme.INSTANCE.style.is("Liquid Glass")) { // frosted see-through button: white tint, bright rim, sheen across the top
-				Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((34 + 40 * hover[i]) * d * Theme.INSTANCE.opacity.value)));
-				Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((110 + 80 * hover[i]) * d)));
-				g.fillGradient(x1 + r, iy + 1, x2 - r, iy + bh / 2, Render.alpha(0xFFFFFF, (int) (46 * d)), Render.alpha(0xFFFFFF, 0));
+			int bh = itemH(i), iy = itemY(i), x1 = itemX1(i) + (cx - colCx()) + (int) ((1 - d) * -24), x2 = x1 + itemX2(i) - itemX1(i);
+			boolean hov = Render.hover(mx, my, x1, iy, x2, iy + bh), big = i < 4, quit = i == 5;
+			hover[i] += ((hov ? 1 : 0) - hover[i]) * 0.22f;
+			float hv = hover[i];
+			int a1 = Math.max(5, (int) (255 * d)), r = Math.min(bh / 2, 14);
+			int tint = quit ? 0xF87171 : Theme.INSTANCE.accent(255, i * 0.1f) & 0xFFFFFF;
+			Render.round(g, x1 - 1, iy + 2, x2 + 1, iy + bh + 3, r + 1, Render.alpha(0x000000, (int) ((46 + 30 * hv) * d))); // soft shadow
+			Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFF14121C, 0xFF262233, hv), (int) (170 * d)));
+			if (hv > 0.02f) Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(tint, (int) (46 * hv * d))); // colour wash on hover
+			g.fillGradient(x1 + r, iy + 1, x2 - r, iy + bh / 2, Render.alpha(0xFFFFFF, (int) (16 * d)), Render.alpha(0xFFFFFF, 0)); // top sheen
+			Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFFFFFFFF, 0xFF000000 | tint, hv), (int) ((30 + 90 * hv) * d)));
+			int slide = (int) (hv * 3), bb = Math.max(12, bh - (big ? 12 : 8)), icx = x1 + (big ? 10 + bb / 2 : 10 + bb / 2) + slide, icy = iy + bh / 2;
+			if (big) {
+				Render.round(g, icx - bb / 2, icy - bb / 2, icx + bb / 2, icy + bb / 2, bb / 2, Render.alpha(tint, (int) ((40 + 60 * hv) * d)));
+				icon(g, i, icx, icy, Math.max(3, bb / 5), Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hv), a1), now);
+				int tx = icx + bb / 2 + 9;
+				boolean sub = bh >= 25;
+				g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), tx, sub ? iy + 4 : iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFEDEBF4, 0xFFFFFFFF, hv), a1), false);
+				if (sub) g.text(font, Component.literal(SUBS[i]).withStyle(UI), tx, iy + 15, Render.alpha(0xB4B2C0, (int) (190 * d)), false);
+				int ax = x2 - 16 + (int) (hv * 3), ay = iy + bh / 2; // chevron
+				int ca = Render.alpha(Render.lerp(0xFF8E8CA0, 0xFFFFFFFF, hv), (int) (200 * d));
+				for (int k = 0; k < 4; k++) { g.fill(ax + k, ay - 4 + k, ax + k + 1, ay - 3 + k, ca); g.fill(ax + k, ay + 3 - k, ax + k + 1, ay + 4 - k, ca); }
 			} else {
-			Render.round(g, x1, iy, x2, iy + bh, r, Render.alpha(Render.lerp(0xFF1E1822, 0xFFFFFFFF, hover[i] * 0.22f), (int) ((140 + 60 * hover[i]) * d)));
-			Render.outline(g, x1, iy, x2, iy + bh, r, Render.alpha(0xFFFFFF, (int) ((38 + 60 * hover[i]) * d)));
+				int tw = font.width(Component.literal(ITEMS[i]).withStyle(BOLD)), total = tw + bb / 2 + 14, sx = (x1 + x2) / 2 - total / 2;
+				icon(g, i, sx + bb / 4, icy, Math.max(3, bb / 4), Render.alpha(Render.lerp(0xFFB9B7C8, 0xFF000000 | tint, hv), a1), now);
+				g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), sx + bb / 2 + 12, iy + (bh - 9) / 2, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hv), a1), false);
 			}
-			int lift = (int) (hover[i] * 2);
-			int tw = font.width(Component.literal(ITEMS[i]).withStyle(BOLD)), mid = (x1 + x2) / 2, ty = iy - lift + (bh >= 40 ? bh / 2 - 11 : bh / 2 - 8);
-			g.text(font, Component.literal(ITEMS[i]).withStyle(BOLD), mid - tw / 2, ty, Render.alpha(Render.lerp(0xFFE6E4EE, 0xFFFFFFFF, hover[i]), a1), false);
-			String sb = SUBS[i];
-			g.text(font, Component.literal(sb).withStyle(UI), mid - font.width(Component.literal(sb).withStyle(UI)) / 2, ty + 12, Render.alpha(0xB4B2C0, (int) (190 * d)), false);
-			// a little star-coloured underline that grows from the middle on hover
-			int half = (int) ((x2 - x1) / 2f * 0.7f * hover[i]);
-			g.fill(mid - half, iy - lift + bh - 4, mid + half, iy - lift + bh - 3, Theme.INSTANCE.accent((int) (230 * d), i * 0.12f));
 		}
 
 		int pby = height - 26;
