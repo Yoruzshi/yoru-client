@@ -147,7 +147,8 @@ public class ClickGui extends Screen {
 
 	private float s = 1;
 	private static final int PANEL = 112; // character preview to the left of the window
-	private float fit() { return Math.min(1.25f, Math.min((width - 16) / (float) (W + PANEL + 8), (height - 16) / (float) H)); }
+	public static float shrink = 1f; // gametest only: leaves room around the window so the scenery can be seen
+	private float fit() { return shrink * Math.min(1.25f, Math.min((width - 16) / (float) (W + PANEL + 8), (height - 16) / (float) H)); }
 	private int x0() { return (int) ((width / s - W - PANEL - 8) / 2) + PANEL + 8; }
 	private int y0() { return (int) ((height / s - H) / 2); }
 	private double v(double c) { return hudEditor ? c : c / s; }

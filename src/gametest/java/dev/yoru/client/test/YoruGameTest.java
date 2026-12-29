@@ -187,6 +187,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Jump Circles")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("03h_gui_detail");
+			ctx.runOnClient(mc -> ClickGui.shrink = 0.55f);
+			ctx.setScreen(() -> new ClickGui(Category.VISUALS, mod("Jump Circles")));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("03h2_gui_decor");
+			ctx.waitTicks(60);
+			ctx.takeScreenshot("03h3_gui_decor_later");
+			ctx.runOnClient(mc -> ClickGui.shrink = 1f);
 			ctx.runOnClient(mc -> dev.yoru.client.Config.saveHudLayout("Layout 1"));
 			ctx.setScreen(() -> new ClickGui().tab(3));
 			ctx.waitTicks(10);
