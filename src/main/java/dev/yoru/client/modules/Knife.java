@@ -37,7 +37,7 @@ public class Knife extends Module {
 	private String uploadedStyle = "", uploadedFinish = "";
 
 	public Knife() {
-		super("Knife", "Custom blade finish for your held weapon: pick a Style, Skin and Blade Finish. Only you see it, applies instantly.", Category.VISUALS, false);
+		super("Knife", "Custom blade finish for your held weapon: pick a Style, Skin and Blade Finish. Only you see it, applies instantly.", Category.COSMETICS, false);
 		INSTANCE = this;
 	}
 

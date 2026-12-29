@@ -877,7 +877,7 @@ public class ClickGui extends Screen {
 		int bottom = y0 + H - 12;
 
 		// preview
-		int p1 = x1, p2 = x1 + 128;
+		int p1 = x1, p2 = x1 + 104;
 		card(g, p1, top, p2, bottom);
 		Render.round(g, p1 + 18, bottom - 40, p2 - 18, bottom - 32, 4, accent(40));
 		if (minecraft.player != null) {
@@ -912,7 +912,7 @@ public class ClickGui extends Screen {
 		areas.add(new Area(p1 + 8, ay, p2 - 8, ay + 16, (b, xx, yy) -> rotMode = (rotMode + 1) % 3));
 
 		// cosmetics list
-		int c1 = p2 + 8, c2 = c1 + 112;
+		int c1 = p2 + 8, c2 = c1 + 98;
 		List<Cosmetic> cos = ModuleManager.MODULES.stream().filter(m -> m instanceof Cosmetic).map(m -> (Cosmetic) m).toList();
 		if (selectedCos == null && !cos.isEmpty()) selectedCos = cos.get(0);
 		card(g, c1, top, c2, bottom);

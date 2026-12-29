@@ -21,7 +21,7 @@ public class ShockWave extends Module {
 	private float fall;
 
 	public ShockWave() {
-		super("Shock Wave", "A ring spreads out along the floor when you jump or land - the harder the fall, the bigger the wave. Size, style, colour and rings change live. Only you see it.", Category.VISUALS, false);
+		super("Shock Wave", "A ring spreads out along the floor when you jump or land - the harder the fall, the bigger the wave. Size, style, colour and rings change live. Only you see it.", Category.COSMETICS, false);
 	}
 
 	@Override

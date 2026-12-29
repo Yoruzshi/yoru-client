@@ -25,7 +25,7 @@ public class Trails extends Module implements World3D.Renderer {
 
 	private final ArrayDeque<Vec3> points = new ArrayDeque<>();
 
-	public Trails() { super("Trails", "Leave something behind as you move: a glowing ribbon, souls, soul flames, sakura petals, blood or water drops.", Category.VISUALS, false); }
+	public Trails() { super("Trails", "Leave something behind as you move: a glowing ribbon, souls, soul flames, sakura petals, blood or water drops.", Category.COSMETICS, false); }
 
 	@Override
 	public void onTick() {

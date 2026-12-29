@@ -29,7 +29,7 @@ public class KillEffects extends Module implements World3D.Renderer {
 	private final List<Impact> impacts = new ArrayList<>();
 
 	public KillEffects() {
-		super("Kill Effects", "Fourteen animated 3D finishers (shatter into cubes, a black block that falls on the spot, a light pillar, lightning...) with colors and sound.", Category.VISUALS, false);
+		super("Kill Effects", "Fourteen animated 3D finishers (shatter into cubes, a black block that falls on the spot, a light pillar, lightning...) with colors and sound.", Category.COSMETICS, false);
 		INSTANCE = this;
 	}
 
