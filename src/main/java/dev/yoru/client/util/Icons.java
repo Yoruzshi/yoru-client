@@ -33,6 +33,21 @@ public final class Icons {
 			case "hudeditor" -> { Render.outline(g, cx - s, cy - s, cx + s, cy + s, 3, c); Render.round(g, cx - s / 2, cy - s / 2, cx + 1, cy + 1, 1, c); }
 			case "configs" -> { bar(g, cx, cy - s / 2 - 1, s * 2, t, 0, c); bar(g, cx - s / 4, cy, s * 2 - s / 2, t, 0, c); bar(g, cx - s / 2, cy + s / 2 + 1, s, t, 0, c); }
 			case "knives" -> { bar(g, cx, cy - 1, s * 2 + 2, t, -Math.PI / 4, c); bar(g, cx - s / 2 - 1, cy + s / 2 + 1, s, t + 1, Math.PI / 4, c); }
+			case "reset" -> { // open ring (clockwise arrow): arc of short bars + arrowhead at the end
+				int r = Math.max(3, s);
+				double a0 = Math.toRadians(-30), a1 = Math.toRadians(250);
+				int n = 14;
+				for (int k = 0; k <= n; k++) {
+					double a = a0 + (a1 - a0) * k / n;
+					bar(g, cx + (int) Math.round(r * Math.cos(a)), cy + (int) Math.round(r * Math.sin(a)), 3, Math.max(1, t - 1), a + Math.PI / 2, c);
+				}
+				double tx = -Math.sin(a1), ty = Math.cos(a1); // direction of travel at the end
+				int hx = cx + (int) Math.round(r * Math.cos(a1) + tx * 2), hy = cy + (int) Math.round(r * Math.sin(a1) + ty * 2);
+				for (int sgn = -1; sgn <= 1; sgn += 2) {
+					double bx = Math.cos(Math.atan2(ty, tx) + Math.PI + sgn * 0.8), by = Math.sin(Math.atan2(ty, tx) + Math.PI + sgn * 0.8);
+					bar(g, hx + (int) Math.round(bx * 2), hy + (int) Math.round(by * 2), 4, Math.max(1, t - 1), Math.atan2(by, bx), c);
+				}
+			}
 			case "fonts" -> { bar(g, cx, cy - s / 2, s * 2, t, 0, c); bar(g, cx, cy + 1, s * 2 - 1, t, Math.PI / 2, c); }
 			case "settings" -> { g.fill(cx - s, cy - s / 2, cx + s + 1, cy - s / 2 + 1, c); g.fill(cx - s, cy + s / 2, cx + s + 1, cy + s / 2 + 1, c); dot(g, cx - s / 2, cy - s / 2, 2, c); dot(g, cx + s / 2, cy + s / 2, 2, c); }
 			case "search" -> { ring(g, cx - 1, cy - 1, s - 1, c); bar(g, cx + s - 2, cy + s - 2, s - 1, t, Math.PI / 4, c); }

@@ -25,7 +25,7 @@ public abstract class Setting {
 	public static class Num extends Setting {
 		public final double min, max, step, def;
 		public double value;
-		/** Shows a small ↺ at the left of the row that puts just this value back to its default. */
+		/** Shows a small reset icon at the left of the row that puts just this value back to its default. */
 		public boolean resettable;
 		public Num resettable() { resettable = true; return this; }
 		public Num(String name, double def, double min, double max, double step) {
