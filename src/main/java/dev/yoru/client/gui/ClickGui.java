@@ -23,6 +23,7 @@ import dev.yoru.client.module.Setting;
 import dev.yoru.client.modules.Theme;
 import dev.yoru.client.modules.PvpPacks;
 import dev.yoru.client.modules.JumpCircles;
+import dev.yoru.client.util.Icons;
 import dev.yoru.client.util.Render;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -273,23 +274,23 @@ public class ClickGui extends Screen {
 		t(g, "Version " + version(), lx + 24, ly + 11, DIM);
 
 		int y = y0 + 40;
-		y = nav(g, mx, my, x0, y, "⌂", "Home", view == View.HOME && search.isEmpty(), 0, () -> go(View.HOME));
+		y = nav(g, mx, my, x0, y, "home", "Home", view == View.HOME && search.isEmpty(), 0, () -> go(View.HOME));
 		t(g, "MODULES", x0 + 12, y + 4, DIM);
 		y += 13;
 		for (Category c : Category.values()) {
 			if (c == Category.CLIENT) continue; // lives under CLIENT below
 			long on = ModuleManager.in(c).stream().filter(Module::isEnabled).count();
-			y = nav(g, mx, my, x0, y, c.icon, c.title, view == View.CATEGORY && category == c && search.isEmpty(), (int) on, () -> { category = c; expanded = null; go(View.CATEGORY); });
+			y = nav(g, mx, my, x0, y, c.name().toLowerCase(), c.title, view == View.CATEGORY && category == c && search.isEmpty(), (int) on, () -> { category = c; expanded = null; go(View.CATEGORY); });
 		}
 		t(g, "CLIENT", x0 + 12, y + 4, DIM);
 		y += 13;
 		long clientOn = ModuleManager.in(Category.CLIENT).stream().filter(Module::isEnabled).count();
-		y = nav(g, mx, my, x0, y, Category.CLIENT.icon, Category.CLIENT.title, view == View.CATEGORY && category == Category.CLIENT && search.isEmpty(), (int) clientOn, () -> { category = Category.CLIENT; expanded = null; go(View.CATEGORY); });
-		y = nav(g, mx, my, x0, y, "✧", "Skins", view == View.SKINS, 0, () -> go(View.SKINS));
-		y = nav(g, mx, my, x0, y, "▣", "HUD Editor", false, 0, () -> hudEditor = true);
-		y = nav(g, mx, my, x0, y, "☰", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
-		y = nav(g, mx, my, x0, y, "T", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
-		nav(g, mx, my, x0, y, "⚙", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
+		y = nav(g, mx, my, x0, y, "client", Category.CLIENT.title, view == View.CATEGORY && category == Category.CLIENT && search.isEmpty(), (int) clientOn, () -> { category = Category.CLIENT; expanded = null; go(View.CATEGORY); });
+		y = nav(g, mx, my, x0, y, "skins", "Skins", view == View.SKINS, 0, () -> go(View.SKINS));
+		y = nav(g, mx, my, x0, y, "hudeditor", "HUD Editor", false, 0, () -> hudEditor = true);
+		y = nav(g, mx, my, x0, y, "configs", "Configs", view == View.CONFIGS, 0, () -> go(View.CONFIGS));
+		y = nav(g, mx, my, x0, y, "fonts", "Fonts", view == View.FONTS, 0, () -> go(View.FONTS));
+		nav(g, mx, my, x0, y, "settings", "Settings", view == View.SETTINGS, 0, () -> go(View.SETTINGS));
 
 		// profile
 		int py = Math.max(y0 + H - 32, y + 14); // never let the profile row collide with the last nav item
@@ -304,10 +305,10 @@ public class ClickGui extends Screen {
 	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
 		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 14;
 		boolean hov = Render.hover(mx, my, x1, y, x2, y + h);
-		if (sel) { Render.round(g, x1, y, x2, y + h, 5, 0x1AFFFFFF); g.fill(x1, y + 3, x1 + 2, y + h - 3, accent(255)); }
-		else if (hov) Render.round(g, x1, y, x2, y + h, 5, 0x0DFFFFFF);
-		g.text(font, icon, x1 + 5, y + 4, sel ? accent(255) : SUB, false);
-		t(g, label, x1 + 18, y + 4, sel ? TEXT : 0xFFB9B7C4);
+		if (sel) Render.round(g, x1, y, x2, y + h, h / 2, accent(48));
+		else if (hov) Render.round(g, x1, y, x2, y + h, h / 2, 0x10FFFFFF);
+		Icons.draw(g, icon, x1 + 10, y + h / 2, 4, sel ? accent(255) : hov ? TEXT : SUB);
+		t(g, label, x1 + 21, y + 4, sel ? TEXT : 0xFFB9B7C4);
 		if (count > 0) {
 			String cs = String.valueOf(count);
 			int bw = Math.max(12, w(cs) + 7);
@@ -339,10 +340,10 @@ public class ClickGui extends Screen {
 		t(g, sub, x1, y0 + 30, SUB);
 		if (searchBox) {
 			int sx = x2 - 132, sy = y0 + 12;
-			Render.round(g, sx, sy, x2, sy + 18, 6, cardColor());
-			Render.outline(g, sx, sy, x2, sy + 18, 6, search.isEmpty() && !searchFocus ? LINE : accent(150));
+			Render.round(g, sx, sy, x2, sy + 18, 9, cardColor());
+			Render.outline(g, sx, sy, x2, sy + 18, 9, search.isEmpty() && !searchFocus ? LINE : accent(150));
 			areas.add(new Area(sx, sy, x2, sy + 18, (b, xx, yy) -> searchFocus = true)); // click = focus; typing also works without it
-			g.text(font, "⌕", sx + 7, sy + 5, SUB, false);
+			Icons.draw(g, "search", sx + 10, sy + 9, 4, SUB);
 			String caret = System.currentTimeMillis() / 500 % 2 == 0 ? "|" : "";
 			t(g, search.isEmpty() && !searchFocus ? "Search for a module" : search + caret, sx + 18, sy + 5, search.isEmpty() && !searchFocus ? DIM : TEXT);
 		}
@@ -350,8 +351,8 @@ public class ClickGui extends Screen {
 	}
 
 	private void card(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
-		Render.round(g, x1, y1, x2, y2, 8, cardColor());
-		Render.outline(g, x1, y1, x2, y2, 8, LINE);
+		Render.round(g, x1, y1, x2, y2, 12, cardColor());
+		Render.outline(g, x1, y1, x2, y2, 12, LINE);
 	}
 
 	// ---------------------------------------------------------------- home
@@ -396,8 +397,8 @@ public class ClickGui extends Screen {
 			int cxx = gx + (i % 2) * colW, cyy = ry + 18 + (i / 2) * 21;
 			List<Module> ms = ModuleManager.in(c);
 			long con = ms.stream().filter(Module::isEnabled).count();
-			Render.round(g, cxx, cyy, cxx + 15, cyy + 15, 4, 0x12FFFFFF);
-			g.text(font, c.icon, cxx + 4, cyy + 4, SUB, false);
+			Render.round(g, cxx, cyy, cxx + 15, cyy + 15, 7, 0x14FFFFFF);
+			Icons.draw(g, c.name().toLowerCase(), cxx + 7, cyy + 7, 4, SUB);
 			t(g, c.title, cxx + 19, cyy + 1, TEXT);
 			int bx = cxx + 19, bw = colW - 46;
 			g.fill(bx, cyy + 12, bx + bw, cyy + 13, 0x18FFFFFF);
@@ -414,8 +415,8 @@ public class ClickGui extends Screen {
 		int ay = ry + 22, rows = Math.min(active.size(), 5);
 		for (int i = 0; i < rows; i++) {
 			Module m = active.get(i);
-			g.text(font, m.category.icon, split + 14, ay + 3, accent(200), false);
-			t(g, trim(m.name, x2 - split - 60), split + 27, ay + 3, TEXT);
+			Icons.draw(g, m.category.name().toLowerCase(), split + 18, ay + 7, 4, accent(220));
+			t(g, trim(m.name, x2 - split - 60), split + 30, ay + 3, TEXT);
 			toggle(g, x2 - 30, ay + 1, true);
 			areas.add(new Area(x2 - 32, ay, x2 - 8, ay + 14, (b, xx, yy) -> m.toggle()));
 			ay += 16;
@@ -526,8 +527,8 @@ public class ClickGui extends Screen {
 			if (ry + rowH < lt || ry > lb) continue;
 			boolean hov = Render.hover(mx, my, x1, Math.max(ry, lt), x1 + LW, Math.min(ry + rowH, lb));
 			if (hov) hovered = m;
-			if (m == sel) Render.round(g, x1 + 3, ry + 1, x1 + LW - 3, ry + rowH - 1, 6, accent(60));
-			else if (hov) Render.round(g, x1 + 3, ry + 1, x1 + LW - 3, ry + rowH - 1, 6, cardHover());
+			if (m == sel) Render.round(g, x1 + 3, ry + 1, x1 + LW - 3, ry + rowH - 1, 9, accent(60));
+			else if (hov) Render.round(g, x1 + 3, ry + 1, x1 + LW - 3, ry + rowH - 1, 9, cardHover());
 			t(g, trim(m.name, LW - 46), x1 + 10, ry + 7, m == sel || m.isEnabled() ? TEXT : SUB);
 			toggle(g, x1 + LW - 30, ry + 5, m.isEnabled());
 			int hy1 = Math.max(ry, lt), hy2 = Math.min(ry + rowH, lb);
