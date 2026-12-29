@@ -85,8 +85,6 @@ public class ClickGui extends Screen {
 	private static Style font(String name) { return Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(YoruClient.ID, name))); }
 
 	// last page shown, so reopening the menu lands where you left (e.g. on Sky) instead of Home
-	private long modelsAt;
-	private int modelCount;
 	private static View lastView = View.HOME;
 	private static Category lastCategory = Category.VISUALS;
 
@@ -223,7 +221,7 @@ public class ClickGui extends Screen {
 		}
 		g.fill(x0 + SIDE, y0 + 1, x0 + SIDE + 1, y0 + H - 1, LINE);
 		sidebar(g, mx, my, x0, y0);
-		previewPanel(g, mx, x0 - PANEL - 8, y0 + 14, x0 - 8, y0 + H - 14);
+		if (view != View.SKINS && view != View.SPACE) previewPanel(g, mx, x0 - PANEL - 8, y0 + 14, x0 - 8, y0 + H - 14); // those pages have their own
 		int mx1 = x0 + SIDE + 14, mx2 = x0 + W - 14;
 		// page switch: content slides up a few px while fading in (the sidebar stays put)
 		int pageKey = view.ordinal() * 100 + (view == View.CATEGORY ? category.ordinal() : 0);
@@ -357,6 +355,7 @@ public class ClickGui extends Screen {
 
 	private void card(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
 		Render.round(g, x1, y1, x2, y2, 12, cardColor());
+		if (y2 - y1 > 40) g.fillGradient(x1 + 12, y1 + 1, x2 - 12, y1 + Math.min(36, (y2 - y1) / 3), Render.alpha(0xFFFFFF, 12), Render.alpha(0xFFFFFF, 0)); // soft top sheen
 		Render.outline(g, x1, y1, x2, y2, 12, LINE);
 	}
 
@@ -874,7 +873,7 @@ public class ClickGui extends Screen {
 	@SuppressWarnings("unused") private boolean skinPreviewFailed;
 
 	private void skins(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int x2) {
-		int top = header(g, mx, my, y0, x1, x2, "Skins", "Your look, cosmetics and 4D models", false);
+		int top = header(g, mx, my, y0, x1, x2, "Skins", "Your look and cosmetics", false);
 		int bottom = y0 + H - 12;
 
 		// preview
@@ -921,22 +920,12 @@ public class ClickGui extends Screen {
 		int yy = top + 22;
 		for (Cosmetic c : cos) {
 			boolean sel = c == selectedCos;
-			if (sel) Render.round(g, c1 + 5, yy, c2 - 5, yy + 16, 5, 0x1AFFFFFF);
-			Render.round(g, c1 + 10, yy + 6, c1 + 14, yy + 10, 2, c.isEnabled() ? accent(255) : 0xFF44424D);
+			if (sel) Render.round(g, c1 + 5, yy, c2 - 5, yy + 16, 8, accent(44));
+			Render.round(g, c1 + 10, yy + 5, c1 + 16, yy + 11, 3, c.isEnabled() ? accent(255) : 0xFF44424D);
 			t(g, trim(c.name, c2 - c1 - 30), c1 + 19, yy + 4, sel ? TEXT : 0xFFB9B7C4);
 			areas.add(new Area(c1 + 5, yy, c2 - 5, yy + 16, (b, x, y) -> { c.toggle(); selectedCos = c; scroll = 0; }));
 			yy += 17;
 		}
-		// 4D models note
-		java.nio.file.Path dir = FabricLoader.getInstance().getConfigDir().resolve("yoru/models");
-		if (System.currentTimeMillis() - modelsAt > 2000) { // a directory listing every frame is wasted work
-			modelsAt = System.currentTimeMillis();
-			try { java.nio.file.Files.createDirectories(dir); try (var st = java.nio.file.Files.list(dir)) { modelCount = (int) st.count(); } } catch (java.io.IOException ignored) {}
-		}
-		int count = modelCount;
-		t(g, "4D models: " + count, c1 + 10, bottom - 22, SUB);
-		t(g, "config/yoru/models", c1 + 10, bottom - 12, DIM);
-
 		// selected cosmetic settings
 		int s1 = c2 + 8;
 		card(g, s1, top, x2, bottom);
@@ -1161,7 +1150,9 @@ public class ClickGui extends Screen {
 	private int button(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, Runnable r) {
 		int x2 = x + w(label) + 20;
 		boolean hov = Render.hover(mx, my, x, y, x2, y + 16);
-		Render.round(g, x, y, x2, y + 16, 7, hov ? accent(255) : 0xFF2A2933);
+		Render.round(g, x, y + 1, x2, y + 17, 8, 0x28000000);
+		Render.round(g, x, y, x2, y + 16, 8, hov ? accent(255) : 0xFF2C2B36);
+		if (!hov) Render.outline(g, x, y, x2, y + 16, 8, LINE);
 		t(g, label, x + 10, y + 5, hov ? 0xFF16141C : TEXT);
 		areas.add(new Area(x, y, x2, y + 16, (b, xx, yy) -> r.run()));
 		return x2;
