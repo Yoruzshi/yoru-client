@@ -763,19 +763,17 @@ public class ClickGui extends Screen {
 		for (Setting st : m.settings) {
 			if (st.hidden) continue;
 			boolean visible = y + 16 > clipTop && y < clipBottom;
-			boolean rs = st instanceof Setting.Num rn && rn.resettable;
-			t(g, st.name, rs ? x1 + 12 : x1, y + 4, 0xFFD4D2DE);
-			if (rs) {
-				Setting.Num rn = (Setting.Num) st;
-				boolean rh = Render.hover(mx, my, x1 - 2, y, x1 + 10, y + 16);
-				Icons.draw(g, "reset", x1 + 5, y + 8, 4, rh ? 0xFFFFFFFF : SUB);
-				if (visible) areas.add(new Area(x1 - 2, y, x1 + 10, y + 16, (btn, xx, yy) -> rn.reset()));
-			}
+			t(g, st.name, x1 + 12, y + 4, 0xFFD4D2DE);
+			// every option has its own reset icon: dim at the default, accent when changed, click puts just this one back
+			boolean changed = !st.isDefault();
+			boolean rh = changed && Render.hover(mx, my, x1 - 2, y, x1 + 10, y + 16);
+			Icons.draw(g, "reset", x1 + 5, y + 8, 4, rh ? 0xFFFFFFFF : changed ? accent(255) : 0xFF3F3D4A);
+			if (changed && visible) areas.add(new Area(x1 - 2, y, x1 + 10, y + 16, (btn, xx, yy) -> st.reset()));
 			if (st instanceof Setting.Bool b) {
 				toggle(g, x2 - 22, y + 2, b.value);
 				if (visible) areas.add(new Area(x2 - 24, y, x2, y + 16, (btn, xx, yy) -> b.value = !b.value));
 			} else if (st instanceof Setting.Num n) {
-				int sx2 = x2 - 36, sx1 = Math.min(sx2 - 24, Math.max(x2 - Math.min(150, (x2 - x1) / 2 + 20), x1 + w(st.name) + (rs ? 22 : 10)));
+				int sx2 = x2 - 36, sx1 = Math.min(sx2 - 24, Math.max(x2 - Math.min(150, (x2 - x1) / 2 + 20), x1 + w(st.name) + 22));
 				double pct = (n.value - n.min) / (n.max - n.min);
 				int kx = sx1 + (int) ((sx2 - sx1) * pct);
 				Render.round(g, sx1, y + 5, sx2, y + 10, 2, 0xFF34323D);
@@ -871,7 +869,7 @@ public class ClickGui extends Screen {
 			} else if (st instanceof Setting.Color c) {
 				int dx = x2 - 6;
 				// 2D palette: hue across, white (top) to full colour (bottom) down
-				int hx2 = dx, hx1 = Math.max(x1 + w(st.name) + 10, hx2 - 110);
+				int hx2 = dx, hx1 = Math.max(x1 + w(st.name) + 22, hx2 - 110);
 				if (hx2 - hx1 > 16) {
 					int py1 = y + 2, py2 = y + 30;
 					for (int i = hx1; i < hx2; i++) {

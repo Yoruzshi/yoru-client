@@ -12,6 +12,8 @@ public abstract class Setting {
 	public abstract JsonElement save();
 	public abstract void load(JsonElement e);
 	public abstract void reset();
+	/** True when the value is already the default, so the menu's per-setting reset icon can dim itself. */
+	public abstract boolean isDefault();
 
 	public static class Bool extends Setting {
 		public final boolean def;
@@ -20,14 +22,12 @@ public abstract class Setting {
 		public JsonElement save() { return new JsonPrimitive(value); }
 		public void load(JsonElement e) { value = e.getAsBoolean(); }
 		public void reset() { value = def; }
+		public boolean isDefault() { return value == def; }
 	}
 
 	public static class Num extends Setting {
 		public final double min, max, step, def;
 		public double value;
-		/** Shows a small reset icon at the left of the row that puts just this value back to its default. */
-		public boolean resettable;
-		public Num resettable() { resettable = true; return this; }
 		public Num(String name, double def, double min, double max, double step) {
 			super(name); this.def = def; this.value = def; this.min = min; this.max = max; this.step = step;
 		}
@@ -37,6 +37,7 @@ public abstract class Setting {
 		public JsonElement save() { return new JsonPrimitive(value); }
 		public void load(JsonElement e) { set(e.getAsDouble()); }
 		public void reset() { value = def; }
+		public boolean isDefault() { return Math.abs(value - def) < 1e-9; }
 	}
 
 	public static class Mode extends Setting {
@@ -70,6 +71,7 @@ public abstract class Setting {
 		}
 		public void pick(int i) { wanted = null; index = i; }
 		public void reset() { index = def; wanted = null; }
+		public boolean isDefault() { return wanted == null && index == def; }
 	}
 
 	/** Color stored as hue (0-1) + "rainbow" flag; alpha handled by callers. */
@@ -95,5 +97,6 @@ public abstract class Setting {
 			hue = Float.parseFloat(s.replace(":rgb", "").split(":s=")[0]);
 		}
 		public void reset() { hue = defHue; rainbow = defRainbow; sat = 0.75f; }
+		public boolean isDefault() { return hue == defHue && rainbow == defRainbow && sat == 0.75f; }
 	}
 }
