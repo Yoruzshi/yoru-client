@@ -38,7 +38,7 @@ public class Garage extends Module implements World3D.Renderer {
 	public static int debugSteer;
 
 	public Garage() {
-		super("Garage", "Eight original cars with sloped, curved bodies: Roadster, Hatch, Pickup, Buggy, Super (supercar), GT (sports coupe), Sedan (luxury) and SUV (luxury). Press the Garage key (G) to summon, get in, get out or call the car back. Only you see it.", Category.COSMETICS, false);
+		super("Garage", "Eight original cars with sloped, curved bodies: Roadster, Hatch, Pickup, Buggy, Super (supercar), GT (sports coupe), Sedan (luxury) and SUV (luxury). Press the Garage key (G) to summon, get in, get out or call the car back. Only you see it.", Category.GARAGE, false);
 		INSTANCE = this;
 	}
 

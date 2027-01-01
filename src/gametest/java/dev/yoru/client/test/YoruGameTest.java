@@ -200,7 +200,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("03n_garage_driving");
 			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; dev.yoru.client.YoruClient.LOG.info("[test] garage after turn speed={} yaw={} pos={},{}", gg.speedBlocksPerSecond(), mc.player.getYRot(), mc.player.getX(), mc.player.getZ()); dev.yoru.client.modules.Garage.debugThrottle = null; gg.useKey(); mod("Garage").setEnabled(false); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
 });
-			ctx.setScreen(() -> new ClickGui(Category.COSMETICS, mod("Garage")));
+			ctx.setScreen(() -> new ClickGui(Category.GARAGE, mod("Garage")));
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("03o_garage_tiles");
 			ctx.setScreen(() -> null);

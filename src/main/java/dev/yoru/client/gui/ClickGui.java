@@ -370,7 +370,7 @@ public class ClickGui extends Screen {
 	}
 
 	private int nav(GuiGraphicsExtractor g, int mx, int my, int x0, int y, String icon, String label, boolean sel, int count, Runnable r) {
-		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 14;
+		int x1 = x0 + 7, x2 = x0 + SIDE - 7, h = 13; // 13 so the extra Garage row still fits above the profile
 		boolean hov = Render.hover(mx, my, x1, y, x2, y + h);
 		if (sel) Render.round(g, x1, y, x2, y + h, h / 2, accent(48));
 		else if (hov) Render.round(g, x1, y, x2, y + h, h / 2, 0x10FFFFFF);
@@ -462,7 +462,7 @@ public class ClickGui extends Screen {
 		int gx = x1 + 90, colW = (split - 4 - gx - 8) / 2;
 		for (int i = 0; i < cats.length; i++) {
 			Category c = cats[i];
-			int cxx = gx + (i % 2) * colW, cyy = ry + 18 + (i / 2) * 21;
+			int cxx = gx + (i % 2) * colW, cyy = ry + 16 + (i / 2) * 18;
 			List<Module> ms = ModuleManager.in(c);
 			long con = ms.stream().filter(Module::isEnabled).count();
 			Render.round(g, cxx, cyy, cxx + 15, cyy + 15, 7, 0x14FFFFFF);
@@ -638,6 +638,7 @@ public class ClickGui extends Screen {
 			case WORLD -> "The world around you";
 			case SKY -> "Sky, weather and atmosphere";
 			case COSMETICS -> "Things you wear";
+			case GARAGE -> "Cars you can drive";
 			case HUD -> "Info on your screen";
 			case COMBAT -> "Combat tools";
 			case CLIENT -> "How the client looks and works";

@@ -33,6 +33,7 @@ public final class Icons {
 			case "hudeditor" -> { Render.outline(g, cx - s, cy - s, cx + s, cy + s, 3, c); Render.round(g, cx - s / 2, cy - s / 2, cx + 1, cy + 1, 1, c); }
 			case "configs" -> { bar(g, cx, cy - s / 2 - 1, s * 2, t, 0, c); bar(g, cx - s / 4, cy, s * 2 - s / 2, t, 0, c); bar(g, cx - s / 2, cy + s / 2 + 1, s, t, 0, c); }
 			case "knives" -> { bar(g, cx, cy - 1, s * 2 + 2, t, -Math.PI / 4, c); bar(g, cx - s / 2 - 1, cy + s / 2 + 1, s, t + 1, Math.PI / 4, c); }
+			case "garage" -> { Render.round(g, cx - s - 1, cy - 1, cx + s + 1, cy + s / 2 + 2, 2, c); Render.round(g, cx - s / 2, cy - s / 2 - 1, cx + s / 2 + 1, cy, 2, c); dot(g, cx - s / 2 - 1, cy + s / 2 + 2, 2, c); dot(g, cx + s / 2 + 1, cy + s / 2 + 2, 2, c); }
 			case "reset" -> { // open ring with a filled arrowhead (clockwise); 2px stamps along the arc, triangle rasterised by hand
 				double r = s + 1, a0 = Math.toRadians(-50), a1 = Math.toRadians(235);
 				for (double a = a0; a <= a1; a += 0.07) g.fill((int) Math.round(cx + r * Math.cos(a) - 1), (int) Math.round(cy + r * Math.sin(a) - 1), (int) Math.round(cx + r * Math.cos(a) + 1), (int) Math.round(cy + r * Math.sin(a) + 1), c);
