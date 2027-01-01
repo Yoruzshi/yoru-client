@@ -202,7 +202,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mod("Swing Styles").setEnabled(true));
 			for (int sw = 0; sw < 7; sw++) {
 				final int swi = sw;
-				ctx.runOnClient(mc -> { setMode("Swing Styles", "Style", swi); net.minecraft.client.KeyMapping.click(net.fabricmc.fabric.api.client.keybinding.v1.KeyMappingHelper.getBoundKeyOf(mc.options.keyAttack)); });
+				ctx.runOnClient(mc -> { setMode("Swing Styles", "Style", swi); net.minecraft.client.KeyMapping.click(net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mc.options.keyAttack)); });
 				ctx.waitTicks(3);
 				ctx.takeScreenshot("03p_swing_" + sw);
 				ctx.waitTicks(10);
