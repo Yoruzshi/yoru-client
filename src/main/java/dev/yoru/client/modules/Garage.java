@@ -24,7 +24,7 @@ public class Garage extends Module implements World3D.Renderer {
 	private record Part(double x0, double y0, double z0, double x1, double y1, double z1, int kind) {}
 	private static final int BODY = 0, DARK = 1, GLASS = 2, HEAD = 3, TAIL = 4, CHROME = 5, TRIM = 6;
 
-	private static final String[] NAMES = {"Roadster", "Hatchback", "Pickup", "Buggy"};
+	private static final String[] NAMES = {"Roadster", "Hatch", "Pickup", "Buggy", "Super", "GT", "Sedan", "SUV"};
 	private static Part p(double x0, double y0, double z0, double x1, double y1, double z1, int k) { return new Part(x0, y0, z0, x1, y1, z1, k); }
 
 	/** wheel: centre x (mirrored), y, z, radius, width */
@@ -33,7 +33,13 @@ public class Garage extends Module implements World3D.Renderer {
 		{{0.85, 0.34, 1.05, 0.34, 0.24}, {0.85, 0.34, -1.05, 0.34, 0.24}},
 		{{0.9, 0.44, 1.35, 0.44, 0.3}, {0.9, 0.44, -1.35, 0.44, 0.3}},
 		{{0.95, 0.5, 1.05, 0.5, 0.36}, {0.95, 0.5, -1.05, 0.5, 0.36}},
+		{{0.95, 0.38, 1.35, 0.38, 0.32}, {0.97, 0.4, -1.3, 0.4, 0.36}},
+		{{0.88, 0.36, 1.3, 0.36, 0.28}, {0.9, 0.37, -1.25, 0.37, 0.3}},
+		{{0.92, 0.38, 1.6, 0.38, 0.28}, {0.92, 0.38, -1.5, 0.38, 0.28}},
+		{{1.0, 0.48, 1.45, 0.48, 0.34}, {1.0, 0.48, -1.4, 0.48, 0.34}},
 	};
+	/** top speed relative to the Top speed setting */
+	private static final double[] SPEED = {1.0, 0.85, 0.8, 0.9, 1.25, 1.1, 0.95, 0.85};
 	/** eye-level parts are skipped in first person so the camera is not inside the roof */
 	private static final double FIRST_PERSON_MAX_Y = 0.95;
 
@@ -62,6 +68,32 @@ public class Garage extends Module implements World3D.Renderer {
 			p(-0.68, 1.5, -0.95, 0.68, 1.58, 0.78, TRIM), p(-0.7, 0.62, 1.2, 0.7, 0.8, 1.5, BODY),
 			p(-0.6, 0.58, 1.5, -0.3, 0.78, 1.56, HEAD), p(0.3, 0.58, 1.5, 0.6, 0.78, 1.56, HEAD), p(-0.5, 0.6, -1.56, -0.2, 0.74, -1.5, TAIL), p(0.2, 0.6, -1.56, 0.5, 0.74, -1.5, TAIL),
 		},
+		{ // Supercar: very low wedge, big rear wing
+			p(-0.92, 0.2, -2.1, 0.92, 0.55, 2.1, BODY), p(-0.88, 0.5, 0.9, 0.88, 0.63, 2.1, BODY), p(-0.9, 0.55, -2.1, 0.9, 0.82, -0.5, BODY),
+			p(-0.72, 0.6, -0.5, 0.72, 1.0, 0.75, GLASS), p(-0.7, 0.96, -0.45, 0.7, 1.02, 0.6, BODY), p(-0.08, 0.6, -0.5, 0.08, 1.02, 0.7, TRIM),
+			p(-0.98, 0.3, -0.95, -0.9, 0.5, -0.3, DARK), p(0.9, 0.3, -0.95, 0.98, 0.5, -0.3, DARK), p(-0.98, 0.3, 0.3, -0.9, 0.46, 0.8, DARK), p(0.9, 0.3, 0.3, 0.98, 0.46, 0.8, DARK),
+			p(-0.85, 0.46, 2.06, -0.2, 0.54, 2.13, HEAD), p(0.2, 0.46, 2.06, 0.85, 0.54, 2.13, HEAD), p(-0.85, 0.62, -2.15, 0.85, 0.7, -2.08, TAIL),
+			p(-0.95, 0.14, 1.9, 0.95, 0.22, 2.25, DARK), p(-0.7, 0.82, -2.0, -0.62, 1.05, -1.9, DARK), p(0.62, 0.82, -2.0, 0.7, 1.05, -1.9, DARK), p(-0.95, 1.03, -2.2, 0.95, 1.1, -1.75, TRIM),
+		},
+		{ // Sports coupe: long hood, fastback, racing stripe
+			p(-0.86, 0.28, -2.0, 0.86, 0.72, 2.0, BODY), p(-0.84, 0.72, 0.5, 0.84, 0.84, 2.0, BODY), p(-0.84, 0.72, -2.0, 0.84, 0.88, -0.95, BODY),
+			p(-0.8, 0.72, -0.95, 0.8, 1.22, 0.5, GLASS), p(-0.82, 1.18, -0.9, 0.82, 1.27, 0.35, BODY), p(-0.1, 0.84, 0.5, 0.1, 0.86, 2.0, TRIM), p(-0.1, 1.27, -0.9, 0.1, 1.29, 0.35, TRIM),
+			p(-0.78, 0.52, 2.0, -0.4, 0.7, 2.06, HEAD), p(0.4, 0.52, 2.0, 0.78, 0.7, 2.06, HEAD), p(-0.8, 0.62, -2.06, 0.8, 0.74, -2.0, TAIL),
+			p(-0.7, 0.3, -2.1, -0.55, 0.4, -2.0, CHROME), p(0.55, 0.3, -2.1, 0.7, 0.4, -2.0, CHROME), p(-0.88, 0.22, 1.96, 0.88, 0.32, 2.1, DARK),
+		},
+		{ // Luxury sedan: long, chrome trim, formal roofline
+			p(-0.92, 0.32, -2.4, 0.92, 0.85, 2.4, BODY), p(-0.88, 0.85, 0.7, 0.88, 0.98, 2.4, BODY), p(-0.88, 0.85, -2.4, 0.88, 1.0, -1.4, BODY),
+			p(-0.86, 0.85, -1.4, 0.86, 1.5, 0.7, GLASS), p(-0.88, 1.45, -1.32, 0.88, 1.56, 0.6, BODY),
+			p(-0.4, 0.52, 2.4, 0.4, 0.76, 2.47, CHROME), p(-0.85, 0.56, 2.4, -0.45, 0.74, 2.46, HEAD), p(0.45, 0.56, 2.4, 0.85, 0.74, 2.46, HEAD), p(-0.85, 0.62, -2.46, 0.85, 0.74, -2.4, TAIL),
+			p(-0.95, 0.62, -2.0, -0.92, 0.67, 2.0, CHROME), p(0.92, 0.62, -2.0, 0.95, 0.67, 2.0, CHROME), p(-0.95, 0.26, 2.36, 0.95, 0.38, 2.5, CHROME), p(-0.95, 0.26, -2.5, 0.95, 0.38, -2.36, CHROME),
+			p(-0.04, 0.98, 1.0, 0.04, 1.08, 1.12, CHROME),
+		},
+		{ // Luxury SUV: tall, wide, big grille and roof rails
+			p(-1.0, 0.5, -2.3, 1.0, 1.15, 2.3, BODY), p(-0.98, 1.15, 1.0, 0.98, 1.27, 2.3, BODY), p(-0.96, 1.15, -2.1, 0.96, 1.8, 1.0, GLASS),
+			p(-0.98, 1.75, -2.15, 0.98, 1.88, 1.05, BODY), p(-0.9, 1.88, -1.9, -0.82, 1.94, 0.8, CHROME), p(0.82, 1.88, -1.9, 0.9, 1.94, 0.8, CHROME),
+			p(-0.55, 0.68, 2.3, 0.55, 1.02, 2.37, CHROME), p(-0.98, 0.78, 2.3, -0.6, 1.0, 2.36, HEAD), p(0.6, 0.78, 2.3, 0.98, 1.0, 2.36, HEAD), p(-0.95, 0.85, -2.36, 0.95, 1.02, -2.3, TAIL),
+			p(-1.04, 0.4, -1.2, -0.98, 0.5, 1.0, DARK), p(0.98, 0.4, -1.2, 1.04, 0.5, 1.0, DARK), p(-0.95, 0.3, 2.26, 0.95, 0.5, 2.42, CHROME), p(-0.95, 0.3, -2.42, 0.95, 0.5, -2.26, CHROME),
+		},
 	};
 
 	private final Setting.Mode car = add(new Setting.Mode("Car", 0, NAMES).tiles(Garage::paintPreview));
@@ -82,7 +114,7 @@ public class Garage extends Module implements World3D.Renderer {
 	public static int debugSteer;
 
 	public Garage() {
-		super("Garage", "Block-built cars you can summon and drive. Press the Garage key (G) to summon, get in, get out or call the car back. Only you see it.", Category.COSMETICS, false);
+		super("Garage", "Eight block-built cars: Roadster, Hatch, Pickup, Buggy, Super (supercar), GT (sports coupe), Sedan (luxury) and SUV (luxury) you can summon and drive. Press the Garage key (G) to summon, get in, get out or call the car back. Only you see it.", Category.COSMETICS, false);
 		INSTANCE = this;
 	}
 
@@ -149,7 +181,7 @@ public class Garage extends Module implements World3D.Renderer {
 		float fwd = debugThrottle != null ? debugThrottle : screen ? 0 : (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0);
 		float str = debugThrottle != null ? debugSteer : screen ? 0 : (mc.options.keyLeft.isDown() ? 1 : 0) - (mc.options.keyRight.isDown() ? 1 : 0);
 
-		double max = topSpeed.value / 20.0;
+		double max = topSpeed.value * SPEED[car.index] / 20.0;
 		if (fwd > 0) speed += speed < 0 ? 0.06 : 0.018;        // braking from reverse is stronger than plain acceleration
 		else if (fwd < 0) speed -= speed > 0 ? 0.05 : 0.012;   // brake, then reverse
 		else speed *= 0.965;                                   // coast
@@ -192,9 +224,9 @@ public class Garage extends Module implements World3D.Renderer {
 		if (showcase) {
 			float yaw = mc.player.getYRot();
 			for (int i = 0; i < MODELS.length; i++) {
-				double side = (i - 1.5) * 3.6;
-				double bx = mc.player.getX() - Math.sin(Math.toRadians(yaw)) * 6 + Math.cos(Math.toRadians(yaw)) * side;
-				double bz = mc.player.getZ() + Math.cos(Math.toRadians(yaw)) * 6 + Math.sin(Math.toRadians(yaw)) * side;
+				double side = (i % 4 - 1.5) * 3.9, dist = 7 + (i / 4) * 5.5;
+				double bx = mc.player.getX() - Math.sin(Math.toRadians(yaw)) * dist + Math.cos(Math.toRadians(yaw)) * side;
+				double bz = mc.player.getZ() + Math.cos(Math.toRadians(yaw)) * dist + Math.sin(Math.toRadians(yaw)) * side;
 				drawCar(pose, buf, i, bx, mc.player.getY(), bz, yaw + 180 + 35, 0, 0, false);
 			}
 			return;
@@ -298,8 +330,8 @@ public class Garage extends Module implements World3D.Renderer {
 	/** side view of the model in the tile, from the same part list as the 3D car */
 	private static void paintPreview(net.minecraft.client.gui.GuiGraphicsExtractor g, int i, int cx, int cy, boolean selected) {
 		if (INSTANCE == null) return;
-		float s = 9.5f; // pixels per block
-		int base = cy + 9; // ground line
+		float s = 6.2f; // pixels per block (the settings pane is narrow: 6 tiles per row)
+		int base = cy + 6; // ground line
 		for (Part pt : MODELS[i]) {
 			int x0 = Math.round(cx + (float) pt.z0 * s), x1 = Math.round(cx + (float) pt.z1 * s); // front on the right
 			int y0 = Math.round(base - (float) pt.y1 * s), y1 = Math.round(base - (float) pt.y0 * s);
