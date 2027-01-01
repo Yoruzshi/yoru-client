@@ -186,6 +186,13 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("03m_garage_cars");
 			ctx.runOnClient(mc -> { dev.yoru.client.modules.Garage.showcase = false; });
+			for (int ci = 0; ci < 8; ci++) {
+				final int cii = ci;
+				ctx.runOnClient(mc -> dev.yoru.client.modules.Garage.showOnly = cii);
+				ctx.waitTicks(3);
+				ctx.takeScreenshot("03m_car_" + ci);
+			}
+			ctx.runOnClient(mc -> dev.yoru.client.modules.Garage.showOnly = -1);
 			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; gg.useKey(); dev.yoru.client.modules.Garage.debugThrottle = 1f; dev.yoru.client.modules.Garage.debugSteer = 0; dev.yoru.client.YoruClient.LOG.info("[test] garage start driving={} pos={},{}", gg.driving(), mc.player.getX(), mc.player.getZ()); });
 			ctx.waitTicks(50);
 			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; dev.yoru.client.modules.Garage.debugSteer = 1; dev.yoru.client.YoruClient.LOG.info("[test] garage after 50 ticks driving={} speed={} b/s pos={},{}", gg.driving(), gg.speedBlocksPerSecond(), mc.player.getX(), mc.player.getZ()); });
