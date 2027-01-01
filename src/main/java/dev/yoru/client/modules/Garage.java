@@ -153,10 +153,10 @@ public class Garage extends Module implements World3D.Renderer {
 		if (fwd > 0) speed += speed < 0 ? 0.06 : 0.018;        // braking from reverse is stronger than plain acceleration
 		else if (fwd < 0) speed -= speed > 0 ? 0.05 : 0.012;   // brake, then reverse
 		else speed *= 0.965;                                   // coast
-		speed = Mth.clamp(speed, -max * 0.4, max);
+		speed = Math.max(-max * 0.4, Math.min(max, speed));
 		if (Math.abs(speed) < 0.004 && fwd == 0) speed = 0;
 
-		float grip = (float) Mth.clamp(Math.abs(speed) / 0.18, 0, 1);        // no turning on the spot
+		float grip = (float) Math.min(1, Math.abs(speed) / 0.18);        // no turning on the spot
 		heading -= str * 3.4f * grip * (speed < 0 ? -1 : 1);
 		steer = Mth.lerp(0.4f, steer, str * 26f);
 		spin += (float) (speed / 0.36 * 57.3);
