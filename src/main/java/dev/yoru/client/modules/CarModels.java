@@ -41,9 +41,11 @@ final class CarModels {
 	}
 
 	/** seats, dashboard, wheel and console, so the windows show a cabin */
-	private static void interior(List<Part> l, double belt, double zSeat, double zBench, double zDash, double halfW, int kind) {
+	private static void interior(List<Part> l, double belt, double zSeat, double zBench, double zDash, double halfW, int kind) { interior(l, belt, zSeat, zBench, zDash, halfW, kind, 0.66); }
+
+	private static void interior(List<Part> l, double belt, double zSeat, double zBench, double zDash, double halfW, int kind, double backH) {
 		pair(l, 0.14, belt, zSeat - 0.25, 0.6, belt + 0.16, zSeat + 0.25, kind);
-		pair(l, 0.14, belt + 0.1, zSeat - 0.38, 0.6, belt + 0.66, zSeat - 0.24, kind);
+		pair(l, 0.14, belt + 0.1, zSeat - 0.38, 0.6, belt + backH, zSeat - 0.24, kind);
 		if (!Double.isNaN(zBench)) {
 			l.add(p(-0.64, belt, zBench - 0.25, 0.64, belt + 0.16, zBench + 0.25, kind));
 			l.add(p(-0.64, belt + 0.1, zBench - 0.38, 0.64, belt + 0.62, zBench - 0.24, kind));
@@ -58,7 +60,7 @@ final class CarModels {
 		// ---- Roadster: open two-seater
 		{
 			List<Part> l = new ArrayList<>();
-			interior(l, 0.64, -0.35, Double.NaN, 0.22, 0.84, SEAT);
+			interior(l, 0.64, -0.35, Double.NaN, 0.22, 0.84, SEAT, 0.4);
 			pair(l, 0.85, 0.63, -0.75, 0.91, 0.72, 0.34, TRIM);
 			pair(l, 0.44, 0.5, 1.6, 0.8, 0.64, 1.86, HEAD);
 			pair(l, 0.4, 0.5, -2.0, 0.8, 0.62, -1.9, TAIL);
@@ -108,7 +110,7 @@ final class CarModels {
 		// ---- Buggy: open frame with a roll cage
 		{
 			List<Part> l = new ArrayList<>();
-			interior(l, 0.62, -0.2, Double.NaN, 0.25, 0.7, SEAT);
+			interior(l, 0.62, -0.2, Double.NaN, 0.25, 0.7, SEAT, 0.4);
 			pair(l, 0.6, 0.62, 0.7, 0.68, 1.55, 0.78, CHROME);
 			pair(l, 0.6, 0.62, -0.95, 0.68, 1.55, -0.87, CHROME);
 			pair(l, 0.6, 1.5, -0.95, 0.68, 1.58, 0.78, TRIM);
