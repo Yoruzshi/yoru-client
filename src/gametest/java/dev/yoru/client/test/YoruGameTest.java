@@ -179,6 +179,19 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("03k_time_sunset");
 			ctx.runOnClient(mc -> mod("Time Changer").setEnabled(false));
+			// Garage: all four cars in third person, then a short drive (log-verified)
+			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 0 5");
+			ctx.runOnClient(mc -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); mod("Garage").setEnabled(true); dev.yoru.client.modules.Garage.showcase = true; });
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("03m_garage_cars");
+			ctx.runOnClient(mc -> { dev.yoru.client.modules.Garage.showcase = false; });
+			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; gg.useKey(); dev.yoru.client.modules.Garage.debugThrottle = 1f; dev.yoru.client.modules.Garage.debugSteer = 0; dev.yoru.client.YoruClient.LOG.info("[test] garage start driving={} pos={},{}", gg.driving(), mc.player.getX(), mc.player.getZ()); });
+			ctx.waitTicks(50);
+			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; dev.yoru.client.modules.Garage.debugSteer = 1; dev.yoru.client.YoruClient.LOG.info("[test] garage after 50 ticks driving={} speed={} b/s pos={},{}", gg.driving(), gg.speedBlocksPerSecond(), mc.player.getX(), mc.player.getZ()); });
+			ctx.waitTicks(25);
+			ctx.takeScreenshot("03n_garage_driving");
+			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; dev.yoru.client.YoruClient.LOG.info("[test] garage after turn speed={} yaw={} pos={},{}", gg.speedBlocksPerSecond(), mc.player.getYRot(), mc.player.getX(), mc.player.getZ()); dev.yoru.client.modules.Garage.debugThrottle = null; gg.useKey(); mod("Garage").setEnabled(false); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				for (var m : FirstPersonHandsProbe.methods()) dev.yoru.client.YoruClient.LOG.info("[probe] FPHIR method {}", m); });
 			// toast: a user-made toggle (like the keybind does) pops a capsule on the HUD
 			ctx.runOnClient(mc -> mod("Shock Wave").toggle());
 			ctx.waitTicks(6);
@@ -662,5 +675,14 @@ public class YoruGameTest implements FabricClientGameTest {
 
 	private static void setHue(String module, String setting, float hue) {
 		mod(module).settings.stream().filter(st -> st.name.equals(setting)).forEach(st -> ((dev.yoru.client.module.Setting.Color) st).hue = hue);
+	}
+
+	/** Lists the methods of the first-person item renderer, to find the swing transform hook. */
+	static final class FirstPersonHandsProbe {
+		static java.util.List<String> methods() {
+			java.util.List<String> out = new java.util.ArrayList<>();
+			for (var m : net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class.getDeclaredMethods()) out.add(m.toString());
+			return out;
+		}
 	}
 }
