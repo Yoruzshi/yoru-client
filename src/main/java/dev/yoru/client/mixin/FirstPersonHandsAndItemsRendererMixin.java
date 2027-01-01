@@ -8,6 +8,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.yoru.client.modules.FancyViewModel;
+import dev.yoru.client.modules.SwingStyles;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -26,5 +29,16 @@ public class FirstPersonHandsAndItemsRendererMixin {
 	private void yoru$fancyViewModel(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float f1, float f2,
 			InteractionHand hand, float f3, ItemStack stack, float f4, PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		if (FancyViewModel.INSTANCE != null && FancyViewModel.INSTANCE.isEnabled()) FancyViewModel.INSTANCE.apply(pose);
+	}
+
+	// Both swing entry points: 26.4 picks one per item (whack / stab), and the plain whack lands in the attack transform.
+	@Inject(method = "applyItemSwingAnimation", at = @At("HEAD"), cancellable = true)
+	private void yoru$swingStyle(InteractionHand hand, float swing, PoseStack pose, LivingEntity.SwingDescription description, int i, HumanoidArm arm, CallbackInfo ci) {
+		if (SwingStyles.INSTANCE != null && SwingStyles.INSTANCE.apply(pose, arm, swing)) ci.cancel();
+	}
+
+	@Inject(method = "applyItemArmAttackTransform", at = @At("HEAD"), cancellable = true)
+	private void yoru$swingStyle2(PoseStack pose, HumanoidArm arm, float swing, CallbackInfo ci) {
+		if (SwingStyles.INSTANCE != null && SwingStyles.INSTANCE.apply(pose, arm, swing)) ci.cancel();
 	}
 }
