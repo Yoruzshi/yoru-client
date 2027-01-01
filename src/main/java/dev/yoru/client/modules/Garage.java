@@ -151,9 +151,9 @@ public class Garage extends Module implements World3D.Renderer {
 			double sy = Math.sin(Math.toRadians(yaw)), cy = Math.cos(Math.toRadians(yaw));
 			for (int i = 0; i < CarModels.SPECS.length; i++) {
 				if (showOnly >= 0 && i != showOnly) continue;
-				double side = showOnly >= 0 ? 0 : (i % 4 - 1.5) * 3.9, dist = showOnly >= 0 ? 5.5 : 7 + (i / 4) * 5.5;
+				double side = showOnly >= 0 ? -2.6 : (i % 4 - 1.5) * 3.9, dist = showOnly >= 0 ? 5.5 : 7 + (i / 4) * 5.5;
 				double bx = mc.player.getX() - sy * dist + cy * side, bz = mc.player.getZ() + cy * dist + sy * side;
-				CarModels.draw(pose, buf, i, bx, mc.player.getY(), bz, yaw + 180 + 35, showOnly >= 0 ? 20 : 0, 0, col, false);
+				CarModels.draw(pose, buf, i, bx, mc.player.getY(), bz, yaw + 180 + (showOnly >= 0 ? 62 : 35), showOnly >= 0 ? 20 : 0, 0, col, false);
 			}
 			return;
 		}
