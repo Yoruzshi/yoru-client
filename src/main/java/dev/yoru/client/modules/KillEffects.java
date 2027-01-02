@@ -55,10 +55,12 @@ public class KillEffects extends Module implements World3D.Renderer {
 			}
 		}
 		impacts.removeIf(i -> now - i.start() > life(i.style()));
+		for (Impact q : impacts) if (big(q.style())) emit(q, (now - q.start()) / 1000.0);
 	}
 
 	/** how long a finisher lives in ms: the big scenes take their time */
-	private static int life(String style) { return style.equals("Hoshi Portal") || style.equals("Galaxy Burst") || style.equals("Star Serpent") ? 3400 : 1800; }
+	private static int life(String style) { return style.equals("Hoshi Portal") || style.equals("Galaxy Burst") || style.equals("Star Serpent") ? 3600 : 1800; }
+	private static boolean big(String style) { return life(style) > 2000; }
 
 	/** Public so the HUD/test can preview it. */
 	public void play(double x, double y, double z, double h) {
@@ -153,100 +155,290 @@ public class KillEffects extends Module implements World3D.Renderer {
 			case "Thunder Strike" -> { long seed = (now - q.start()) / 110; double[][] pts = new double[10][]; double[] w = new double[10]; int[] cs = new int[10];
 				for (int i = 0; i < 10; i++) { double t = i / 9.0, off = (i == 0 || i == 9) ? 0 : Math.sin(i * 12.9898 + seed * 78.233) * .55; pts[i] = new double[]{x + off, y + 16 * (1 - t), z + Math.cos(i * 4.1 + seed * 37.7) * .45 * (i == 9 ? 0 : 1)}; w[i] = .07 * f + .01; cs[i] = f > .75 ? 0xFFFFFFFF : hi; }
 				Draw3D.tube(pose, buf, pts, w, 5, cs); Draw3D.ring(pose, buf, x, y + .05, z, .2 + e * 1.4, .26 + e * 1.4, 48, c, hi); }
-			case "Hoshi Portal" -> portal(pose, buf, x, y, z, h, p, q.color(), spin);
-			case "Galaxy Burst" -> galaxy(pose, buf, x, y, z, h, p, q.color(), spin);
-			case "Star Serpent" -> serpent(pose, buf, x, y, z, h, p, q.color(), spin);
+			case "Hoshi Portal" -> portal(pose, buf, x, y, z, h, (now - q.start()) / 1000.0, q.color());
+			case "Galaxy Burst" -> galaxy(pose, buf, x, y, z, h, (now - q.start()) / 1000.0, q.color());
+			case "Star Serpent" -> serpent(pose, buf, x, y, z, h, (now - q.start()) / 1000.0, q.color());
 			default -> { for(int i=0;i<6;i++){double a=spin*.8+i*Math.PI/3;double[][] pts=new double[7][];double[] w=new double[7];int[] cs=new int[7];for(int j=0;j<7;j++){double t=j/6.0,aa=a+t*.9;pts[j]=new double[]{x+Math.cos(aa)*.65,y+h*(.2+t*.8),z+Math.sin(aa)*.65};w[j]=.045*f;cs[j]=hi;}Draw3D.tube(pose,buf,pts,w,5,cs);}Draw3D.ring(pose,buf,x,y+.03,z,.3+e,.35+e,48,c,hi); }
 			}
 		}
 	}
-	// ---- the three big scenes. Original designs: a rune circle with a light beam, a spiral galaxy, a coiling energy serpent.
+	// ---- the three big scenes (original designs). Each one runs on a timeline in seconds: charge, impact, sustain, collapse.
+	// Everything is translucent and layered (wide faint layer, bright core) so it glows; glow sprites always face the camera.
 
-	private static float tail(float p) { return Math.min(1f, (1 - p) * 4f); } // full strength, then fades over the last quarter
+	private static int al(int rgb, double a) { return ((int) Math.max(0, Math.min(255, a * 255)) << 24) | (rgb & 0xFFFFFF); }
+	private static int mixc(int a, int b, double t) { return Render.lerp(a | 0xFF000000, b | 0xFF000000, (float) Math.max(0, Math.min(1, t))) & 0xFFFFFF; }
+	private static double ease(double t) { t = Math.max(0, Math.min(1, t)); return 1 - Math.pow(1 - t, 3); }
+	private static double frac(double v) { return v - Math.floor(v); }
 
-	/** a flat 4-point sparkle, in two crossing vertical planes plus one flat one */
-	private static void star(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double s, int c) {
-		Draw3D.quad(pose, buf, x, y + s, z, c, x + s * .22, y, z, c, x, y - s, z, c, x - s * .22, y, z, c);
-		Draw3D.quad(pose, buf, x - s, y, z, c, x, y + s * .22, z, c, x + s, y, z, c, x, y - s * .22, z, c);
-		Draw3D.quad(pose, buf, x, y + s, z, c, x, y, z + s * .22, c, x, y - s, z, c, x, y, z - s * .22, c);
-		Draw3D.quad(pose, buf, x, y, z - s, c, x, y + s * .22, z, c, x, y, z + s, c, x, y - s * .22, z, c);
-	}
-
-	private static void portal(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double h, float p, int col, double spin) {
-		float lf = tail(p);
-		double grow = Math.min(1, p / 0.15);
-		int c = World3D.fade(col, lf), hi = World3D.fade(Render.lerp(col, 0xFFFFFFFF, .65f), lf), white = World3D.fade(0xFFFFFFFF, lf);
-		double R = 1.7 * grow;
-		// rune circle on the ground: three rings, a hexagram and 24 rune ticks turning the other way
-		Draw3D.ring(pose, buf, x, y + .04, z, R, R + .06, 64, c, hi);
-		Draw3D.ring(pose, buf, x, y + .045, z, R * .72, R * .72 + .04, 64, c, hi);
-		Draw3D.ring(pose, buf, x, y + .05, z, R * .36, R * .36 + .04, 48, c, hi);
-		for (int tri = 0; tri < 2; tri++) for (int i = 0; i < 3; i++) {
-			double a0 = spin * .25 + tri * Math.PI / 3 + i * Math.PI * 2 / 3, a1 = a0 + Math.PI * 2 / 3, r = R * .72;
-			Draw3D.cone(pose, buf, x + Math.cos(a0) * r, y + .06, z + Math.sin(a0) * r, x + Math.cos(a1) * r, y + .06, z + Math.sin(a1) * r, .025, 4, c, hi);
-		}
-		for (int i = 0; i < 24; i++) {
-			double a = -spin * .3 + i * Math.PI / 12;
-			Draw3D.cone(pose, buf, x + Math.cos(a) * (R * .8), y + .06, z + Math.sin(a) * (R * .8), x + Math.cos(a) * (R * .95), y + .06, z + Math.sin(a) * (R * .95), .02, 4, hi, c);
-		}
-		// the beam: a white flash first, then a steady column with cubes drifting up it
-		double rb = (p < .08 ? .9 : .45) * grow * (0.85 + 0.15 * Math.sin(spin * 6));
-		Draw3D.cone(pose, buf, x, y, z, rb, 34, 28, i -> c, World3D.fade(0xFFFFFFFF, 0));
-		Draw3D.cone(pose, buf, x, y, z, rb * .42, 34, 16, i -> white, World3D.fade(0xFFFFFFFF, 0));
-		if (grow > .6) for (int i = 0; i < 16; i++) {
-			double t = ((System.currentTimeMillis() % 5000) / 5000.0 * 1.4 + i / 16.0) % 1, a = i * 2.4 + spin * 1.5, r = .45 + (i % 4) * .2, sz = .07 + (i % 3) * .03;
-			double cx = x + Math.cos(a) * r, cy = y + .3 + t * 11, cz = z + Math.sin(a) * r;
-			Draw3D.box(pose, buf, new net.minecraft.world.phys.AABB(cx - sz, cy - sz, cz - sz, cx + sz, cy + sz, cz + sz), i % 2 == 0 ? c : hi);
-		}
-		// a crescent moon and a few stars hover over the circle (the Hoshi motif)
-		if (p > .12) {
-			double my = y + h + 3.4, rot = spin * .15, rm = .75;
-			double[][] pts = new double[19][]; double[] w = new double[19]; int[] cs = new int[19];
-			for (int i = 0; i < 19; i++) { double u = i / 18.0, t = -2.2 + u * 4.4; pts[i] = new double[] {x + Math.cos(rot) * Math.cos(t) * rm, my + Math.sin(t) * rm, z + Math.sin(rot) * Math.cos(t) * rm}; w[i] = .015 + .13 * Math.sin(Math.PI * u); cs[i] = hi; }
-			Draw3D.tube(pose, buf, pts, w, 6, cs);
-			for (int i = 0; i < 5; i++) star(pose, buf, x + Math.cos(i * 1.7 + spin * .3) * 1.3, my + Math.sin(i * 2.3) * .8, z + Math.sin(i * 1.7 + spin * .3) * 1.3, .12 + (i % 2) * .06, hi);
-		}
-	}
-
-	private static void galaxy(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double h, float p, int col, double spin) {
-		float lf = tail(p);
-		double grow = 1 - Math.pow(1 - Math.min(1, p / .7), 3), cy = y + h * .5 + .6;
-		int hi0 = Render.lerp(col, 0xFFFFFFFF, .7f);
-		for (int arm = 0; arm < 3; arm++) for (int i = 0; i < 34; i++) {
-			double t = i / 33.0, r = .25 + t * 3.0 * grow, a = arm * 2.094 + t * 5 + spin * .7;
-			double px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, py = cy + Math.sin(i * 1.7 + arm) * .12 * (1 - t * .5), sz = (.05 + .035 * (1 - t)) * (i % 5 == 0 ? 1.6 : 1);
-			int c = World3D.fade(Render.lerp(col, hi0, (float) (1 - t)), lf);
-			Draw3D.box(pose, buf, new net.minecraft.world.phys.AABB(px - sz, py - sz, pz - sz, px + sz, py + sz, pz + sz), c);
-		}
-		// bright core and a flat halo
-		int core = World3D.fade(0xFFFFFFFF, lf), glow = World3D.fade(col, lf);
-		Draw3D.cone(pose, buf, x, cy, z, .22, .8, 16, i -> core, World3D.fade(hi0, 0));
-		Draw3D.cone(pose, buf, x, cy - .8, z, .22, .8, 16, i -> World3D.fade(hi0, 0), core);
-		Draw3D.ring(pose, buf, x, cy, z, .2, .2 + 3.0 * grow, 64, World3D.fade(col, lf * .35f), World3D.fade(col, 0));
-		Draw3D.ring(pose, buf, x, y + .05, z, .3 + 3.4 * grow, .36 + 3.4 * grow, 64, glow, World3D.fade(hi0, lf));
-		for (int i = 0; i < 6; i++) star(pose, buf, x + Math.cos(i * 1.05 + spin * .5) * (1.2 + i * .35) * grow, cy + Math.sin(i * 2.1) * .5, z + Math.sin(i * 1.05 + spin * .5) * (1.2 + i * .35) * grow, .1 + (i % 3) * .05, World3D.fade(hi0, lf));
-	}
-
-	private static void serpent(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double h, float p, int col, double spin) {
-		float lf = tail(p);
-		double head = Math.min(1, p * 1.7), tailS = Math.max(0, head - .55);
-		if (p > .6) tailS = Math.min(head, tailS + (p - .6) * 1.4); // the tail catches up and the snake dissolves
-		if (head - tailS < .02) return;
-		int n = 34;
-		double[][] pts = new double[n][]; double[] w = new double[n]; int[] cs = new int[n];
-		double H = h + 3.2;
+	/** soft round glow that always faces the camera: opaque centre fading to nothing at the rim */
+	private static void sprite(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double r, int rgb, double a) {
+		if (a <= 0.01 || r <= 0.001) return;
+		var cam = World3D.camera();
+		double dx = x - cam.x, dy = y - cam.y, dz = z - cam.z, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (len < 0.05) return;
+		dx /= len; dy /= len; dz /= len;
+		double rx = dz, rz = -dx, rl = Math.sqrt(rx * rx + rz * rz);
+		if (rl < 1e-4) { rx = 1; rz = 0; rl = 1; }
+		rx /= rl; rz /= rl;
+		double ux = dy * rz, uy = dz * rx - dx * rz, uz = -dy * rx; // d x right, right has no y part
+		int cc = al(rgb, a), ce = al(rgb, 0), n = 14;
 		for (int i = 0; i < n; i++) {
-			double u = i / (n - 1.0), sv = tailS + (head - tailS) * u, a = sv * Math.PI * 6 + spin * 1.2, r = 1.0 - .3 * sv + .08 * Math.sin(u * 12 + spin * 4);
-			pts[i] = new double[] {x + Math.cos(a) * r, y + .15 + sv * H, z + Math.sin(a) * r};
-			w[i] = .02 + .12 * Math.pow(u, .8);
-			cs[i] = World3D.fade(Render.lerp(col, 0xFFFFFFFF, (float) (u * .8)), lf);
+			double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n, c0 = Math.cos(a0) * r, s0 = Math.sin(a0) * r, c1 = Math.cos(a1) * r, s1 = Math.sin(a1) * r;
+			Draw3D.quad(pose, buf, x, y, z, cc, x + rx * c0 + ux * s0, y + uy * s0, z + rz * c0 + uz * s0, ce, x + rx * c1 + ux * s1, y + uy * s1, z + rz * c1 + uz * s1, ce, x, y, z, cc);
 		}
-		Draw3D.tube(pose, buf, pts, w, 6, cs);
-		double[] a = pts[n - 1], b = pts[n - 2], dx = {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-		double len = Math.max(1e-6, Math.sqrt(dx[0] * dx[0] + dx[1] * dx[1] + dx[2] * dx[2]));
-		Draw3D.cone(pose, buf, a[0], a[1], a[2], a[0] + dx[0] / len * .45, a[1] + dx[1] / len * .45, a[2] + dx[2] / len * .45, .17, 8, World3D.fade(0xFFFFFFFF, lf), World3D.fade(col, lf));
-		for (int i = 0; i < 6; i++) star(pose, buf, pts[(i * 5) % n][0] + Math.sin(spin + i) * .25, pts[(i * 5) % n][1], pts[(i * 5) % n][2] + Math.cos(spin + i) * .25, .08 + (i % 2) * .05, World3D.fade(0xFFFFFFFF, lf));
-		Draw3D.ring(pose, buf, x, y + .04, z, .6 + p * 1.6, .66 + p * 1.6, 48, World3D.fade(col, lf), World3D.fade(0xFFFFFFFF, lf));
+	}
+
+	/** vertical light column: three nested translucent tubes, brightest in the middle, fading out at the top */
+	private static void beam(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double r, double H, int rgb, double a) {
+		if (a <= 0.01 || r <= 0.005 || H <= 0.01) return;
+		for (int k = 0; k < 3; k++) {
+			double rr = r * (1 - k * 0.36), aa = a * (0.22 + k * 0.3);
+			int c = al(mixc(rgb, 0xFFFFFF, k * 0.45), aa);
+			Draw3D.tube(pose, buf, new double[][] {{x, y, z}, {x, y + H * .5, z}, {x, y + H, z}}, new double[] {rr, rr, rr * .9}, 18, new int[] {c, al(mixc(rgb, 0xFFFFFF, k * 0.45), aa * .8), al(rgb, 0)});
+		}
+	}
+
+	/** flat light rays fanning out from a point, fading outwards and upwards */
+	private static void rays(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double len, double H, int n, double rot, int rgb, double a) {
+		if (a <= 0.01 || len <= 0.05) return;
+		for (int i = 0; i < n; i++) {
+			double an = rot + i * Math.PI * 2 / n, ca = Math.cos(an), sa = Math.sin(an), wdt = 0.16;
+			Draw3D.quad(pose, buf, x + ca * .3 - sa * wdt * .3, y, z + sa * .3 + ca * wdt * .3, al(rgb, a),
+				x + ca * len - sa * wdt, y, z + sa * len + ca * wdt, al(rgb, 0),
+				x + ca * len + sa * wdt, y + H * .5, z + sa * len - ca * wdt, al(rgb, 0),
+				x + ca * .3 + sa * wdt * .3, y + H, z + sa * .3 - ca * wdt * .3, al(rgb, 0));
+		}
+	}
+
+	/** part of a flat ring, start angle and sweep in radians */
+	private static void arc(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double r1, double r2, double start, double sweep, int cIn, int cOut) {
+		int segs = Math.max(1, (int) Math.ceil(sweep / (Math.PI * 2) * 64));
+		for (int i = 0; i < segs; i++) {
+			double a0 = start + sweep * i / segs, a1 = start + sweep * (i + 1) / segs;
+			Draw3D.quad(pose, buf, x + Math.cos(a0) * r1, y, z + Math.sin(a0) * r1, cIn, x + Math.cos(a1) * r1, y, z + Math.sin(a1) * r1, cIn,
+				x + Math.cos(a1) * r2, y, z + Math.sin(a1) * r2, cOut, x + Math.cos(a0) * r2, y, z + Math.sin(a0) * r2, cOut);
+		}
+	}
+
+	/** 4-point sparkle in two crossing vertical planes and one flat one */
+	private static void star(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double s, int c) {
+		Draw3D.quad(pose, buf, x, y + s, z, c, x + s * .2, y, z, c, x, y - s, z, c, x - s * .2, y, z, c);
+		Draw3D.quad(pose, buf, x - s, y, z, c, x, y + s * .2, z, c, x + s, y, z, c, x, y - s * .2, z, c);
+		Draw3D.quad(pose, buf, x, y + s, z, c, x, y, z + s * .2, c, x, y - s, z, c, x, y, z - s * .2, c);
+		Draw3D.quad(pose, buf, x, y, z - s, c, x, y + s * .2, z, c, x, y, z + s, c, x, y - s * .2, z, c);
+	}
+
+	private static void cube(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double s, int c) {
+		Draw3D.box(pose, buf, new net.minecraft.world.phys.AABB(x - s, y - s, z - s, x + s, y + s, z + s), c);
+	}
+
+	/** crescent moon standing in a vertical plane, rotated by rot */
+	private static void moon(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double rm, double rot, int rgb, double a) {
+		int n = 22;
+		double[][] pts = new double[n][]; double[] w = new double[n]; int[] cs = new int[n];
+		for (int i = 0; i < n; i++) {
+			double u = i / (n - 1.0), t = -2.3 + u * 4.6;
+			pts[i] = new double[] {x + Math.cos(rot) * Math.cos(t) * rm, y + Math.sin(t) * rm, z + Math.sin(rot) * Math.cos(t) * rm};
+			w[i] = .02 + .2 * rm * Math.pow(Math.sin(Math.PI * u), .8);
+			cs[i] = al(rgb, a);
+		}
+		Draw3D.tube(pose, buf, pts, w, 8, cs);
+	}
+
+	// ---------------- Hoshi Portal: a rune circle draws itself, a light column erupts, a moon rises over it
+
+	private static void portal(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double h, double T, int col) {
+		double charge = Math.min(1, T / .6), ce = ease(charge), alive = T < 2.9 ? 1 : Math.max(0, 1 - (T - 2.9) / .7);
+		int hi = mixc(col, 0xFFFFFF, .6), white = 0xFFFFFF;
+		double R = 1.9 * ce, spin = T * 1.2;
+		// ground: soft glow, the circle drawn progressively, runes
+		Draw3D.ring(pose, buf, x, y + .03, z, .01, R * 1.3, 40, al(col, .35 * alive * ce), al(col, 0));
+		arc(pose, buf, x, y + .05, z, R, R + .08, spin * .3, Math.PI * 2 * charge, al(hi, .95 * alive), al(col, .9 * alive));
+		arc(pose, buf, x, y + .055, z, R * .72, R * .72 + .05, -spin * .5, Math.PI * 2 * charge, al(hi, .9 * alive), al(col, .8 * alive));
+		arc(pose, buf, x, y + .06, z, R * .4, R * .4 + .05, spin * .8, Math.PI * 2 * charge, al(hi, .9 * alive), al(col, .8 * alive));
+		for (int tri = 0; tri < 2; tri++) for (int i = 0; i < 3; i++) {
+			double a0 = spin * .35 + tri * Math.PI / 3 + i * Math.PI * 2 / 3, a1 = a0 + Math.PI * 2 / 3, r = R * .72;
+			Draw3D.cone(pose, buf, x + Math.cos(a0) * r, y + .07, z + Math.sin(a0) * r, x + Math.cos(a1) * r, y + .07, z + Math.sin(a1) * r, .03, 4, al(hi, .95 * alive), al(hi, .95 * alive));
+		}
+		int runes = (int) (24 * charge);
+		for (int i = 0; i < runes; i++) {
+			double a = -spin * .4 + i * Math.PI / 12;
+			Draw3D.cone(pose, buf, x + Math.cos(a) * R * .8, y + .07, z + Math.sin(a) * R * .8, x + Math.cos(a) * R * .96, y + .07, z + Math.sin(a) * R * .96, .03, 4, al(white, .9 * alive), al(hi, .7 * alive));
+		}
+		sprite(pose, buf, x, y + .3, z, 1.2 * ce, col, .5 * charge * alive);
+		double tI = T - .6;
+		if (tI < 0) return;
+		// impact: flash and shock rings
+		if (tI < .5) sprite(pose, buf, x, y + 1, z, 8 * (1 - tI / .5) + 1, white, .95 * (1 - tI / .5));
+		for (int k = 0; k < 3; k++) {
+			double rr = .3 + tI * (7 + k * 3), fa = 1 - tI / 1.3 - k * .08;
+			if (fa > 0) arc(pose, buf, x, y + .08 + k * .02, z, rr, rr + .16 + k * .05, 0, Math.PI * 2, al(hi, .85 * fa), al(col, 0));
+		}
+		// the column
+		double H = Math.min(1, tI / .25) * 46, rb = (.55 + .07 * Math.sin(T * 14)) * (tI < .12 ? 1.9 : 1) * alive;
+		beam(pose, buf, x, y, z, rb, H, col, .95 * alive);
+		rays(pose, buf, x, y + .06, z, 3.4 * alive, 15, 10, T * .5, hi, .42 * alive);
+		sprite(pose, buf, x, y + .5, z, 2.6 * alive, col, .55 * alive);
+		sprite(pose, buf, x, y + .5, z, 1.0 * alive, white, .85 * alive);
+		// two ribbons spiralling up the column and 22 cubes drifting up it
+		for (int k = 0; k < 2; k++) {
+			int n = 36; double[][] pts = new double[n][]; double[] w = new double[n]; int[] cs = new int[n];
+			for (int i = 0; i < n; i++) {
+				double u = i / (n - 1.0), a = u * Math.PI * 7 + T * 1.6 + k * Math.PI, r = 1.0 - .25 * u;
+				pts[i] = new double[] {x + Math.cos(a) * r, y + .1 + u * H * .55, z + Math.sin(a) * r};
+				w[i] = .02 + .07 * Math.sin(Math.PI * u) * alive; cs[i] = al(mixc(col, white, .5), .85 * (1 - u * u) * alive);
+			}
+			Draw3D.tube(pose, buf, pts, w, 6, cs);
+		}
+		for (int i = 0; i < 22; i++) {
+			double t = frac(T * .32 + i / 22.0), a = i * 2.4 + T * 2.3, r = .55 + .35 * Math.abs(Math.sin(i * 1.3)), sz = .07 + (i % 3) * .035;
+			double cx = x + Math.cos(a) * r, cy = y + .3 + t * 15, cz = z + Math.sin(a) * r, fa = (1 - t * t * t) * alive;
+			cube(pose, buf, cx, cy, cz, sz, al(i % 2 == 0 ? hi : white, .95 * fa));
+			sprite(pose, buf, cx, cy, cz, sz * 5, col, .35 * fa);
+		}
+		// the moon, with a halo and twinkling stars around it
+		double mE = ease((tI - .25) / .5);
+		if (mE > 0) {
+			double my = y + h + 4.6, rot = T * .6;
+			sprite(pose, buf, x, my, z, 3.2 * mE, col, .35 * mE * alive);
+			moon(pose, buf, x, my, z, 1.1 * mE, rot, mixc(hi, white, .5), .95 * alive);
+			for (int i = 0; i < 7; i++) {
+				double a = i * 0.9 + T * .5, rr = 1.7 + .5 * Math.sin(i * 2.1), tw = .55 + .45 * Math.sin(T * 6 + i * 1.7);
+				double sx = x + Math.cos(a) * rr, sy = my + Math.sin(i * 1.9 + T) * .7, sz = z + Math.sin(a) * rr;
+				star(pose, buf, sx, sy, sz, (.1 + (i % 3) * .05) * tw * mE, al(white, .95 * alive));
+				sprite(pose, buf, sx, sy, sz, .35 * tw * mE, hi, .4 * alive);
+			}
+		}
+	}
+
+	// ---------------- Galaxy Burst: a tilted spiral galaxy of stars and nebula opens over the spot, then collapses into a flash
+
+	private static void galaxy(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double h, double T, int col) {
+		double grow = ease(T / .9), collapse = T < 2.8 ? 1 : Math.max(.02, 1 - (T - 2.8) / .8), rs = grow * collapse, alive = T < 3.1 ? 1 : Math.max(0, 1 - (T - 3.1) / .5);
+		double cy = y + h + 2.8 + .5 * grow;
+		int white = 0xFFFFFF, pink = mixc(col, 0xFF7AD9, .5), blue = 0x6E9BFF, violet = 0x9A6BFF;
+		var cam = World3D.camera();
+		double az = Math.atan2(cam.z - z, cam.x - x), s = Math.sin(Math.toRadians(52)), c = Math.cos(Math.toRadians(52));
+		double e1x = -Math.sin(az), e1z = Math.cos(az), e2x = c * Math.cos(az), e2y = -s, e2z = c * Math.sin(az);
+		if (T < .35) sprite(pose, buf, x, y + 1.5, z, 9 * (1 - T / .35) + 1, white, .9 * (1 - T / .35));
+		// a thin beam ties the galaxy to the spot, and a glow sits on the ground
+		beam(pose, buf, x, y, z, .12 * grow * alive, cy - y, pink, .7 * alive);
+		Draw3D.ring(pose, buf, x, y + .04, z, .01, 2.2 * grow, 36, al(pink, .3 * alive), al(pink, 0));
+		arc(pose, buf, x, y + .06, z, 1.6 * grow, 1.66 * grow, T * .5, Math.PI * 2, al(white, .8 * alive), al(pink, .6 * alive));
+		// nebula clouds along the arms
+		for (int arm = 0; arm < 3; arm++) for (int j = 0; j < 10; j++) {
+			double t = .12 + j * .09, r = t * 3.6 * rs, an = arm * 2.094 + t * 7 + T * .6;
+			double px = x + (Math.cos(an) * e1x + Math.sin(an) * e2x) * r, py = cy + Math.sin(an) * e2y * r, pz = z + (Math.cos(an) * e1z + Math.sin(an) * e2z) * r;
+			sprite(pose, buf, px, py, pz, .55 + t * .6, arm == 0 ? violet : arm == 1 ? pink : blue, .2 * alive);
+		}
+		// 4 arms of stars that twinkle
+		for (int arm = 0; arm < 4; arm++) for (int j = 0; j < 60; j++) {
+			double t = (j + .5) / 60, r = (.12 + t * 3.7 + Math.sin(j * 7.3 + arm) * .1) * rs;
+			double an = arm * Math.PI / 2 + t * 7 + T * .6 + Math.sin(j * 12.9 + arm * 78.2) * .22 * t;
+			double px = x + (Math.cos(an) * e1x + Math.sin(an) * e2x) * r, py = cy + Math.sin(an) * e2y * r, pz = z + (Math.cos(an) * e1z + Math.sin(an) * e2z) * r;
+			double tw = .6 + .5 * Math.sin(T * 9 + j * 1.3 + arm), sz = (.03 + .04 * (1 - t)) * tw * (j % 7 == 0 ? 1.7 : 1);
+			int sc = t < .3 ? mixc(white, pink, t / .3) : t < .65 ? mixc(pink, blue, (t - .3) / .35) : mixc(blue, violet, (t - .65) / .35);
+			cube(pose, buf, px, py, pz, sz, al(sc, .95 * alive));
+			if (j % 4 == 0) sprite(pose, buf, px, py, pz, sz * 6, sc, .3 * alive * tw);
+		}
+		// bright core
+		sprite(pose, buf, x, cy, z, 2.0 * rs + .2, pink, .5 * alive);
+		sprite(pose, buf, x, cy, z, 1.0 * rs + .1, white, .85 * alive);
+		sprite(pose, buf, x, cy, z, .4 * rs + .05, white, 1.0 * alive);
+		// shooting stars
+		for (int k = 0; k < 3; k++) {
+			double t = frac(T * .8 + k / 3.0), an = k * 2.1 + .5, dxs = Math.cos(an), dzs = Math.sin(an);
+			double sx = x + dxs * (-4.5 + 9 * t), sz = z + dzs * (-4.5 + 9 * t), sy = cy + 1.4 + k * .5 - t * 1.6;
+			double[][] pts = new double[6][]; double[] w = new double[6]; int[] cs = new int[6];
+			for (int i = 0; i < 6; i++) { double back = i * .22; pts[i] = new double[] {sx - dxs * back, sy + back * .18, sz - dzs * back}; w[i] = .05 * (1 - i / 6.0); cs[i] = al(white, .9 * (1 - i / 5.0) * alive * Math.sin(Math.PI * t)); }
+			Draw3D.tube(pose, buf, pts, w, 5, cs);
+		}
+		if (T > 2.8) { double tb = T - 2.8; sprite(pose, buf, x, cy, z, 1 + tb * 7, white, Math.max(0, .9 - tb * 1.2)); arc(pose, buf, x, cy, z, tb * 6, tb * 6 + .2, 0, Math.PI * 2, al(pink, Math.max(0, .8 - tb)), al(pink, 0)); }
+	}
+
+	// ---------------- Star Serpent: two energy serpents coil up out of a summoning circle, burst into stars at the top and dissolve
+
+	private static double[] snakeAt(double x, double y, double z, double H, int k, double s, double T) {
+		double a = s * Math.PI * 7 + k * Math.PI + T * .8, r = 1.1 * (1 - .35 * s) + .1 * Math.sin(s * 20 + T * 5);
+		return new double[] {x + Math.cos(a) * r, y + .15 + s * H, z + Math.sin(a) * r};
+	}
+
+	private static double snakeHead(double T) { return ease(T / 1.5); }
+	private static double snakeTail(double T) { double hd = snakeHead(T), t = hd - .6; if (T > 2.0) t = Math.max(t, (T - 2.0) / 1.2 * hd); return Math.max(0, Math.min(hd, t)); }
+
+	private static void serpent(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double h, double T, int col) {
+		double H = h + 3.6, alive = T < 3.2 ? 1 : Math.max(0, 1 - (T - 3.2) / .4), head = snakeHead(T), tailS = snakeTail(T);
+		int white = 0xFFFFFF, hi = mixc(col, white, .6);
+		// summoning circle
+		double ce = ease(T / .5), spin = T * 1.5;
+		Draw3D.ring(pose, buf, x, y + .03, z, .01, 2.0 * ce, 36, al(col, .32 * alive), al(col, 0));
+		arc(pose, buf, x, y + .05, z, 1.5 * ce, 1.58 * ce, spin * .3, Math.PI * 2, al(hi, .9 * alive), al(col, .8 * alive));
+		arc(pose, buf, x, y + .055, z, 1.0 * ce, 1.05 * ce, -spin * .4, Math.PI * 2, al(hi, .8 * alive), al(col, .7 * alive));
+		for (int i = 0; i < 12; i++) { double a = spin * .2 + i * Math.PI / 6; Draw3D.cone(pose, buf, x + Math.cos(a) * 1.05 * ce, y + .06, z + Math.sin(a) * 1.05 * ce, x + Math.cos(a) * 1.5 * ce, y + .06, z + Math.sin(a) * 1.5 * ce, .025, 4, al(white, .8 * alive), al(hi, .6 * alive)); }
+		sprite(pose, buf, x, y + .4, z, 1.6 * ce, col, .5 * alive);
+		beam(pose, buf, x, y, z, .16 * ce * alive, H + 1, col, .5 * alive); // a faint column the snakes wind around
+		if (head - tailS < .02) return;
+		for (int k = 0; k < 2; k++) {
+			int n = 46; double[][] pts = new double[n][]; double[] w = new double[n], w2 = new double[n], w3 = new double[n]; int[] c1 = new int[n], c2 = new int[n], c3 = new int[n];
+			for (int i = 0; i < n; i++) {
+				double u = i / (n - 1.0), sv = tailS + (head - tailS) * u;
+				pts[i] = snakeAt(x, y, z, H, k, sv, T);
+				double body = .03 + .17 * Math.min(1, u * 1.4) * (u > .93 ? .75 : 1);
+				w[i] = body; w2[i] = body * 1.9; w3[i] = body * .4;
+				c1[i] = al(mixc(col, white, u * .55), .92 * alive); c2[i] = al(col, .28 * alive * (.3 + u)); c3[i] = al(white, .95 * alive);
+			}
+			Draw3D.tube(pose, buf, pts, w2, 8, c2);
+			Draw3D.tube(pose, buf, pts, w, 8, c1);
+			Draw3D.tube(pose, buf, pts, w3, 5, c3);
+			// head: a cone pointing along the path, a glow and two eyes
+			double[] a = pts[n - 1], b = pts[n - 3], dx = {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+			double len = Math.max(1e-6, Math.sqrt(dx[0] * dx[0] + dx[1] * dx[1] + dx[2] * dx[2])); dx[0] /= len; dx[1] /= len; dx[2] /= len;
+			Draw3D.cone(pose, buf, a[0], a[1], a[2], a[0] + dx[0] * .55, a[1] + dx[1] * .55, a[2] + dx[2] * .55, .2, 8, al(white, .95 * alive), al(col, .9 * alive));
+			sprite(pose, buf, a[0] + dx[0] * .3, a[1] + dx[1] * .3, a[2] + dx[2] * .3, .9, col, .55 * alive);
+			double px = -dx[2], pz = dx[0], pl = Math.max(1e-4, Math.hypot(px, pz));
+			for (int e = -1; e <= 1; e += 2) sprite(pose, buf, a[0] + dx[0] * .22 + px / pl * .11 * e, a[1] + dx[1] * .22 + .08, a[2] + dx[2] * .22 + pz / pl * .11 * e, .1, white, 1.0 * alive);
+			// sparkles riding the body
+			for (int i = 0; i < 7; i++) { double[] q = pts[Math.min(n - 1, 3 + i * 6)]; double tw = .5 + .5 * Math.sin(T * 8 + i * 1.9 + k); star(pose, buf, q[0], q[1], q[2], .09 * tw, al(white, .9 * alive)); }
+		}
+		// burst at the top when the snakes arrive
+		double tb = T - 1.5;
+		if (tb > 0 && tb < 1.0) {
+			double[] top = snakeAt(x, y, z, H, 0, 1, T);
+			sprite(pose, buf, x, top[1], z, 1 + tb * 6, white, .85 * (1 - tb));
+			arc(pose, buf, x, top[1], z, tb * 5, tb * 5 + .18, 0, Math.PI * 2, al(hi, .8 * (1 - tb)), al(col, 0));
+			for (int i = 0; i < 10; i++) { double an = i * .63 + tb, rr = tb * 3.2; star(pose, buf, x + Math.cos(an) * rr, top[1] + Math.sin(i * 1.7) * .8 * tb, z + Math.sin(an) * rr, .16 * (1 - tb), al(white, .9 * (1 - tb))); }
+		}
+	}
+
+	/** per-tick particles that go with the big scenes (so they stay busy the whole time, not just at the start) */
+	private void emit(Impact q, double T) {
+		if (mc.level == null) return;
+		var R = Effects.R;
+		double x = q.x(), y = q.y(), z = q.z(), h = q.h();
+		int col = q.color() & 0xFFFFFF;
+		switch (q.style()) {
+			case "Hoshi Portal" -> {
+				if (T < .6) for (int i = 0; i < 4; i++) { double a = R.nextDouble() * Math.PI * 2; mc.level.addParticle(ParticleTypes.ENCHANT, x, y + 1.2, z, Math.cos(a) * 1.9, -.6 + R.nextDouble(), Math.sin(a) * 1.9); }
+				else if (T < 3.0) {
+					for (int i = 0; i < 5; i++) { double a = R.nextDouble() * Math.PI * 2, r = R.nextDouble() * .7; mc.level.addParticle(ParticleTypes.END_ROD, x + Math.cos(a) * r, y + R.nextDouble() * 10, z + Math.sin(a) * r, 0, .08 + R.nextDouble() * .12, 0); }
+					for (int i = 0; i < 2; i++) { double a = R.nextDouble() * Math.PI * 2; mc.level.addParticle(ParticleTypes.ENCHANT, x, y + 1 + R.nextDouble() * 5, z, Math.cos(a) * 2.2, R.nextDouble() - .2, Math.sin(a) * 2.2); }
+					if (R.nextInt(3) == 0) mc.level.addParticle(Effects.particle("Color", col), x + (R.nextDouble() - .5) * 3, y + .1, z + (R.nextDouble() - .5) * 3, 0, .12, 0);
+				}
+			}
+			case "Galaxy Burst" -> {
+				double cy = y + h + 3.3;
+				for (int i = 0; i < 6; i++) { double a = R.nextDouble() * Math.PI * 2, r = R.nextDouble() * 3.4; mc.level.addParticle(R.nextInt(3) == 0 ? Effects.particle("Color", col) : ParticleTypes.END_ROD, x + Math.cos(a) * r, cy + (R.nextDouble() - .5) * 1.4, z + Math.sin(a) * r, -Math.sin(a) * .03, 0, Math.cos(a) * .03); }
+				if (T < 2.8) mc.level.addParticle(ParticleTypes.ENCHANT, x, cy, z, (R.nextDouble() - .5) * 5, (R.nextDouble() - .5) * 3, (R.nextDouble() - .5) * 5);
+			}
+			case "Star Serpent" -> {
+				double H = h + 3.6, hd = snakeHead(T);
+				if (T < 2.6) for (int k = 0; k < 2; k++) {
+					double[] a = snakeAt(x, y, z, H, k, hd, T);
+					for (int i = 0; i < 3; i++) mc.level.addParticle(i == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD, a[0] + (R.nextDouble() - .5) * .3, a[1] + (R.nextDouble() - .5) * .3, a[2] + (R.nextDouble() - .5) * .3, (R.nextDouble() - .5) * .03, -.01, (R.nextDouble() - .5) * .03);
+				}
+			}
+			default -> { }
+		}
 	}
 
 	private static void orbit(PoseStack.Pose p,VertexConsumer b,double x,double y,double z,double r,double a,int c){double[][] pts=new double[25][];double[] w=new double[25];int[] cs=new int[25];for(int i=0;i<25;i++){double t=i*Math.PI*2/24+a;pts[i]=new double[]{x+Math.cos(t)*r,y+Math.sin(t)*r*.28,z+Math.sin(t)*r};w[i]=.018;cs[i]=c;}Draw3D.tube(p,b,pts,w,5,cs);}

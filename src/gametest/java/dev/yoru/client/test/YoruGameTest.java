@@ -293,13 +293,27 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -5");
 			ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mod("Kill Effects").setEnabled(true); });
 			ctx.waitTicks(10);
-			int[][] shots = {{10, 8}, {11, 12}, {12, 8}, {13, 3}, {14, 40}, {15, 40}, {16, 34}};
+			int[][] shots = {{10, 8}, {11, 12}, {12, 8}, {13, 3}};
 			for (int[] sh : shots) {
 				ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", sh[0]); KillEffects.INSTANCE.play(mc.player.getX() - 0.8, mc.player.getY(), mc.player.getZ() + 2.9, 1.8); mc.particleEngine.clearParticles(); });
 				ctx.waitTicks(sh[1]);
 				ctx.runOnClient(mc -> mc.particleEngine.clearParticles());
 				ctx.takeScreenshot("04" + (char) ('b' + sh[0] - 10) + "_kill_" + sh[0]);
 				ctx.waitTicks(40);
+			}
+			// the three big scenes, in a clean spot, third person, four frames along each timeline
+			sp.getServer().runCommand("/tp @a 500.5 -60 500.5 0 -14");
+			ctx.waitTicks(40);
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			int[][] bigShots = {{14, 10, 26, 46, 64}, {15, 6, 24, 48, 64}, {16, 14, 30, 46, 62}};
+			for (int[] bs : bigShots) {
+				ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", bs[0]); KillEffects.INSTANCE.play(mc.player.getX() + 2.0, mc.player.getY(), mc.player.getZ() + 6.0, 1.8); });
+				int prev = 0;
+				for (int f = 1; f <= 4; f++) {
+					ctx.waitTicks(bs[f] - prev); prev = bs[f];
+					ctx.takeScreenshot("04" + (char) ('f' + bs[0] - 14) + "_big_" + bs[0] + "_" + f);
+				}
+				ctx.waitTicks(30);
 			}
 			ctx.runOnClient(mc -> mod("Kill Effects").setEnabled(false));
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
