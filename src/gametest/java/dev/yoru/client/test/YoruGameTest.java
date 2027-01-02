@@ -204,6 +204,38 @@ public class YoruGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("03o_garage_tiles");
 			ctx.setScreen(() -> null);
+			// Garage suspension: a stair-like ramp of half-block steps; parked nose-up, parked across it (roll), then driven up it
+			var cmd = sp.getServer();
+			cmd.runCommand("/fill 347 -60 304 353 -60 304 minecraft:stone_slab[type=bottom]");
+			cmd.runCommand("/fill 347 -60 305 353 -60 305 minecraft:stone");
+			cmd.runCommand("/fill 347 -60 306 353 -60 306 minecraft:stone");
+			cmd.runCommand("/fill 347 -59 306 353 -59 306 minecraft:stone_slab[type=bottom]");
+			cmd.runCommand("/fill 347 -60 307 353 -59 314 minecraft:stone");
+			cmd.runCommand("/tp @a 347.5 -60 301.5 -36.9 8");
+			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mod("Garage").setEnabled(true); });
+			ctx.waitTicks(4);
+			ctx.runOnClient(mc -> dev.yoru.client.modules.Garage.INSTANCE.debugPlace(0, 350.5, 304.8, 0f));
+			ctx.waitTicks(45);
+			ctx.takeScreenshot("03q_garage_ramp_pitch");
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] garage parked on ramp {}", dev.yoru.client.modules.Garage.INSTANCE.debugState()));
+			ctx.runOnClient(mc -> dev.yoru.client.modules.Garage.INSTANCE.debugPlace(5, 350.5, 305.5, 90f));
+			ctx.waitTicks(45);
+			ctx.takeScreenshot("03r_garage_ramp_roll");
+			ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] garage parked across ramp {}", dev.yoru.client.modules.Garage.INSTANCE.debugState()));
+			ctx.setScreen(() -> null);
+			// drive the Hatch up the ramp
+			sp.getServer().runCommand("/tp @a 350.5 -60 299.5 0 10");
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; gg.debugPlace(1, 350.5, 300.5, 0f); });
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; gg.useKey(); dev.yoru.client.modules.Garage.debugThrottle = 1f; dev.yoru.client.modules.Garage.debugSteer = 0; });
+			for (int k = 0; k < 6; k++) {
+				ctx.waitTicks(8);
+				ctx.runOnClient(mc -> dev.yoru.client.YoruClient.LOG.info("[test] garage ramp drive {} y={} z={}", dev.yoru.client.modules.Garage.INSTANCE.debugState(), mc.player.getY(), mc.player.getZ()));
+				if (k == 2) ctx.takeScreenshot("03s_garage_ramp_drive");
+			}
+			ctx.runOnClient(mc -> { var gg = dev.yoru.client.modules.Garage.INSTANCE; dev.yoru.client.modules.Garage.debugThrottle = null; gg.useKey(); mod("Garage").setEnabled(false); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
 			// Swing Styles: first person with a sword, one frame mid-swing per style
 			sp.getServer().runCommand("/item replace entity @a weapon.mainhand with minecraft:iron_sword");
 			ctx.runOnClient(mc -> mod("Swing Styles").setEnabled(true));

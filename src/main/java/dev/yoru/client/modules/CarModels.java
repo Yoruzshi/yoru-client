@@ -273,6 +273,77 @@ final class CarModels {
 		return a << 24 | r << 16 | g << 8 | b;
 	}
 
+	// ---- body pose from the suspension (set by Garage before each draw, render thread only)
+	private static boolean rot = true;          // false while drawing things that stay on the road (tyres, contact patches)
+	private static double heaveY, cP = 1, sP, cR = 1, sR;
+	private static double[] wRel;               // road height under each wheel relative to the car origin; null = flat
+	private static final double[] T3 = new double[3];
+
+	/** pitch (nose up +) and roll (right side up +) in radians, heave in blocks, road height under FL, FR, RL, RR */
+	static void setBody(double pitch, double roll, double heave, double[] wheelRel) {
+		cP = Math.cos(pitch); sP = Math.sin(pitch); cR = Math.cos(roll); sR = Math.sin(roll); heaveY = heave; wRel = wheelRel;
+	}
+
+	/** world point -> world point after the body's roll, pitch and heave about the car origin (on the road) */
+	private static void tf(double x, double y, double z, double[] o) {
+		double dx = x - bx, dy = y - by, dz = z - bz;
+		double lx = dx * -cosH + dz * -sinH, lz = dx * -sinH + dz * cosH;
+		double lx2 = lx * cR - dy * sR, ly2 = lx * sR + dy * cR;
+		double ly3 = ly2 * cP + lz * sP, lz3 = -ly2 * sP + lz * cP;
+		o[0] = bx + lx2 * -cosH + lz3 * -sinH; o[1] = by + ly3 + heaveY; o[2] = bz + lx2 * -sinH + lz3 * cosH;
+	}
+
+	private static void q(PoseStack.Pose pose, VertexConsumer buf, double x0, double y0, double z0, int c0, double x1, double y1, double z1, int c1,
+			double x2, double y2, double z2, int c2, double x3, double y3, double z3, int c3) {
+		if (rot && (sP != 0 || sR != 0 || heaveY != 0)) {
+			tf(x0, y0, z0, T3); x0 = T3[0]; y0 = T3[1]; z0 = T3[2];
+			tf(x1, y1, z1, T3); x1 = T3[0]; y1 = T3[1]; z1 = T3[2];
+			tf(x2, y2, z2, T3); x2 = T3[0]; y2 = T3[1]; z2 = T3[2];
+			tf(x3, y3, z3, T3); x3 = T3[0]; y3 = T3[1]; z3 = T3[2];
+		}
+		Draw3D.quad(pose, buf, x0, y0, z0, c0, x1, y1, z1, c1, x2, y2, z2, c2, x3, y3, z3, c3);
+	}
+
+	/** wheel centre (local x, z, radius) of wheel i: 0 front-left, 1 front-right, 2 rear-left, 3 rear-right. Left is local -x. */
+	static double[] wheelPos(int model, int i) {
+		Spec s = SPECS[model];
+		double[] w = s.wheels[i >> 1];
+		double side = (i & 1) == 0 ? -1 : 1;
+		return new double[] {side * (bodyW(s.body, w[2]) + 0.012 - w[4] / 2), w[2], w[3]};
+	}
+
+	static double worldX(double px, double headingDeg, double lx, double lz) { double h = Math.toRadians(headingDeg); return px + lx * -Math.cos(h) + lz * -Math.sin(h); }
+	static double worldZ(double pz, double headingDeg, double lx, double lz) { double h = Math.toRadians(headingDeg); return pz + lx * -Math.sin(h) + lz * Math.cos(h); }
+
+	private static void bar(PoseStack.Pose pose, VertexConsumer buf, double[] a, double[] b, double th, int col) {
+		double ex = -cosH * th, ez = -sinH * th;
+		q(pose, buf, a[0], a[1] - th, a[2], col, a[0], a[1] + th, a[2], col, b[0], b[1] + th, b[2], col, b[0], b[1] - th, b[2], col);
+		q(pose, buf, a[0] - ex, a[1], a[2] - ez, col, a[0] + ex, a[1], a[2] + ez, col, b[0] + ex, b[1], b[2] + ez, col, b[0] - ex, b[1], b[2] - ez, col);
+	}
+
+	/** lower arm, damper and coil spring between the body (follows pitch/roll) and the wheel hub (follows the road); only shows when a wheel droops */
+	private static void susp(PoseStack.Pose pose, VertexConsumer buf, Spec s, int side, double wxc, double cz, double hw, double yc) {
+		double[] body = new double[3], hub = {wx(wxc - side * (hw + 0.02), cz), yc + 0.0, wz(wxc - side * (hw + 0.02), cz)};
+		tf(wx(side * 0.32, cz), by + 0.27, wz(side * 0.32, cz), body);
+		boolean r = rot; rot = false;
+		bar(pose, buf, body, hub, 0.025, 0xFF2A2C33);
+		double[] top = new double[3], bot = {hub[0], yc + 0.12, hub[2]};
+		tf(wx(wxc - side * (hw + 0.12), cz), by + s.belt - 0.14, wz(wxc - side * (hw + 0.12), cz), top);
+		double ex = -cosH * 0.05, ez = -sinH * 0.05;
+		int spring = s.sporty ? 0xFFD4242B : 0xFFE0B020;
+		double[] prev = bot;
+		for (int k = 1; k <= 7; k++) {
+			double u = k / 7.0, sg = (k & 1) == 0 ? 1 : -1;
+			double[] nx = {bot[0] + (top[0] - bot[0]) * u + ex * sg, bot[1] + (top[1] - bot[1]) * u, bot[2] + (top[2] - bot[2]) * u + ez * sg};
+			bar(pose, buf, prev, nx, 0.012, spring);
+			prev = nx;
+		}
+		double[] mid = {bot[0] + (top[0] - bot[0]) * 0.55, bot[1] + (top[1] - bot[1]) * 0.55, bot[2] + (top[2] - bot[2]) * 0.55};
+		bar(pose, buf, bot, mid, 0.02, 0xFF9AA0AE);
+		bar(pose, buf, mid, top, 0.03, 0xFF2A2C33);
+		rot = r;
+	}
+
 	private static boolean emis; // lamps: drawn at full brightness, ignoring the sun
 
 	private static int mix(int a, int b, double t) {
@@ -315,6 +386,7 @@ final class CarModels {
 		double h = Math.toRadians(headingDeg);
 		sinH = Math.sin(h); cosH = Math.cos(h);
 		paintC = paint;
+		rot = true;
 		shadow(pose, buf, s);
 		if (s.sporty) underglow(pose, buf, s);
 		loft(pose, buf, s.body, false);
@@ -327,10 +399,16 @@ final class CarModels {
 			emis = false;
 		}
 		details(pose, buf, s);
-		for (double[] w : s.wheels) for (int side = -1; side <= 1; side += 2) {
-			double hw = w[4] / 2, wxc = bodyW(s.body, w[2]) + 0.012 - hw; // outer face flush with the side, the rest is inside the body
-			wheel(pose, buf, side, side * wxc, w[1], w[2], w[3], hw, spinDeg, w[2] > 0 ? steerDeg : 0, s);
-			patch(pose, buf, side * wxc, w[2], hw);
+		for (int wi = 0; wi < s.wheels.length; wi++) for (int side = -1; side <= 1; side += 2) {
+			double[] w = s.wheels[wi];
+			double hw = w[4] / 2, wxc = side * (bodyW(s.body, w[2]) + 0.012 - hw); // outer face flush with the side, the rest is inside the body
+			double rel = wRel == null ? 0 : wRel[wi * 2 + (side < 0 ? 0 : 1)];
+			double[] anchor = new double[3];
+			tf(wx(wxc, w[2]), by + w[1], wz(wxc, w[2]), anchor);              // where the body holds this wheel
+			double yc = Math.max(anchor[1] - 0.24, Math.min(anchor[1] + 0.07, by + rel + w[3])); // wheel rests on the road within its travel
+			susp(pose, buf, s, side, wxc, w[2], hw, yc);
+			wheel(pose, buf, side, wxc, yc - by, w[2], w[3], hw, spinDeg, w[2] > 0 ? steerDeg : 0, s, w[1]);
+			rot = false; patch(pose, buf, wxc, w[2], hw, rel); rot = true;
 		}
 		if (s.cab != null && !firstPerson) glassPass(pose, buf, s);
 		if (!firstPerson) lamps(pose, buf, s); // translucent, so after everything else
@@ -396,7 +474,7 @@ final class CarModels {
 		int c2 = paint ? gloss(base, ringNX[k][j], ringNY[k][j], ringNZ[k][j], k, i) : lit(base, ringNX[k][j], ringNY[k][j], ringNZ[k][j]);
 		int c3 = paint ? gloss(base, ringNX[k2][j], ringNY[k2][j], ringNZ[k2][j], k, i) : lit(base, ringNX[k2][j], ringNY[k2][j], ringNZ[k2][j]);
 		int c4 = paint ? gloss(base, ringNX[k2][i], ringNY[k2][i], ringNZ[k2][i], k, i) : lit(base, ringNX[k2][i], ringNY[k2][i], ringNZ[k2][i]);
-		Draw3D.quad(pose, buf,
+		q(pose, buf,
 			wx(ringX[k][i], z1), by + ringY[k][i], wz(ringX[k][i], z1), c1,
 			wx(ringX[k][j], z1), by + ringY[k][j], wz(ringX[k][j], z1), c2,
 			wx(ringX[k2][j], z2), by + ringY[k2][j], wz(ringX[k2][j], z2), c3,
@@ -411,7 +489,7 @@ final class CarModels {
 		double cwx = wx(0, z), cwz = wz(0, z);
 		for (int i = 0; i < RING; i++) {
 			int j = (i + 1) % RING;
-			Draw3D.quad(pose, buf, cwx, by + cy, cwz, c, wx(ringX[k][i], z), by + ringY[k][i], wz(ringX[k][i], z), c, wx(ringX[k][j], z), by + ringY[k][j], wz(ringX[k][j], z), c, cwx, by + cy, cwz, c);
+			q(pose, buf, cwx, by + cy, cwz, c, wx(ringX[k][i], z), by + ringY[k][i], wz(ringX[k][i], z), c, wx(ringX[k][j], z), by + ringY[k][j], wz(ringX[k][j], z), c, cwx, by + cy, cwz, c);
 		}
 	}
 
@@ -446,7 +524,7 @@ final class CarModels {
 	private static int L(int c, double nx, double ny, double nz) { return emis ? c : lit(c, nx, ny, nz); }
 
 	private static void face(PoseStack.Pose pose, VertexConsumer buf, double[][] v, int a, int b, int c, int d, int col) {
-		Draw3D.quad(pose, buf, v[a][0], v[a][1], v[a][2], col, v[b][0], v[b][1], v[b][2], col, v[c][0], v[c][1], v[c][2], col, v[d][0], v[d][1], v[d][2], col);
+		q(pose, buf, v[a][0], v[a][1], v[a][2], col, v[b][0], v[b][1], v[b][2], col, v[c][0], v[c][1], v[c][2], col, v[d][0], v[d][1], v[d][2], col);
 	}
 
 	/** half width of the body at z (station interpolation) */
@@ -458,7 +536,7 @@ final class CarModels {
 	}
 
 	private static void flatQuad(PoseStack.Pose pose, VertexConsumer buf, double x, double y0, double z0, double y1, double z1, double y2, double z2, double y3, double z3, int c) {
-		Draw3D.quad(pose, buf, wx(x, z0), by + y0, wz(x, z0), c, wx(x, z1), by + y1, wz(x, z1), c, wx(x, z2), by + y2, wz(x, z2), c, wx(x, z3), by + y3, wz(x, z3), c);
+		q(pose, buf, wx(x, z0), by + y0, wz(x, z0), c, wx(x, z1), by + y1, wz(x, z1), c, wx(x, z2), by + y2, wz(x, z2), c, wx(x, z3), by + y3, wz(x, z3), c);
 	}
 
 	/** door seams, handles, mirrors */
@@ -498,7 +576,7 @@ final class CarModels {
 		double zc = (len + back) / 2, rz = (len - back) / 2 + 0.15, rx = w + 0.18;
 		for (int i = 0; i < n; i++) {
 			double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
-			Draw3D.quad(pose, buf, wx(0, zc), by + 0.02, wz(0, zc), c,
+			q(pose, buf, wx(0, zc), by + 0.02, wz(0, zc), c,
 				wx(Math.cos(a0) * rx, zc + Math.sin(a0) * rz), by + 0.02, wz(Math.cos(a0) * rx, zc + Math.sin(a0) * rz), c,
 				wx(Math.cos(a1) * rx, zc + Math.sin(a1) * rz), by + 0.02, wz(Math.cos(a1) * rx, zc + Math.sin(a1) * rz), c,
 				wx(0, zc), by + 0.02, wz(0, zc), c);
@@ -521,7 +599,7 @@ final class CarModels {
 				double span = st[k + 1][0] - st[k][0], t = (z - st[k][0]) / span, t2 = Math.min(1, t + 0.02 / span), z2 = st[k][0] + t2 * span;
 				for (int i = 3; i <= 8; i++) {
 					int j = i + 1;
-					Draw3D.quad(pose, buf,
+					q(pose, buf,
 						wx(lerpRing(ringX, k, i, t), z), by + lerpRing(ringY, k, i, t) + 0.006, wz(lerpRing(ringX, k, i, t), z), 0xC00B0B0E,
 						wx(lerpRing(ringX, k, j, t), z), by + lerpRing(ringY, k, j, t) + 0.006, wz(lerpRing(ringX, k, j, t), z), 0xC00B0B0E,
 						wx(lerpRing(ringX, k, j, t2), z2), by + lerpRing(ringY, k, j, t2) + 0.006, wz(lerpRing(ringX, k, j, t2), z2), 0xC00B0B0E,
@@ -538,7 +616,7 @@ final class CarModels {
 		double cz = z + dir * 0.03;
 		for (int i = 0; i < n; i++) {
 			double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
-			Draw3D.quad(pose, buf, wx(x, cz), by + y, wz(x, cz), col,
+			q(pose, buf, wx(x, cz), by + y, wz(x, cz), col,
 				wx(x + Math.cos(a0) * r, cz), by + y + Math.sin(a0) * r * 0.6, wz(x + Math.cos(a0) * r, cz), edge,
 				wx(x + Math.cos(a1) * r, cz), by + y + Math.sin(a1) * r * 0.6, wz(x + Math.cos(a1) * r, cz), edge,
 				wx(x, cz), by + y, wz(x, cz), col);
@@ -552,7 +630,7 @@ final class CarModels {
 			if (pt.kind == HEAD) {
 				double zf = Math.max(pt.z0, pt.z1);
 				glow(pose, buf, xm, ym, zf, 0.34, 0x90FFF0B0, 1);
-				Draw3D.quad(pose, buf, wx(xm - 0.1, zf), by + 0.03, wz(xm - 0.1, zf), 0x38FFF0B0, wx(xm + 0.1, zf), by + 0.03, wz(xm + 0.1, zf), 0x38FFF0B0,
+				q(pose, buf, wx(xm - 0.1, zf), by + 0.03, wz(xm - 0.1, zf), 0x38FFF0B0, wx(xm + 0.1, zf), by + 0.03, wz(xm + 0.1, zf), 0x38FFF0B0,
 					wx(xm + 0.75, zf + 6), by + 0.03, wz(xm + 0.75, zf + 6), 0x00FFF0B0, wx(xm - 0.75, zf + 6), by + 0.03, wz(xm - 0.75, zf + 6), 0x00FFF0B0);
 			} else if (pt.kind == TAIL) {
 				glow(pose, buf, xm, ym, Math.min(pt.z0, pt.z1), 0.3, 0x90FF2A2A, -1);
@@ -568,7 +646,7 @@ final class CarModels {
 		int in = (paintC & 0x00FFFFFF) | 0x70000000, out = paintC & 0x00FFFFFF, n = 20;
 		for (int i = 0; i < n; i++) {
 			double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
-			Draw3D.quad(pose, buf,
+			q(pose, buf,
 				wx(Math.cos(a0) * rx * 0.8, zc + Math.sin(a0) * rz * 0.8), by + 0.03, wz(Math.cos(a0) * rx * 0.8, zc + Math.sin(a0) * rz * 0.8), in,
 				wx(Math.cos(a1) * rx * 0.8, zc + Math.sin(a1) * rz * 0.8), by + 0.03, wz(Math.cos(a1) * rx * 0.8, zc + Math.sin(a1) * rz * 0.8), in,
 				wx(Math.cos(a1) * (rx + 0.5), zc + Math.sin(a1) * (rz + 0.5)), by + 0.03, wz(Math.cos(a1) * (rx + 0.5), zc + Math.sin(a1) * (rz + 0.5)), out,
@@ -577,27 +655,30 @@ final class CarModels {
 	}
 
 	/** dark contact patch under a tyre so it sits on the road instead of floating */
-	private static void patch(PoseStack.Pose pose, VertexConsumer buf, double cx, double cz, double hw) {
+	private static void patch(PoseStack.Pose pose, VertexConsumer buf, double cx, double cz, double hw, double rel) {
 		int c = 0x80000000;
-		Draw3D.quad(pose, buf, wx(cx - hw, cz - 0.16), by + 0.025, wz(cx - hw, cz - 0.16), c, wx(cx + hw, cz - 0.16), by + 0.025, wz(cx + hw, cz - 0.16), c,
-			wx(cx + hw, cz + 0.16), by + 0.025, wz(cx + hw, cz + 0.16), c, wx(cx - hw, cz + 0.16), by + 0.025, wz(cx - hw, cz + 0.16), c);
+		double y = by + rel + 0.025;
+		q(pose, buf, wx(cx - hw, cz - 0.16), y, wz(cx - hw, cz - 0.16), c, wx(cx + hw, cz - 0.16), y, wz(cx + hw, cz - 0.16), c,
+			wx(cx + hw, cz + 0.16), y, wz(cx + hw, cz + 0.16), c, wx(cx - hw, cz + 0.16), y, wz(cx - hw, cz + 0.16), c);
 	}
 
 	/** tyre (12 sides), sidewall, rim with five spokes, brake disc and arch shadow */
-	private static void wheel(PoseStack.Pose pose, VertexConsumer buf, int side, double cx, double cy, double cz, double r, double hw, float spinDeg, float steerDeg, Spec s) {
+	private static void wheel(PoseStack.Pose pose, VertexConsumer buf, int side, double cx, double cy, double cz, double r, double hw, float spinDeg, float steerDeg, Spec s, double archCy) {
 		double sr = Math.toRadians(steerDeg), ss = Math.sin(sr), sc = Math.cos(sr);
+		rot = true; // the arch belongs to the body
 		// arch: dark disc on the body side, so the wheel sits in an opening
 		double bwv = bodyW(s.body, cz) + 0.006;
 		int segs = 28;
 		int arch = 0xFF0C0C0F;
 		for (int i = 0; i < segs; i++) {
 			double a0 = Math.PI * 2 * i / segs, a1 = Math.PI * 2 * (i + 1) / segs, ra = r + 0.07;
-			double y0 = cy + Math.sin(a0) * ra, z0 = cz + Math.cos(a0) * ra, y1 = cy + Math.sin(a1) * ra, z1 = cz + Math.cos(a1) * ra;
+			double y0 = archCy + Math.sin(a0) * ra, z0 = cz + Math.cos(a0) * ra, y1 = archCy + Math.sin(a1) * ra, z1 = cz + Math.cos(a1) * ra;
 			if (y0 > s.belt - 0.08 && y1 > s.belt - 0.08) continue;
-			flatQuad(pose, buf, side * bwv, cy, cz, y0, z0, y1, z1, cy, cz, arch);
+			flatQuad(pose, buf, side * bwv, archCy, cz, y0, z0, y1, z1, archCy, cz, arch);
 			double rb = ra + 0.05; // flare: a steel-grey band around the opening
-			flatQuad(pose, buf, side * (bwv + 0.002), cy + Math.sin(a0) * ra, cz + Math.cos(a0) * ra, cy + Math.sin(a1) * ra, cz + Math.cos(a1) * ra, cy + Math.sin(a1) * rb, cz + Math.cos(a1) * rb, cy + Math.sin(a0) * rb, cz + Math.cos(a0) * rb, 0xFF3A3C46);
+			flatQuad(pose, buf, side * (bwv + 0.002), archCy + Math.sin(a0) * ra, cz + Math.cos(a0) * ra, archCy + Math.sin(a1) * ra, cz + Math.cos(a1) * ra, archCy + Math.sin(a1) * rb, cz + Math.cos(a1) * rb, archCy + Math.sin(a0) * rb, cz + Math.cos(a0) * rb, 0xFF3A3C46);
 		}
+		rot = false; // the tyre sits on the road
 		// local (x offset from wheel centre, y, z) to car space, with steering about the wheel's vertical axis
 		double[] o = new double[3];
 		int[] tyre = {0xFF141519, 0xFF1F2026};
@@ -605,7 +686,7 @@ final class CarModels {
 			double a0 = Math.toRadians(spinDeg) + Math.PI * 2 * i / segs, a1 = a0 + Math.PI * 2 / segs;
 			double[] p00 = wp(cx, cy, cz, -hw, r, a0, sc, ss), p10 = wp(cx, cy, cz, hw, r, a0, sc, ss), p11 = wp(cx, cy, cz, hw, r, a1, sc, ss), p01 = wp(cx, cy, cz, -hw, r, a1, sc, ss);
 			int col = lit(tyre[i & 1], 0, Math.sin((a0 + a1) / 2), Math.cos((a0 + a1) / 2));
-			Draw3D.quad(pose, buf, p00[0], p00[1], p00[2], col, p10[0], p10[1], p10[2], col, p11[0], p11[1], p11[2], col, p01[0], p01[1], p01[2], col);
+			q(pose, buf, p00[0], p00[1], p00[2], col, p10[0], p10[1], p10[2], col, p11[0], p11[1], p11[2], col, p01[0], p01[1], p01[2], col);
 		}
 		double outer = side * hw;      // outer face offset along the axle
 		double spokeR = r * 0.66, sidewall = r * 0.7;
@@ -613,10 +694,10 @@ final class CarModels {
 		for (int i = 0; i < segs; i++) {
 			double a0 = Math.toRadians(spinDeg) + Math.PI * 2 * i / segs, a1 = a0 + Math.PI * 2 / segs;
 			double[] a = wp(cx, cy, cz, outer, r, a0, sc, ss), b = wp(cx, cy, cz, outer, r, a1, sc, ss), c = wp(cx, cy, cz, outer, sidewall, a1, sc, ss), d = wp(cx, cy, cz, outer, sidewall, a0, sc, ss);
-			Draw3D.quad(pose, buf, a[0], a[1], a[2], wall, b[0], b[1], b[2], wall, c[0], c[1], c[2], wall, d[0], d[1], d[2], wall);
+			q(pose, buf, a[0], a[1], a[2], wall, b[0], b[1], b[2], wall, c[0], c[1], c[2], wall, d[0], d[1], d[2], wall);
 			double[] ce = wp(cx, cy, cz, outer, 0, 0, sc, ss);
 			double[] e = wp(cx, cy, cz, outer, sidewall, a0, sc, ss), f = wp(cx, cy, cz, outer, sidewall, a1, sc, ss);
-			Draw3D.quad(pose, buf, ce[0], ce[1], ce[2], disc, e[0], e[1], e[2], rim, f[0], f[1], f[2], rim, ce[0], ce[1], ce[2], disc);
+			q(pose, buf, ce[0], ce[1], ce[2], disc, e[0], e[1], e[2], rim, f[0], f[1], f[2], rim, ce[0], ce[1], ce[2], disc);
 		}
 		double ox = outer + side * 0.004;
 		for (int k = 0; k < 5; k++) { // spokes: tapered bars
@@ -624,18 +705,18 @@ final class CarModels {
 			double da = 0.17; // half angle of the spoke at the rim end
 			double[] in1 = wp(cx, cy, cz, ox, r * 0.1, a - 0.5, sc, ss), in2 = wp(cx, cy, cz, ox, r * 0.1, a + 0.5, sc, ss);
 			double[] o1 = wp(cx, cy, cz, ox, spokeR, a + da, sc, ss), o2 = wp(cx, cy, cz, ox, spokeR, a - da, sc, ss);
-			Draw3D.quad(pose, buf, in1[0], in1[1], in1[2], chrome, in2[0], in2[1], in2[2], chrome, o1[0], o1[1], o1[2], chrome, o2[0], o2[1], o2[2], chrome);
+			q(pose, buf, in1[0], in1[1], in1[2], chrome, in2[0], in2[1], in2[2], chrome, o1[0], o1[1], o1[2], chrome, o2[0], o2[1], o2[2], chrome);
 		}
 		// hub cap
 		for (int i = 0; i < 6; i++) {
 			double a0 = Math.PI * 2 * i / 6, a1 = Math.PI * 2 * (i + 1) / 6;
 			double[] ce = wp(cx, cy, cz, ox + side * 0.004, 0, 0, sc, ss), a = wp(cx, cy, cz, ox + side * 0.004, r * 0.16, a0, sc, ss), b = wp(cx, cy, cz, ox + side * 0.004, r * 0.16, a1, sc, ss);
-			Draw3D.quad(pose, buf, ce[0], ce[1], ce[2], chrome, a[0], a[1], a[2], chrome, b[0], b[1], b[2], chrome, ce[0], ce[1], ce[2], chrome);
+			q(pose, buf, ce[0], ce[1], ce[2], chrome, a[0], a[1], a[2], chrome, b[0], b[1], b[2], chrome, ce[0], ce[1], ce[2], chrome);
 		}
 		// caliper (fixed to the car, not spinning): small block behind the spokes at the back of the disc
 		double[] c1 = wp(cx, cy, cz, ox - side * 0.02, r * 0.5, Math.PI * 0.5 - 0.35, sc, ss), c2 = wp(cx, cy, cz, ox - side * 0.02, r * 0.5, Math.PI * 0.5 + 0.35, sc, ss);
 		double[] c3 = wp(cx, cy, cz, ox - side * 0.02, r * 0.66, Math.PI * 0.5 + 0.3, sc, ss), c4 = wp(cx, cy, cz, ox - side * 0.02, r * 0.66, Math.PI * 0.5 - 0.3, sc, ss);
-		Draw3D.quad(pose, buf, c1[0], c1[1], c1[2], caliper, c2[0], c2[1], c2[2], caliper, c3[0], c3[1], c3[2], caliper, c4[0], c4[1], c4[2], caliper);
+		q(pose, buf, c1[0], c1[1], c1[2], caliper, c2[0], c2[1], c2[2], caliper, c3[0], c3[1], c3[2], caliper, c4[0], c4[1], c4[2], caliper);
 	}
 
 	/** point on a wheel: axle offset ax, radius rr at angle a in the (y,z) plane, steered about the centre; returns world xyz */
