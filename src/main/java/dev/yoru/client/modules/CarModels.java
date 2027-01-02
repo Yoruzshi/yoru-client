@@ -611,10 +611,10 @@ final class CarModels {
 		float sc = 6.2f;
 		int ground = cy + 7;
 		double zMin = s.body[0][0], zMax = s.body[s.body.length - 1][0];
-		int rgb = paint & 0x00FFFFFF, bl = cx + (int) (zMin * sc) - 3, br = cx + (int) Math.ceil(zMax * sc) + 3;
+		int rgb = paint & 0x00FFFFFF, bl = cx - 16, br = cx + 16; // stays inside its own tile
 		Render.round(g, bl, cy - 11, br, ground + 4, 4, 0x30000000 | rgb);        // backdrop tinted by the paint
 		g.fill(bl + 3, ground + 1, br - 3, ground + 2, 0x30FFFFFF);                // road line
-		Render.outline(g, bl, cy - 11, br, ground + 4, 4, 0x70000000 | rgb);       // border
+		Render.outline(g, bl, cy - 11, br, ground + 4, 4, 0x44000000 | rgb);       // border
 		for (int px = (int) Math.floor(zMin * sc); px <= (int) Math.ceil(zMax * sc); px++) {
 			double z = px / sc;
 			double yb = interp(s.body, z, 1), yt = interp(s.body, z, 2);
