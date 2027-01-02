@@ -630,8 +630,11 @@ final class CarModels {
 			if (pt.kind == HEAD) {
 				double zf = Math.max(pt.z0, pt.z1);
 				glow(pose, buf, xm, ym, zf, 0.34, 0x90FFF0B0, 1);
-				q(pose, buf, wx(xm - 0.1, zf), by + 0.03, wz(xm - 0.1, zf), 0x38FFF0B0, wx(xm + 0.1, zf), by + 0.03, wz(xm + 0.1, zf), 0x38FFF0B0,
-					wx(xm + 0.75, zf + 6), by + 0.03, wz(xm + 0.75, zf + 6), 0x00FFF0B0, wx(xm - 0.75, zf + 6), by + 0.03, wz(xm - 0.75, zf + 6), 0x00FFF0B0);
+				double yb = by + (wRel == null ? 0 : (wRel[0] + wRel[1]) / 2) + 0.04; // the beam lies on the road, it does not tilt with the body
+				boolean rr = rot; rot = false;
+				q(pose, buf, wx(xm - 0.1, zf), yb, wz(xm - 0.1, zf), 0x38FFF0B0, wx(xm + 0.1, zf), yb, wz(xm + 0.1, zf), 0x38FFF0B0,
+					wx(xm + 0.75, zf + 6), yb, wz(xm + 0.75, zf + 6), 0x00FFF0B0, wx(xm - 0.75, zf + 6), yb, wz(xm - 0.75, zf + 6), 0x00FFF0B0);
+				rot = rr;
 			} else if (pt.kind == TAIL) {
 				glow(pose, buf, xm, ym, Math.min(pt.z0, pt.z1), 0.3, 0x90FF2A2A, -1);
 			}

@@ -35,6 +35,7 @@ public class Garage extends Module implements World3D.Renderer {
 	private float spin, spinO, steer, steerO;
 	private boolean driving, spawned;
 	private CameraType camBefore;
+	private boolean wasInvisible;
 
 	/** Debug (CI): draw all cars side by side and override the driving input. */
 	public static boolean showcase;
@@ -85,6 +86,7 @@ public class Garage extends Module implements World3D.Renderer {
 	private void enter(Minecraft mc) {
 		driving = true;
 		vx = vz = 0;
+		wasInvisible = mc.player.isInvisible();
 		mc.player.setPos(x, mc.player.getY(), z);
 		if (chase.value) { camBefore = mc.options.getCameraType(); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
 		ModuleToasts.say("Garage", "Driving " + car.get() + ". WASD to drive, G to get out.");
@@ -94,6 +96,7 @@ public class Garage extends Module implements World3D.Renderer {
 		driving = false;
 		speed = 0; vx = vz = 0;
 		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) mc.player.setInvisible(wasInvisible); // the driver is hidden while driving so it does not poke through the roof
 		if (camBefore != null) { mc.options.setCameraType(camBefore); camBefore = null; }
 	}
 
@@ -112,6 +115,7 @@ public class Garage extends Module implements World3D.Renderer {
 		}
 		if (!pl.isAlive()) { exit(); return; }
 
+		pl.setInvisible(true);
 		boolean screen = mc.gui.screen() != null, ground = pl.onGround();
 		float fwd = debugThrottle != null ? debugThrottle : screen ? 0 : (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0);
 		float str = debugThrottle != null ? debugSteer : screen ? 0 : (mc.options.keyLeft.isDown() ? 1 : 0) - (mc.options.keyRight.isDown() ? 1 : 0);
