@@ -121,11 +121,13 @@ final class CarModels {
 			pair(l, 0.34, 0.5, 1.45, 0.64, 0.68, 1.56, HEAD);
 			pair(l, 0.2, 0.5, -1.56, 0.5, 0.64, -1.5, TAIL);
 			l.add(p(-0.6, 0.38, 1.5, 0.6, 0.46, 1.64, CHROME));
+			pair(l, 0.3, 0.93, 0.5, 0.8, 0.99, 1.6, BODY);   // mudguards over the wheels
+			pair(l, 0.3, 0.97, -1.6, 0.8, 1.03, -0.5, BODY);
 			l.add(p(-0.3, 0.6, -1.7, 0.3, 0.7, -1.5, DARK));
 			SPECS[3] = new Spec(
 				new double[][] {{-1.5, .42, .6, .62, .56}, {-1.0, .4, .7, .7, .62}, {0.2, .4, .6, .72, .64}, {1.0, .4, .7, .7, .6}, {1.6, .42, .56, .58, .5}},
 				null,
-				new double[][] {{0.96, .5, 1.05, .5, .38}, {0.98, .52, -1.05, .52, .42}}, l.toArray(new Part[0]), .42, .6, new double[0], 0, false);
+				new double[][] {{0.96, .44, 1.05, .44, .36}, {0.98, .46, -1.05, .46, .4}}, l.toArray(new Part[0]), .42, .6, new double[0], 0, false);
 		}
 		// ---- Super: low wedge supercar with wing
 		{
@@ -210,6 +212,46 @@ final class CarModels {
 		}
 	}
 
+	static {
+		for (int i = 0; i < SPECS.length; i++) {
+			Spec o = SPECS[i];
+			SPECS[i] = new Spec(smooth(o.body), smooth(o.cab), o.wheels, o.parts, o.sill, o.belt, o.doors, o.mirrorZ, o.sporty);
+		}
+	}
+
+	/** 4x more stations along the car: monotone cubic curves through the hand-placed ones, so hood, roof and fenders are curves, not facets */
+	private static double[][] smooth(double[][] st) {
+		if (st == null) return null;
+		int n = st.length, cols = st[0].length, sub = 4;
+		double[][] m = new double[5][n];
+		for (int c = 1; c <= 4; c++) {
+			double[] d = new double[n - 1];
+			for (int k = 0; k < n - 1; k++) d[k] = (st[k + 1][c] - st[k][c]) / (st[k + 1][0] - st[k][0]);
+			m[c][0] = d[0]; m[c][n - 1] = d[n - 2];
+			for (int k = 1; k < n - 1; k++) m[c][k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
+			for (int k = 0; k < n - 1; k++) {
+				if (d[k] == 0) { m[c][k] = 0; m[c][k + 1] = 0; continue; }
+				double a = m[c][k] / d[k], b = m[c][k + 1] / d[k], h = a * a + b * b;
+				if (h > 9) { double t = 3 / Math.sqrt(h); m[c][k] = t * a * d[k]; m[c][k + 1] = t * b * d[k]; }
+			}
+		}
+		double[][] out = new double[(n - 1) * sub + 1][];
+		for (int k = 0; k < n - 1; k++) {
+			double h = st[k + 1][0] - st[k][0];
+			for (int q = 0; q < sub; q++) {
+				double t = (double) q / sub, t2 = t * t, t3 = t2 * t;
+				double[] row = new double[cols];
+				row[0] = st[k][0] + h * t;
+				for (int c = 1; c <= 4; c++)
+					row[c] = (2 * t3 - 3 * t2 + 1) * st[k][c] + (t3 - 2 * t2 + t) * h * m[c][k] + (-2 * t3 + 3 * t2) * st[k + 1][c] + (t3 - t2) * h * m[c][k + 1];
+				if (cols > 5) row[5] = q == 0 ? st[k][5] : st[k + 1][5]; // glass flag belongs to the segment on the row's left
+				out[k * sub + q] = row;
+			}
+		}
+		out[out.length - 1] = st[n - 1].clone();
+		return out;
+	}
+
 	// ---------------------------------------------------------------- drawing state (render thread only)
 
 	private static double bx, by, bz, sinH, cosH;
@@ -245,8 +287,7 @@ final class CarModels {
 		double wnx = nx * -cosH + nz * -sinH, wnz = nx * -sinH + nz * cosH;
 		double spec = Math.pow(Math.max(0, wnx * -0.25 + ny * 0.93 + wnz * -0.25), 18) * 0.55;
 		c = mix(c, 0xFFEAF3FF, spec + Math.max(0, ny) * 0.10);
-		double flake = 1 + (((k * 31 + i * 17) % 5) - 2) * 0.012;
-		return scale(c, (float) flake);
+		return c;
 	}
 
 	private static int colour(int kind) {
@@ -287,8 +328,9 @@ final class CarModels {
 		}
 		details(pose, buf, s);
 		for (double[] w : s.wheels) for (int side = -1; side <= 1; side += 2) {
-			wheel(pose, buf, side, side * w[0], w[1], w[2], w[3], w[4] / 2, spinDeg, w[2] > 0 ? steerDeg : 0, s);
-			patch(pose, buf, side * w[0], w[2], w[4] / 2);
+			double hw = w[4] / 2, wxc = bodyW(s.body, w[2]) + 0.012 - hw; // outer face flush with the side, the rest is inside the body
+			wheel(pose, buf, side, side * wxc, w[1], w[2], w[3], hw, spinDeg, w[2] > 0 ? steerDeg : 0, s);
+			patch(pose, buf, side * wxc, w[2], hw);
 		}
 		if (s.cab != null && !firstPerson) glassPass(pose, buf, s);
 		if (!firstPerson) lamps(pose, buf, s); // translucent, so after everything else
@@ -546,7 +588,7 @@ final class CarModels {
 		double sr = Math.toRadians(steerDeg), ss = Math.sin(sr), sc = Math.cos(sr);
 		// arch: dark disc on the body side, so the wheel sits in an opening
 		double bwv = bodyW(s.body, cz) + 0.006;
-		int segs = 12;
+		int segs = 28;
 		int arch = 0xFF0C0C0F;
 		for (int i = 0; i < segs; i++) {
 			double a0 = Math.PI * 2 * i / segs, a1 = Math.PI * 2 * (i + 1) / segs, ra = r + 0.07;
