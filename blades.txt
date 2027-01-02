@@ -1,0 +1,309 @@
+diamond_sword cases 151 fallback {"type": "minecraft:model", "model": "minecraft:item/diamond_sword"} prop minecraft:component minecraft:custom_name
+   Pheonix Grace -> minecraft:item/pheonixgrace
+   Abominable Great Saber -> minecraft:item/abominablegreatsaber
+   Abominable Blade -> minecraft:item/abominableblade
+   Abominable Scythe -> minecraft:item/abominablescythe
+   Acidic Cleaver -> minecraft:item/aciddemon
+   Amethyst Shuriken -> minecraft:item/amethyst_shuriken
+   Ancient Royal Great Sword -> minecraft:item/ancient_royal_great_sword
+   Aquatic Sacred Blade -> minecraft:item/aquantic_sacred_blade
+   Ocean's Rage -> minecraft:item/aquantictrident
+   Ashura's Blade -> minecraft:item/ashura_blade
+   Blood Edge -> minecraft:item/bloodedge
+   Bloody Death -> minecraft:item/bloodydeath
+   Carian Knight's Sword -> minecraft:item/cariansword
+   Chrono Blade -> minecraft:item/chrono_blade
+   Corrupted Mythic Blade -> minecraft:item/corruptedmythicblade
+   Creation Splitter -> minecraft:item/creationsplitter
+   Crescent Rose -> minecraft:item/crescentrose
+   Cyber Katana -> minecraft:item/cyberkatana
+   Cyber Mantis Blade -> minecraft:item/cybermantisblade
+   Cybernetic Katana -> minecraft:item/cybernetickatana
+   Cybernetic Knife -> minecraft:item/cyberneticknife
+   Cybernetic Chainsaw Blade -> minecraft:item/cyberneticsawblade
+   Cyber Sword -> minecraft:item/cybersword
+   Dainsleif -> minecraft:item/dainsleif
+   Dark Blade -> minecraft:item/dark_blade
+   Dark Cleaver -> minecraft:item/dark_cleaver
+   Death Knight's Dagger -> minecraft:item/death_knight_dagger
+   Death Knight's Sword -> minecraft:item/death_knight_sword
+   Demigod's Unholy Halberd -> minecraft:item/demigodsunholyhalberd
+   Demigod's Unholy Blade -> minecraft:item/demigodsunholyblade
+   Demonic Blade -> minecraft:item/demonicblade
+   Demonic Cleaver -> minecraft:item/demoniccleaver
+   Demon Lord's Great Axe -> minecraft:item/demonlordsgreataxe
+   Demon Lord's Sword -> minecraft:item/demonlordsword
+   Divine Justice -> minecraft:item/divine_justice
+   Divine Reaper -> minecraft:item/divine_reaper
+   Divine Punisher -> minecraft:item/divinepunisher
+   Divine Axe Rhitta -> minecraft:item/divineaxerhitta
+   Dragon Slaying blade -> minecraft:item/dragonslayingblade
+   Edge Of The Astral Plane -> minecraft:item/edgeoftheastralplane
+   Epic Sword -> minecraft:item/epicsword
+   Estoc -> minecraft:item/estoc
+   Fallen God's Spear -> minecraft:item/fallengodspear
+   Fallen God's Sword -> minecraft:item/fallengodsword
+   Floral Longsword -> minecraft:item/floral_longsword
+   Floral Sabre -> minecraft:item/floral_sabre
+   Forest Guardian's Glaive -> minecraft:item/forest_guardian_glaive
+   Frost Axe -> minecraft:item/frostaxe
+   Frost Blade -> minecraft:item/frostblade
+   Frost Scythe -> minecraft:item/frostscythe
+   Wraith Scythe -> minecraft:item/greenscythe
+   Hero Sword -> minecraft:item/herosword
+   Holy Moonlight Sword -> minecraft:item/holymoonlightsword
+   Hornet's Needle -> minecraft:item/hornetsneedle
+   Jade Halberd -> minecraft:item/jadehalberd
+   Katana -> minecraft:item/katana
+   Legendary Sword -> minecraft:item/legendarysword
+   Longsword -> minecraft:item/longsword
+   Masamune -> minecraft:item/masamune
+   Mjolnir -> minecraft:item/mjolnir
+   Molten Blade -> minecraft:item/moltenblade
+   Molten Sword -> minecraft:item/moltensword
+   Muramasa -> minecraft:item/muramasa
+   Mystical Spellblade -> minecraft:item/mysticalspellblade
+   Mythic Blade -> minecraft:item/mythicblade
+   Partisan -> minecraft:item/partisan
+   Pharaoh's Treasure -> minecraft:item/pharaohs_treasure
+   Power Fuse Hammer -> minecraft:item/powerfusehammer
+   Power Fuse Sword -> minecraft:item/powerfusesword
+   Rivers Of Blood -> minecraft:item/riversofblood
+   Royal Chakram -> minecraft:item/royalchakram
+   Royal Rapier -> minecraft:item/royalrapier
+   Sabre -> minecraft:item/sabre
+   Sculk Cleaver -> minecraft:item/sculkcleaver
+   Scissor Blade -> minecraft:item/scissorblade
+   Sculk Scythe -> minecraft:item/sculkscythe
+   Sculk Sword -> minecraft:item/sculksword
+   Silverine Blade -> minecraft:item/silverine_blade
+   Sentinel's Will -> minecraft:item/sentinels_will
+   Soul Devourer -> minecraft:item/soul_devourer
+   Soul Collector -> minecraft:item/soul_collector
+   Soul Edge -> minecraft:item/souledge
+   Soul Claws -> minecraft:item/soulclaws
+   Steel Sword -> minecraft:item/steelsword
+   Soul Harvester -> minecraft:item/soulharvester
+   Tengen's Blade -> minecraft:item/tengensblade
+   Stop Sign -> minecraft:item/stop_sign
+   Sunbreak -> minecraft:item/sunbreak
+   Thunder Bringer -> minecraft:item/thunderbringer
+   Terra Blade -> minecraft:item/terrablade
+   Thousand Demon Daggers -> minecraft:item/thousanddemondaggers
+   Yoru -> minecraft:item/yoru
+   Plague Longsword -> minecraft:item/toxic_longsword
+   Vampiric Needle -> minecraft:item/vampiricneedle
+   Wakizashi -> minecraft:item/wakizashi
+   Whisperwind -> minecraft:item/whisperwind
+   Wickpiercer -> minecraft:item/wickpiercer
+   Thunderbrand -> minecraft:item/thunderbrand
+   Watcher Claymore -> minecraft:item/watcher_claymore
+   Watching Warglaive -> minecraft:item/watching_warglaive
+   Waxweaver -> minecraft:item/waxweaver
+   Star's Edge -> minecraft:item/stars_edge
+   Storm Bringer -> minecraft:item/stormbringer
+   Storm's Edge -> minecraft:item/storms_edge
+   Ribbon Cleaver -> minecraft:item/ribboncleaver
+   Righteous Relic -> minecraft:item/righteous_relic
+   Soulrender -> minecraft:item/soulrender
+   Soul Stealer -> minecraft:item/soulstealer
+   Enigma -> minecraft:item/enigma
+   Hearthflame -> minecraft:item/hearthflame
+   Icewhisper -> minecraft:item/icewhisper
+   Magi Scythe -> minecraft:item/magiscythe
+   Arcanethyst -> minecraft:item/arcanethyst
+   Awakened Lichblade -> minecraft:item/awakened_lichblade
+   Bramblethorn -> minecraft:item/bramblethorn
+   Brimstone Claymore -> minecraft:item/brimstone_claymore
+   Emberblade -> minecraft:item/emberblade
+   True Excalibur -> minecraft:item/excalibur
+   Requiem of the Ninth Abyss -> minecraft:item/requiem_of_hell
+   Infernal Rouge -> minecraft:item/infernal_rouge
+   Bloodwake -> minecraft:item/bloodwake
+   Caelestis -> minecraft:item/caelestis
+   Dawnquiver -> minecraft:item/dawnquiver
+   Livyatan -> minecraft:item/livyatan
+   Emberlash -> minecraft:item/emberlash
+   Stormscale -> minecraft:item/stormscale
+   Molten Edge -> minecraft:item/molten_edge
+   Riftmane -> minecraft:item/riftmane
+   Shadowsting -> minecraft:item/shadowsting
+   Soul Keeper -> minecraft:item/soulkeeper
+   Soul Pyre -> minecraft:item/soulpyre
+   Wraithfang -> minecraft:item/wraithfang
+   Bloodthirster -> minecraft:item/bloodthirster
+   Moonlight Greatsword -> minecraft:item/moonlight_greatsword
+   Comet Spear -> minecraft:item/comet_spear
+   Crucible Sword -> minecraft:item/crucible_sword
+   Darkin Blade -> minecraft:item/darkin_blade
+   Darkin Scythe -> minecraft:item/darkin_scythe
+   Dawnbreaker -> minecraft:item/dawnbreaker
+   Dragonslayer Swordspear -> minecraft:item/dragonslayer_swordspear
+   Draugr Blade -> minecraft:item/draugr
+   Draupnir Spear -> minecraft:item/draupnir_spear
+   Freyr Sword -> minecraft:item/freyr_sword
+   Dragon Slayer -> minecraft:item/guts_sword
+   Master Sword -> minecraft:item/master_sword
+   Moonveil -> minecraft:item/moonveil
+   Night's Edge -> minecraft:item/nights_edge_item
+   Silver Sword -> minecraft:item/silver_sword
+   Skofnung -> minecraft:item/skofnung
+   Sting -> minecraft:item/sting
+   Frostfall -> minecraft:item/frostfall
+netherite_sword cases 151 fallback {"type": "minecraft:model", "model": "minecraft:item/netherite_sword"} prop minecraft:component minecraft:custom_name
+wooden_sword cases 151 fallback {"type": "minecraft:model", "model": "minecraft:item/wooden_sword"} prop minecraft:component minecraft:custom_name
+diamond_pickaxe cases 151 fallback {"type": "minecraft:model", "model": "minecraft:item/diamond_pickaxe"} prop minecraft:component minecraft:custom_name
+diamond_axe cases 151 fallback {"type": "minecraft:model", "model": "minecraft:item/diamond_axe"} prop minecraft:component minecraft:custom_name
+=== models
+abominableblade.json elements 79 gui {"rotation": [0, 0, -42], "translation": [-1.25, -2, 0], "scale": [2, 2, 1]} tex ['item/abominable_blade', 'item/abominable_blade']
+abominablegreatsaber.json elements 107 gui {"rotation": [0, 0, -43], "translation": [0.25, -0.5, 0], "scale": [1.8, 1.8, 1]} tex ['item/abominable_greatsaber', 'item/abominable_greatsaber']
+abominablescythe.json elements 142 gui {"rotation": [0, 0, -49.5], "translation": [0, -1.5, 0], "scale": [2, 2, 1]} tex ['item/abominable_scythe', 'item/abominable_scythe']
+aciddemon.json elements 54 gui {"rotation": [-178.5, -0.01, -136], "translation": [-1.25, -0.75, 0], "scale": [1.1, 1.1, 1.1]} tex ['item/aciddemon', 'item/aciddemon']
+amethyst_shuriken.json elements 179 gui {"rotation": [0, 0, -43], "translation": [4.5, 4.5, 0], "scale": [2.3, 2.3, 2.3]} tex ['item/amethyst_shuriken', 'item/amethyst_shuriken']
+ancient_royal_great_sword.json elements 95 gui {"rotation": [0, 0, -42], "translation": [1.5, 1.5, 0], "scale": [2, 2, 1]} tex ['item/ancient_royal_greatsword', 'item/ancient_royal_greatsword']
+aquantic_sacred_blade.json elements 82 gui {"rotation": [0, 0, -42], "translation": [-0.25, -0.25, 0], "scale": [2, 2, 2]} tex ['item/aquantic_sacret_blade', 'item/aquantic_sacret_blade']
+aquantictrident.json elements 106 gui {"rotation": [0, 0, -44], "translation": [-2.25, -2.5, 0], "scale": [1.75, 1.75, 1.75]} tex ['item/aquantic_trident', 'item/aquantic_trident']
+arcanethyst.json elements 101 gui {"rotation": [0, 0, -43], "translation": [-0.5, -1, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/arcanethyst', 'item/arcanethyst_layer', 'item/arcanethyst']
+ashura_blade.json elements 26 gui {"rotation": [0, 0, -42], "translation": [2.75, 2.75, 0], "scale": [3, 3, 1]} tex ['item/ashurasblade', 'item/ashurasblade']
+awakened_lichblade.json elements 151 gui {"rotation": [0, 0, -43], "translation": [0.75, 0.25, 0], "scale": [2, 2, 2]} tex ['item/lichblade', 'item/lichblade_eyes', 'item/lichblade_edge']
+bloodedge.json elements 87 gui {"rotation": [0, 0, -42], "translation": [0.5, 1.25, 0], "scale": [2, 2, 1]} tex ['item/blood_edge', 'item/blood_edge']
+bloodthirster.json elements 129 gui {"rotation": [0, 0, -45], "translation": [5.5, 5.75, 0], "scale": [2.6, 2.6, 2.6]} tex ['item/blood_thirster', 'item/blood_thirster']
+bloodwake.json elements 63 gui {"rotation": [0, 0, -45], "translation": [3.5, 4, 0], "scale": [2.5, 2.5, 2]} tex ['item/bloodwake_anim', 'item/bloodwake', 'item/bloodwake_anim']
+bloodydeath.json elements 85 gui {"rotation": [-180, 1, -128], "translation": [-6.75, -7.5, 0]} tex ['item/bloodydeath', 'item/bloody_blood', 'item/bloodydeath']
+bramblethorn.json elements 75 gui {"rotation": [0, 0, -43], "translation": [7.5, 8.5, 0], "scale": [3, 3, 2]} tex ['item/bramblethorn', 'item/bramblethorn']
+brimstone_claymore.json elements 39 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.8, 2.8, 2]} tex ['item/brimstone_claymore', 'item/brimstone_layer', 'item/brimstone_claymore']
+caelestis.json elements 165 gui {"rotation": [0, 0, -43], "translation": [1.25, 3, 0], "scale": [1.8, 1.8, 1.8]} tex ['item/caelestis_animv3', 'item/caelestis_blade_strip', 'item/caelistis']
+cariansword.json elements 59 gui {"rotation": [0, 0, -42], "translation": [1.5, 1.5, 0], "scale": [2, 2, 1]} tex ['item/carian_sword', 'item/carian_sword']
+chrono_blade.json elements 49 gui {"rotation": [0, 0, -46], "translation": [0, -1.25, 0], "scale": [2.8, 2.8, 1.75]} tex ['item/chrono_blade', 'item/chrono_blade']
+comet_spear.json elements 156 gui {"rotation": [0, 0, -45], "translation": [0.25, 0.25, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/comet_spear']
+corruptedmythicblade.json elements 110 gui {"rotation": [0, 0, -42], "translation": [0.75, 0.75, 0], "scale": [2, 2, 1]} tex ['item/corrupted_mythic_blade', 'item/corrupted_mythic_blade']
+creationsplitter.json elements 81 gui {"rotation": [0, 0, -42], "translation": [0.25, 0.5, 0], "scale": [2, 2, 2]} tex ['item/creationsplitter', 'item/flame_of_darkness', 'item/creationsplitter']
+crescentrose.json elements 163 gui {"rotation": [0, 0, -46], "translation": [-0.25, -1.5, 0], "scale": [1.25, 1.25, 1]} tex ['item/crescent_rose', 'item/crescent_rose']
+crucible_sword.json elements 85 gui {"rotation": [0, 0, -45], "translation": [2.25, 3, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/crucible_sword', 'item/crucible_sword']
+cyberkatana.json elements 24 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/cyberkatana', 'item/cyberkatana']
+cybermantisblade.json elements 34 gui {"rotation": [-3.2, 21.78, -33.36], "translation": [-0.75, -5.25, 0], "scale": [4, 4, 4]} tex ['item/cyber_mantis_blade', 'item/cyber_mantis_blade']
+cybernetickatana.json elements 73 gui {"rotation": [0, 0, -42], "translation": [0.25, 0.5, 0], "scale": [2, 2, 2]} tex ['item/cybernetic_katana', 'item/cybernetic_katana']
+cyberneticknife.json elements 26 gui {"rotation": [0, 0, -42], "translation": [7, 7.5, 0], "scale": [3, 3, 3]} tex ['item/cybernetic_knife', 'item/cybernetic_knife']
+cyberneticsawblade.json elements 132 gui {"rotation": [0, 0, -42], "translation": [1.5, -0.25, 0], "scale": [2, 2, 2]} tex ['item/cybernetic_sawblade', 'item/cybernetic_sawblade']
+cybersword.json elements 51 gui {"rotation": [0, 0, -48], "translation": [4.75, 5, 0], "scale": [3, 3, 3]} tex ['item/cyber_sword', 'item/cyber_sword']
+dainsleif.json elements 73 gui {"rotation": [0, 0, -42], "translation": [0, 0.5, 0], "scale": [2.5, 2.5, 1]} tex ['item/dainsleif', 'item/dainsleif']
+dark_blade.json elements 58 gui {"rotation": [0, 0, -42], "translation": [2, 2.25, 0], "scale": [1.75, 1.75, 1.75]} tex ['item/dark_blade', 'item/dark_blade']
+dark_cleaver.json elements 89 gui {"rotation": [0, 0, -47], "translation": [2.5, 1, 0], "scale": [2, 2, 2]} tex ['item/dark_cleaver', 'item/dark_cleaver']
+dark_moon_greatsword.json elements 43 gui {"rotation": [0, 0, -45], "translation": [0.25, 0.25, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/dark_moon', 'item/dark_moon']
+darkin_blade.json elements 296 gui {"rotation": [0, 0, -45], "translation": [0.25, 0.25, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/darkin_blade']
+darkin_scythe.json elements 380 gui {"rotation": [0, 0, -45], "translation": [0, -0.25, 0], "scale": [1.3, 1.3, 1.3]} tex ['item/the_darkin_scythe']
+dawnbreaker.json elements 64 gui {"rotation": [0, 0, -45], "translation": [5.5, 5.75, 0], "scale": [2.6, 2.6, 2.6]} tex ['item/downbreaker']
+dawnquiver.json elements 86 gui {"rotation": [0, 0, -43], "translation": [0.25, 0.25, 0], "scale": [1.8, 1.8, 1.8]} tex ['item/dawnquiver']
+death_knight_dagger.json elements 46 gui {"rotation": [0, 0, -42], "translation": [4.5, 5, 0], "scale": [3, 3, 3]} tex ['item/death_knight_dagger', 'item/death_knight_dagger']
+death_knight_sword.json elements 163 gui {"rotation": [0, 0, -42], "translation": [-0.25, -0.25, 0], "scale": [1.75, 1.75, 1.75]} tex ['item/death_name_sword', 'item/death_name_sword']
+demigodsunholyblade.json elements 33 gui {"rotation": [0, 0, -42], "translation": [2, 1.5, 0], "scale": [2.5, 2.5, 1]} tex ['item/demigods_unholy_blade', 'item/red_particle_finished', 'item/demigods_unholy_blade']
+demigodsunholyhalberd.json elements 151 gui {"rotation": [0, 0, -42], "translation": [-2.5, -4.25, 0], "scale": [2, 2, 1]} tex ['item/demigods_unholy_halberd', 'item/red_particle_finished', 'item/demigods_unholy_halberd']
+demonicblade.json elements 44 gui {"rotation": [0, 0, -45], "translation": [-1, -0.5, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/demonic_flames', 'item/demonicblade', 'item/demonic_flames']
+demoniccleaver.json elements 54 gui {"rotation": [-178.5, -0.01, -136], "translation": [-1.25, -0.75, 0], "scale": [1.1, 1.1, 1.1]} tex ['item/demoniccleaver', 'item/demoniccleaver']
+demonlordsgreataxe.json elements 105 gui {"rotation": [0, 0, -50], "translation": [-0.5, -1, 0], "scale": [1.6, 1.6, 1]} tex ['item/demonlordgreataxe', 'item/demonlordgreataxe']
+demonlordsword.json elements 44 gui {"rotation": [0, 0, -42], "translation": [-0.5, 0.25, 0], "scale": [2.5, 2.5, 1]} tex ['item/demonlordsword', 'item/demonlordsword']
+divine_justice.json elements 94 gui {"rotation": [0, 0, -46], "scale": [1.5, 1.5, 1.5]} tex ['item/divine_justice', 'item/divine_justice']
+divine_reaper.json elements 137 gui {"rotation": [0, 0, -46], "translation": [-0.75, -0.75, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/divine_reaper', 'item/divine_reaper']
+divineaxerhitta.json elements 158 gui {"rotation": [-177.55, 4.08, -132.79], "translation": [0, -1.25, 0], "scale": [1.5, 1.5, 1.6]} tex ['item/divine_axe_rhitta', 'item/divine_axe_rhitta']
+divinepunisher.json elements 132 gui {"rotation": [0, 0, -45], "translation": [0, 1.5, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/divine_punisher', 'item/divine_punisher']
+dragonslayer_swordspear.json elements 117 gui {"rotation": [0, 0, -45], "translation": [0.25, 0.25, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/dragonslayer_spear', 'item/dragonslayer_spear']
+dragonslayingblade.json elements 123 gui {"rotation": [0, 0, -42], "translation": [2, 1.5, 0], "scale": [2.5, 2.5, 1]} tex ['item/dragon_slaying_blade', 'item/dragon_slaying_blade']
+draugr.json elements 23 gui {"rotation": [0, 0, -45], "translation": [6.5, 6.75, 0], "scale": [2.6, 2.6, 2.6]} tex ['item/draugr']
+edgeoftheastralplane.json elements 31 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/edgeoftheastralplane', 'item/creationsplitter_particle', 'item/edgeoftheastralplane']
+emberblade.json elements 48 gui {"rotation": [0, 0, -43], "translation": [4.5, 4.75, 0], "scale": [2.8, 2.8, 2]} tex ['item/emberblade', 'item/emberblade_layer', 'item/emberblade']
+emberlash.json elements 31 gui {"rotation": [0, 0, -45], "translation": [5.25, 4.75, 0], "scale": [2.5, 2.5, 2]} tex ['item/emberlash', 'item/emberlash_anim_01']
+enigma.json elements 151 gui {"rotation": [0, 0, -43], "translation": [0.75, 0.25, 0], "scale": [2, 2, 2]} tex ['item/enigma', 'item/enigma']
+epicsword.json elements 15 gui {"rotation": [0, 0, -45], "translation": [0.5, -0.5, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/epicsword', 'item/epicsword']
+estoc.json elements 17 gui {"rotation": [0, 0, -42], "translation": [1.25, 2, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/estoc', 'item/estoc']
+excalibur.json elements 95 gui {"rotation": [0, 0, -45], "translation": [0.75, 0, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/excalibur_ani', 'item/effect-sheet', 'item/blue_flame']
+fallengodspear.json elements 91 gui {"rotation": [0, 0, -42], "translation": [-0.25, 0.25, 0], "scale": [1.4, 1.4, 1]} tex ['item/fallen_god_spear', 'item/red_lightning', 'item/fallen_god_spear']
+fallengodsword.json elements 62 gui {"rotation": [0, 0, -42], "translation": [0.75, 1.5, 0], "scale": [2.5, 2.5, 1]} tex ['item/fallengodsword', 'item/fallengodsword']
+floral_longsword.json elements 66 gui {"rotation": [0, 0, -46], "translation": [0, -0.5, 0], "scale": [2.2, 2.2, 2.2]} tex ['item/floral_longsword', 'item/floral_longsword']
+floral_sabre.json elements 77 gui {"rotation": [0, 0, -46], "translation": [0.75, 2.25, 0], "scale": [2.2, 2.2, 2.2]} tex ['item/floral_sabre', 'item/floral_sabre']
+forest_guardian_glaive.json elements 72 gui {"rotation": [0, 0, -46], "translation": [2, 1.25, 0], "scale": [2.2, 2.2, 2.2]} tex ['item/forest_guardian_glaive', 'item/forest_guardian_glaive']
+freyr_sword.json elements 32 gui {"rotation": [0, 0, -45], "translation": [6, 6.25, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/sword_of_freyr']
+frostaxe.json elements 80 gui {"rotation": [0, 0, -42], "translation": [0.25, 0, 0], "scale": [2, 2, 1]} tex ['item/frostscytheaxe', 'item/frostscytheaxe']
+frostblade.json elements 75 gui {"rotation": [0, 0, -42], "translation": [3.5, 3.5, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/frostsblade', 'item/frostsblade']
+frostfall.json elements 107 gui {"rotation": [0, 0, -43], "translation": [3, 3.5, 0], "scale": [2.1, 2.1, 2]} tex ['item/frostfall']
+frostscythe.json elements 84 gui {"rotation": [-180, 1, -128], "translation": [-4, -4.25, 0], "scale": [0.75, 0.75, 0.75]} tex ['item/frostscythe', 'item/frostscythe']
+greenscythe.json elements 135 gui {"rotation": [0, 0, -46], "translation": [-1, -1, 0], "scale": [1.6, 1.6, 1.6]} tex ['item/wraihtscythe', 'item/wraihtscythe']
+guts_sword.json elements 61 gui {"rotation": [0, 0, -45], "translation": [0.25, 0.25, 0], "scale": [1.4, 1.4, 1.4]} tex ['item/heap_of_iron', 'item/heap_of_iron']
+hearthflame.json elements 38 gui {"rotation": [0, 0, -43], "translation": [-2.25, -2, 0], "scale": [2.2, 2.2, 2]} tex ['item/hearthflame', 'item/hearthflame']
+herosword.json elements 37 gui {"rotation": [0, 0, -45], "translation": [1.75, 0.75, 0], "scale": [1.6, 1.6, 1.6]} tex ['item/herosword', 'item/lightningtest', 'item/herosword']
+holymoonlightsword.json elements 50 gui {"rotation": [0, 0, -45], "translation": [0.75, 0, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/lights', 'item/moonlight', 'item/moonlight']
+hornetsneedle.json elements 43 gui {"rotation": [0, 0, -42], "translation": [1.5, 1.5, 0], "scale": [2, 2, 1]} tex ['item/hornets_needle', 'item/hornets_needle']
+icewhisper.json elements 86 gui {"rotation": [0, 0, -46], "translation": [-1.5, -1.25, 0], "scale": [1.6, 1.6, 1.6]} tex ['item/icewhisper', 'item/icewhisper_layer', 'item/icewhisper']
+infernal_rouge.json elements 44 gui {"rotation": [0, 0, -45], "translation": [0, 0.5, 0], "scale": [1.7, 1.7, 1.7]} tex ['item/infernal_rouge', 'item/infernal_rouge']
+jadehalberd.json elements 47 gui {"rotation": [-96.9, -48.35, -103.44], "translation": [-6.25, -7.75, 0]} tex ['item/jadehalberd', 'item/jadehalberd']
+katana.json elements 16 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/katana', 'item/katana']
+legendarysword.json elements 26 gui {"rotation": [0, 0, -45], "translation": [1.75, 0.75, 0], "scale": [1.6, 1.6, 1.6]} tex ['item/legendarysword', 'item/red_lightning', 'item/legendarysword']
+livyatan.json elements 133 gui {"rotation": [0, 0, -45], "translation": [3.75, 2.25, 0], "scale": [2, 2, 2]} tex ['item/livyatan']
+longsword.json elements 33 gui {"rotation": [0, 0, -46], "translation": [0.75, 0.25, 0], "scale": [2, 2, 2]} tex ['item/longsword', 'item/longsword']
+magiscythe.json elements 157 gui {"rotation": [0, 0, -51], "translation": [1.25, -0.25, 0], "scale": [1.6, 1.6, 1.6]} tex ['item/magiscythe', 'item/ms5', 'item/magiscythe']
+masamune.json elements 23 gui {"rotation": [0, 0, -42], "translation": [0.25, 0.5, 0], "scale": [2, 2, 2]} tex ['item/masamune', 'item/masamune']
+master_sword.json elements 73 gui {"rotation": [0, 0, -45], "translation": [2.25, 2.25, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/master_sword']
+mjolnir.json elements 124 gui {"rotation": [0, 0, -45], "translation": [4.25, 4.25, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/thunderbrand_layer_2', 'item/mjolnir']
+molten_edge.json elements 104 gui {"rotation": [0, 0, -45], "translation": [3.75, 2.5, 0], "scale": [2.1, 2.1, 2]} tex ['item/molten_edge', 'item/molten_edge_layer']
+moltenblade.json elements 26 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/moltenblade', 'item/moltenblade']
+moltensword.json elements 22 gui {"rotation": [0, 0, -45], "translation": [1.75, 0.75, 0], "scale": [1.6, 1.6, 1.6]} tex ['item/moltensword', 'item/moltensword']
+moonlight_greatsword.json elements 99 gui {"rotation": [0, 0, -45], "translation": [0.25, 0.25, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/moonlight_greatsword', 'item/moonlight_greatsword']
+moonveil.json elements 20 gui {"rotation": [0, 0, -45], "translation": [1.5, 1.75, 0], "scale": [2, 2, 2]} tex ['item/moonveil']
+muramasa.json elements 29 gui {"rotation": [0, 0, -42], "translation": [3, 2.25, 0], "scale": [2.5, 2.5, 2]} tex ['item/muramasa', 'item/muramasa']
+mysticalspellblade.json elements 138 gui {"rotation": [0, 0, -42], "translation": [1.75, 2.25, 0], "scale": [2, 2, 2]} tex ['item/mystical_spellblade', 'item/mystical_spellblade_v2', 'item/mystical_spellblade']
+mythicblade.json elements 107 gui {"rotation": [0, 0, -42], "translation": [0.75, 0.75, 0], "scale": [2, 2, 1]} tex ['item/mythic_blade', 'item/mythic_blade']
+nights_edge_item.json elements 114 gui {"rotation": [0, 0, -45], "translation": [2, 2, 0], "scale": [1.8, 1.8, 1.5]} tex ['item/night_edge']
+partisan.json elements 31 gui {"rotation": [0, 0, -46], "translation": [-1.25, -1, 0], "scale": [2, 2, 2]} tex ['item/partisan', 'item/partisan']
+pharaohs_treasure.json elements 87 gui {"rotation": [0, 0, -42], "translation": [2.25, 1.25, 0], "scale": [2, 2, 2]} tex ['item/bladeofanubis', 'item/bladeofanubis']
+pheonixgrace.json elements 104 gui {"rotation": [0, 0, -42], "translation": [-0.25, 0.75, 0], "scale": [1.75, 1.75, 1.75]} tex ['item/pheonix_grace', 'item/pheonix_grace']
+powerfusehammer.json elements 19 gui {"rotation": [0, 0, -42], "translation": [1.5, 3.75, 0], "scale": [2.5, 2.5, 2]} tex ['item/powerfusehammer', 'item/powerfusehammer']
+powerfusesword.json elements 59 gui {"rotation": [0, 0, -42], "translation": [1.5, -0.25, 0], "scale": [2.5, 2.5, 2]} tex ['item/powerfusesword', 'item/powerfusesword']
+requiem_of_hell.json elements 365 gui {"rotation": [0, 0, -51], "translation": [-0.5, -1.25, 0], "scale": [1.3, 1.3, 1.3]} tex ['item/requiem_of_the_ninth_abyss', 'item/requiem_of_the_ninth_abyss']
+ribboncleaver.json elements 48 gui {"rotation": [0, 0, -43], "translation": [0.75, 0.25, 0], "scale": [2, 2, 2]} tex ['item/ribboncleaver', 'item/ribbon', 'item/ribboncleaver']
+riftmane.json elements 135 gui {"rotation": [0, 0, -43], "translation": [0.25, 0.25, 0], "scale": [1.8, 1.8, 1.8]} tex ['item/riftmane']
+righteous_relic.json elements 48 gui {"rotation": [0, 0, -43], "translation": [1.25, 0.75, 0], "scale": [2.8, 2.8, 2]} tex ['item/unique_longsword_holy']
+riversofblood.json elements 26 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/riversofblood', 'item/riversofblood']
+royalchakram.json elements 161 gui {"rotation": [0, 0, -42], "translation": [4.25, 5, 0], "scale": [3, 3, 3]} tex ['item/royal_chakram', 'item/royal_chakram']
+royalrapier.json elements 36 gui {"rotation": [0, 0, -42], "translation": [2.5, 2.25, 0], "scale": [3, 3, 1]} tex ['item/royal_rapier', 'item/royal_rapier']
+sabre.json elements 38 gui {"rotation": [0, 0, -42], "translation": [1.25, 2, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/sabre', 'item/sabre']
+scissorblade.json elements 68 gui {"rotation": [0, 0, -42], "translation": [1, 0.75, 0], "scale": [2.5, 2.5, 1]} tex ['item/scissor_blade', 'item/scissor_blade']
+sculkcleaver.json elements 94 gui {"rotation": [0, 0, -42], "translation": [3, 2.25, 0], "scale": [2.5, 2.5, 2]} tex ['item/sculk_cleaver', 'item/sculk_cleaver']
+sculkscythe.json elements 135 gui {"rotation": [0, 0, -42], "translation": [0.25, -0.75, 0], "scale": [2, 2, 2]} tex ['item/sculk_scythe', 'item/sculk_scythe']
+sculksword.json elements 60 gui {"rotation": [0, 0, -42], "translation": [3, 2.25, 0], "scale": [2.5, 2.5, 2]} tex ['item/sculk_sword', 'item/sculk_sword']
+sentinels_will.json elements 65 gui {"rotation": [0, 0, -46], "translation": [-0.5, -0.25, 0], "scale": [1.7, 1.7, 1.7]} tex ['item/sentinels_will', 'item/sentinels_will']
+shadowsting.json elements 83 gui {"rotation": [0, 0, -45], "translation": [2.5, 2.25, 0], "scale": [2, 2, 2]} tex ['item/shadowsting_layer_32x32', 'item/shadowsting', 'item/shadowsting_layer_32x32']
+silver_sword.json elements 38 gui {"rotation": [0, 0, -45], "translation": [3.75, 3.75, 0], "scale": [2, 2, 2]} tex ['item/silver_sword']
+silverine_blade.json elements 25 gui {"rotation": [0, 0, -46], "translation": [1.25, 0.75, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/silverine_blade', 'item/silverine_blade']
+skofnung.json elements 20 gui {"rotation": [0, 0, -45], "translation": [2.25, 2.5, 0], "scale": [2.3, 2.3, 2.3]} tex ['item/skof']
+soul_collector.json elements 304 gui {"rotation": [0, 0, -42], "translation": [-1.25, -2, 0], "scale": [1.4, 1.4, 1.4]} tex ['item/soul_devourer', 'item/soul_devourer']
+soul_devourer.json elements 203 gui {"rotation": [0, 0, -42], "translation": [-0.25, -0.25, 0], "scale": [1.75, 1.75, 1.75]} tex ['item/soul_collector', 'item/soul_collector']
+soulclaws.json elements 47 gui {"rotation": [180, -35.5, 138], "translation": [-3.5, 0.75, 0], "scale": [4, 4, 4]} tex ['item/soul_claws', 'item/soul_claws']
+souledge.json elements 54 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/souledgev2', 'item/souledgev2']
+soulharvester.json elements 32 gui {"rotation": [0, 0, -42], "translation": [6.25, 2.5, 0], "scale": [4, 4, 1]} tex ['item/soul_harvester', 'item/soul_harvester']
+soulkeeper.json elements 76 gui {"rotation": [0, 0, -45], "translation": [1.5, 2.25, 0], "scale": [1.85, 1.85, 2]} tex ['item/soulkeeper']
+soulpyre.json elements 127 gui {"rotation": [0, 0, -45], "translation": [-0.25, -0.25, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/soulpyre', 'item/soulpyre_glow_layer']
+soulrender.json elements 135 gui {"rotation": [0, 0, -51], "translation": [0, -0.75, 0], "scale": [1.5, 1.5, 1.5]} tex ['item/soulrender', 'item/soulrender_layer', 'item/soulrender']
+soulstealer.json elements 61 gui {"rotation": [0, 0, -43], "translation": [1.5, 1.5, 0], "scale": [2.5, 2.5, 2]} tex ['item/soulstealer', 'item/soulstealer_layer', 'item/soulstealer']
+stars_edge.json elements 48 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.8, 2.8, 2]} tex ['item/stars_edge', 'item/stars_edge_anim_03', 'item/stars_edge']
+steelsword.json elements 28 gui {"rotation": [0, 0, -45], "translation": [2, 3.25, 0], "scale": [2.5, 2.5, 2.5]} tex ['item/steelsword', 'item/steelsword']
+sting.json elements 35 gui {"rotation": [0, 0, -45], "translation": [6.5, 6.5, 0], "scale": [2.7, 2.7, 2.7]} tex ['item/sting']
+stop_sign.json elements 14 gui {"rotation": [0, 0, -46], "translation": [2, 2.75, 0], "scale": [2, 2, 1.75]} tex ['item/stop_sign', 'item/stop_sign']
+stormbringer.json elements 47 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.8, 2.8, 2]} tex ['item/stormbringer', 'item/stormbringer_layer', 'item/stormbringer']
+storms_edge.json elements 109 gui {"rotation": [0, 0, -43], "translation": [0.75, 0, 0], "scale": [2.3, 2.3, 2]} tex ['item/storms_edge', 'item/stormbringer_layer', 'item/storms_edge']
+stormscale.json elements 93 gui {"translation": [-2.25, 6.5, 0], "scale": [1.6, 1.6, 2]} tex ['item/stormscale_effect', 'item/stormscale', 'item/stormscale_effect']
+sunbreak.json elements 57 gui {"rotation": [-93.83, -44.64, -95.56], "translation": [-1.75, -3.5, 0], "scale": [0.75, 0.75, 0.75]} tex ['item/sunbreak', 'item/sunbreak']
+tengensblade.json elements 30 gui {"rotation": [0, 0, -42], "translation": [1, -0.75, 0], "scale": [3, 3, 1]} tex ['item/tengen_blade', 'item/tengen_blade']
+terrablade.json elements 86 gui {"rotation": [0, 0, -42], "translation": [1.5, 0.75, 0], "scale": [2.25, 2.25, 1]} tex ['item/terrablad', 'item/terrablad']
+thousanddemondaggers.json elements 22 gui {"rotation": [0, 0, -45], "translation": [-4.75, -4, 0], "scale": [1.2, 1.2, 1.2]} tex ['item/thousanddemondaggers', 'item/thousanddemondaggers']
+thunderbrand.json elements 99 gui {"rotation": [0, 0, -43], "translation": [-0.25, 0, 0], "scale": [1.5, 1.5, 1.6]} tex ['item/thunderbrand', 'item/thunderbrand_layer', 'item/thunderbrand_layer_2']
+thunderbringer.json elements 66 gui {"rotation": [0, 0, -42], "translation": [2.75, 3.75, 0], "scale": [2.5, 2.5, 1]} tex ['item/thunderbringer', 'item/lightningtest', 'item/thunderbringer']
+toxic_longsword.json elements 30 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.8, 2.8, 2]} tex ['item/toxic_blade', 'item/toxic_blade_layer', 'item/toxic_blade']
+vampiricneedle.json elements 54 gui {"rotation": [0, 0, -48], "translation": [4.75, 5, 0], "scale": [3, 3, 3]} tex ['item/vampiric_needle', 'item/vampiric_needle']
+wakizashi.json elements 18 gui {"rotation": [0, 0, -42], "translation": [7, 7.5, 0], "scale": [3, 3, 3]} tex ['item/wakizashi', 'item/wakizashi']
+watcher_claymore.json elements 59 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.5, 2.5, 2]} tex ['item/watcher_claymore', 'item/watcher_layer', 'item/watcher_claymore']
+watching_warglaive.json elements 129 gui {"rotation": [0, 0, -44], "translation": [-1.5, 0, 0], "scale": [2.2, 2.2, 2]} tex ['item/watching_warglaive', 'item/watching_warglaive']
+waxweaver.json elements 77 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.3, 2.3, 2]} tex ['item/waxweaver_anim_02', 'item/waxweaver', 'item/waxweaver']
+whisperwind.json elements 25 gui {"rotation": [0, 0, -43], "translation": [2.75, 2.75, 0], "scale": [2.7, 2.7, 2]} tex ['item/whisperwind', 'item/whisperwind_effect_above', 'item/whisperwind_effect_below']
+wickpiercer.json elements 79 gui {"rotation": [0, 0, -43], "translation": [1.75, 1.25, 0], "scale": [2, 2, 2]} tex ['item/waxweaver_anim_02', 'item/wickpiercer', 'item/wickpiercer']
+wraithfang.json elements 83 gui {"rotation": [0, 0, -43], "translation": [4.5, 5, 0], "scale": [2.5, 2.5, 2]} tex ['item/wraithfang_blade', 'item/wraithfang', 'item/wraithfang_blade']
+yoru.json elements 44 gui {"rotation": [0, 0, -42], "translation": [-0.25, 0.5, 0], "scale": [1.4, 1.4, 1]} tex ['item/yoru', 'item/yoru']
+parents {'-': 151}
