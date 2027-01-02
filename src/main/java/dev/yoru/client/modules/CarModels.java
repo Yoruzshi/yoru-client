@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import dev.yoru.client.render.Draw3D;
+import dev.yoru.client.util.Render;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
@@ -230,6 +231,24 @@ final class CarModels {
 		return a << 24 | r << 16 | g << 8 | b;
 	}
 
+	private static boolean emis; // lamps: drawn at full brightness, ignoring the sun
+
+	private static int mix(int a, int b, double t) {
+		t = Math.max(0, Math.min(0.85, t));
+		int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t), g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t), bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+		return (a >>> 24) << 24 | r << 16 | g << 8 | bl;
+	}
+
+	/** clear-coat paint: sun lighting + a sky reflection on upward faces + a sharp highlight + a little metallic flake per panel */
+	private static int gloss(int base, double nx, double ny, double nz, int k, int i) {
+		int c = lit(base, nx, ny, nz);
+		double wnx = nx * -cosH + nz * -sinH, wnz = nx * -sinH + nz * cosH;
+		double spec = Math.pow(Math.max(0, wnx * -0.25 + ny * 0.93 + wnz * -0.25), 18) * 0.55;
+		c = mix(c, 0xFFEAF3FF, spec + Math.max(0, ny) * 0.10);
+		double flake = 1 + (((k * 31 + i * 17) % 5) - 2) * 0.012;
+		return scale(c, (float) flake);
+	}
+
 	private static int colour(int kind) {
 		return switch (kind) {
 			case BODY -> paintC;
@@ -256,17 +275,23 @@ final class CarModels {
 		sinH = Math.sin(h); cosH = Math.cos(h);
 		paintC = paint;
 		shadow(pose, buf, s);
+		if (s.sporty) underglow(pose, buf, s);
 		loft(pose, buf, s.body, false);
 		if (s.cab != null && !firstPerson) loft(pose, buf, s.cab, true);
+		seams(pose, buf, s);
 		for (Part pt : s.parts) {
 			if (firstPerson && pt.y1 > 0.95 && pt.kind != SEAT && pt.kind != LEATHER) continue;
+			emis = pt.kind == HEAD || pt.kind == TAIL;
 			obox(pose, buf, pt.x0, pt.y0, pt.z0, pt.x1, pt.y1, pt.z1, colour(pt.kind));
+			emis = false;
 		}
 		details(pose, buf, s);
 		for (double[] w : s.wheels) for (int side = -1; side <= 1; side += 2) {
 			wheel(pose, buf, side, side * w[0], w[1], w[2], w[3], w[4] / 2, spinDeg, w[2] > 0 ? steerDeg : 0, s);
+			patch(pose, buf, side * w[0], w[2], w[4] / 2);
 		}
 		if (s.cab != null && !firstPerson) glassPass(pose, buf, s);
+		if (!firstPerson) lamps(pose, buf, s); // translucent, so after everything else
 	}
 
 	// ---------------------------------------------------------------- lofted surfaces
@@ -324,11 +349,16 @@ final class CarModels {
 	private static void quadRing(PoseStack.Pose pose, VertexConsumer buf, int k, int i, int j, double[][] st, int base) {
 		int k2 = k + 1;
 		double z1 = st[k][0], z2 = st[k2][0];
+		boolean paint = base == paintC;
+		int c1 = paint ? gloss(base, ringNX[k][i], ringNY[k][i], ringNZ[k][i], k, i) : lit(base, ringNX[k][i], ringNY[k][i], ringNZ[k][i]);
+		int c2 = paint ? gloss(base, ringNX[k][j], ringNY[k][j], ringNZ[k][j], k, i) : lit(base, ringNX[k][j], ringNY[k][j], ringNZ[k][j]);
+		int c3 = paint ? gloss(base, ringNX[k2][j], ringNY[k2][j], ringNZ[k2][j], k, i) : lit(base, ringNX[k2][j], ringNY[k2][j], ringNZ[k2][j]);
+		int c4 = paint ? gloss(base, ringNX[k2][i], ringNY[k2][i], ringNZ[k2][i], k, i) : lit(base, ringNX[k2][i], ringNY[k2][i], ringNZ[k2][i]);
 		Draw3D.quad(pose, buf,
-			wx(ringX[k][i], z1), by + ringY[k][i], wz(ringX[k][i], z1), lit(base, ringNX[k][i], ringNY[k][i], ringNZ[k][i]),
-			wx(ringX[k][j], z1), by + ringY[k][j], wz(ringX[k][j], z1), lit(base, ringNX[k][j], ringNY[k][j], ringNZ[k][j]),
-			wx(ringX[k2][j], z2), by + ringY[k2][j], wz(ringX[k2][j], z2), lit(base, ringNX[k2][j], ringNY[k2][j], ringNZ[k2][j]),
-			wx(ringX[k2][i], z2), by + ringY[k2][i], wz(ringX[k2][i], z2), lit(base, ringNX[k2][i], ringNY[k2][i], ringNZ[k2][i]));
+			wx(ringX[k][i], z1), by + ringY[k][i], wz(ringX[k][i], z1), c1,
+			wx(ringX[k][j], z1), by + ringY[k][j], wz(ringX[k][j], z1), c2,
+			wx(ringX[k2][j], z2), by + ringY[k2][j], wz(ringX[k2][j], z2), c3,
+			wx(ringX[k2][i], z2), by + ringY[k2][i], wz(ringX[k2][i], z2), c4);
 	}
 
 	private static void cap(PoseStack.Pose pose, VertexConsumer buf, double[][] st, int k, int dir) {
@@ -363,13 +393,15 @@ final class CarModels {
 			double lx = (i & 1) == 0 ? x0 : x1, ly = (i & 2) == 0 ? y0 : y1, lz = (i & 4) == 0 ? z0 : z1;
 			v[i][0] = wx(lx, lz); v[i][1] = by + ly; v[i][2] = wz(lx, lz);
 		}
-		face(pose, buf, v, 2, 3, 7, 6, lit(c, 0, 1, 0));
-		face(pose, buf, v, 0, 1, 5, 4, lit(c, 0, -1, 0));
-		face(pose, buf, v, 4, 5, 7, 6, lit(c, 0, 0, 1));
-		face(pose, buf, v, 0, 1, 3, 2, lit(c, 0, 0, -1));
-		face(pose, buf, v, 1, 5, 7, 3, lit(c, 1, 0, 0));
-		face(pose, buf, v, 0, 4, 6, 2, lit(c, -1, 0, 0));
+		face(pose, buf, v, 2, 3, 7, 6, L(c, 0, 1, 0));
+		face(pose, buf, v, 0, 1, 5, 4, L(c, 0, -1, 0));
+		face(pose, buf, v, 4, 5, 7, 6, L(c, 0, 0, 1));
+		face(pose, buf, v, 0, 1, 3, 2, L(c, 0, 0, -1));
+		face(pose, buf, v, 1, 5, 7, 3, L(c, 1, 0, 0));
+		face(pose, buf, v, 0, 4, 6, 2, L(c, -1, 0, 0));
 	}
+
+	private static int L(int c, double nx, double ny, double nz) { return emis ? c : lit(c, nx, ny, nz); }
 
 	private static void face(PoseStack.Pose pose, VertexConsumer buf, double[][] v, int a, int b, int c, int d, int col) {
 		Draw3D.quad(pose, buf, v[a][0], v[a][1], v[a][2], col, v[b][0], v[b][1], v[b][2], col, v[c][0], v[c][1], v[c][2], col, v[d][0], v[d][1], v[d][2], col);
@@ -399,6 +431,8 @@ final class CarModels {
 				flatQuad(pose, buf, x, s.sill, dz - t, s.belt, dz - t, s.belt, dz + t, s.sill, dz + t, seam);
 			}
 			double xm = side * (bodyW(s.body, (zf + zr) / 2) + 0.006);
+			double xb = side * (Math.max(bodyW(s.body, zf), Math.max(bodyW(s.body, zr), bodyW(s.body, (zf + zr) / 2))) + 0.01);
+			flatQuad(pose, buf, xb, s.belt - 0.03, zr, s.belt + 0.01, zr, s.belt + 0.01, zf, s.belt - 0.03, zf, 0xFFD6DAE4); // chrome window line
 			flatQuad(pose, buf, xm, s.sill, zr, s.sill + 0.014, zr, s.sill + 0.014, zf, s.sill, zf, seam); // sill line
 			if (s.doors.length > 2) {
 				double zh = (s.doors[1] + s.doors[2]) / 2;
@@ -429,6 +463,84 @@ final class CarModels {
 		}
 	}
 
+	/** ring point i between stations k and k+1 (t in 0..1): value from the ring table */
+	private static double lerpRing(double[][] tab, int k, int i, double t) { return tab[k][i] + (tab[k + 1][i] - tab[k][i]) * t; }
+
+	/** thin dark panel lines across the top surface: the hood and the boot lid */
+	private static void seams(PoseStack.Pose pose, VertexConsumer buf, Spec s) {
+		if (s.cab == null) return;
+		double front = s.cab[s.cab.length - 1][0] + 0.5, rear = s.cab[0][0] - 0.45;
+		double[][] st = s.body;
+		buildRings(st);
+		for (double z : new double[] {front, rear}) {
+			if (z > st[st.length - 1][0] - 0.3 || z < st[0][0] + 0.3) continue;
+			for (int k = 0; k < st.length - 1; k++) {
+				if (z < st[k][0] || z >= st[k + 1][0]) continue;
+				double span = st[k + 1][0] - st[k][0], t = (z - st[k][0]) / span, t2 = Math.min(1, t + 0.02 / span), z2 = st[k][0] + t2 * span;
+				for (int i = 3; i <= 8; i++) {
+					int j = i + 1;
+					Draw3D.quad(pose, buf,
+						wx(lerpRing(ringX, k, i, t), z), by + lerpRing(ringY, k, i, t) + 0.006, wz(lerpRing(ringX, k, i, t), z), 0xC00B0B0E,
+						wx(lerpRing(ringX, k, j, t), z), by + lerpRing(ringY, k, j, t) + 0.006, wz(lerpRing(ringX, k, j, t), z), 0xC00B0B0E,
+						wx(lerpRing(ringX, k, j, t2), z2), by + lerpRing(ringY, k, j, t2) + 0.006, wz(lerpRing(ringX, k, j, t2), z2), 0xC00B0B0E,
+						wx(lerpRing(ringX, k, i, t2), z2), by + lerpRing(ringY, k, i, t2) + 0.006, wz(lerpRing(ringX, k, i, t2), z2), 0xC00B0B0E);
+				}
+				break;
+			}
+		}
+	}
+
+	/** soft radial glow facing forward or back (fan from an opaque centre to a transparent rim) */
+	private static void glow(PoseStack.Pose pose, VertexConsumer buf, double x, double y, double z, double r, int col, int dir) {
+		int edge = col & 0x00FFFFFF, n = 10;
+		double cz = z + dir * 0.03;
+		for (int i = 0; i < n; i++) {
+			double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
+			Draw3D.quad(pose, buf, wx(x, cz), by + y, wz(x, cz), col,
+				wx(x + Math.cos(a0) * r, cz), by + y + Math.sin(a0) * r * 0.6, wz(x + Math.cos(a0) * r, cz), edge,
+				wx(x + Math.cos(a1) * r, cz), by + y + Math.sin(a1) * r * 0.6, wz(x + Math.cos(a1) * r, cz), edge,
+				wx(x, cz), by + y, wz(x, cz), col);
+		}
+	}
+
+	/** headlight glow + a faint beam on the road ahead, tail-light glow behind */
+	private static void lamps(PoseStack.Pose pose, VertexConsumer buf, Spec s) {
+		for (Part pt : s.parts) {
+			double xm = (pt.x0 + pt.x1) / 2, ym = (pt.y0 + pt.y1) / 2;
+			if (pt.kind == HEAD) {
+				double zf = Math.max(pt.z0, pt.z1);
+				glow(pose, buf, xm, ym, zf, 0.34, 0x90FFF0B0, 1);
+				Draw3D.quad(pose, buf, wx(xm - 0.1, zf), by + 0.03, wz(xm - 0.1, zf), 0x38FFF0B0, wx(xm + 0.1, zf), by + 0.03, wz(xm + 0.1, zf), 0x38FFF0B0,
+					wx(xm + 0.75, zf + 6), by + 0.03, wz(xm + 0.75, zf + 6), 0x00FFF0B0, wx(xm - 0.75, zf + 6), by + 0.03, wz(xm - 0.75, zf + 6), 0x00FFF0B0);
+			} else if (pt.kind == TAIL) {
+				glow(pose, buf, xm, ym, Math.min(pt.z0, pt.z1), 0.3, 0x90FF2A2A, -1);
+			}
+		}
+	}
+
+	/** neon glow on the road around the sporty cars, in the paint colour */
+	private static void underglow(PoseStack.Pose pose, VertexConsumer buf, Spec s) {
+		double len = s.body[s.body.length - 1][0], back = s.body[0][0], w = 0;
+		for (double[] st : s.body) w = Math.max(w, st[3]);
+		double zc = (len + back) / 2, rz = (len - back) / 2, rx = w;
+		int in = (paintC & 0x00FFFFFF) | 0x70000000, out = paintC & 0x00FFFFFF, n = 20;
+		for (int i = 0; i < n; i++) {
+			double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
+			Draw3D.quad(pose, buf,
+				wx(Math.cos(a0) * rx * 0.8, zc + Math.sin(a0) * rz * 0.8), by + 0.03, wz(Math.cos(a0) * rx * 0.8, zc + Math.sin(a0) * rz * 0.8), in,
+				wx(Math.cos(a1) * rx * 0.8, zc + Math.sin(a1) * rz * 0.8), by + 0.03, wz(Math.cos(a1) * rx * 0.8, zc + Math.sin(a1) * rz * 0.8), in,
+				wx(Math.cos(a1) * (rx + 0.5), zc + Math.sin(a1) * (rz + 0.5)), by + 0.03, wz(Math.cos(a1) * (rx + 0.5), zc + Math.sin(a1) * (rz + 0.5)), out,
+				wx(Math.cos(a0) * (rx + 0.5), zc + Math.sin(a0) * (rz + 0.5)), by + 0.03, wz(Math.cos(a0) * (rx + 0.5), zc + Math.sin(a0) * (rz + 0.5)), out);
+		}
+	}
+
+	/** dark contact patch under a tyre so it sits on the road instead of floating */
+	private static void patch(PoseStack.Pose pose, VertexConsumer buf, double cx, double cz, double hw) {
+		int c = 0x80000000;
+		Draw3D.quad(pose, buf, wx(cx - hw, cz - 0.16), by + 0.025, wz(cx - hw, cz - 0.16), c, wx(cx + hw, cz - 0.16), by + 0.025, wz(cx + hw, cz - 0.16), c,
+			wx(cx + hw, cz + 0.16), by + 0.025, wz(cx + hw, cz + 0.16), c, wx(cx - hw, cz + 0.16), by + 0.025, wz(cx - hw, cz + 0.16), c);
+	}
+
 	/** tyre (12 sides), sidewall, rim with five spokes, brake disc and arch shadow */
 	private static void wheel(PoseStack.Pose pose, VertexConsumer buf, int side, double cx, double cy, double cz, double r, double hw, float spinDeg, float steerDeg, Spec s) {
 		double sr = Math.toRadians(steerDeg), ss = Math.sin(sr), sc = Math.cos(sr);
@@ -441,6 +553,8 @@ final class CarModels {
 			double y0 = cy + Math.sin(a0) * ra, z0 = cz + Math.cos(a0) * ra, y1 = cy + Math.sin(a1) * ra, z1 = cz + Math.cos(a1) * ra;
 			if (y0 > s.belt - 0.08 && y1 > s.belt - 0.08) continue;
 			flatQuad(pose, buf, side * bwv, cy, cz, y0, z0, y1, z1, cy, cz, arch);
+			double rb = ra + 0.05; // flare: a steel-grey band around the opening
+			flatQuad(pose, buf, side * (bwv + 0.002), cy + Math.sin(a0) * ra, cz + Math.cos(a0) * ra, cy + Math.sin(a1) * ra, cz + Math.cos(a1) * ra, cy + Math.sin(a1) * rb, cz + Math.cos(a1) * rb, cy + Math.sin(a0) * rb, cz + Math.cos(a0) * rb, 0xFF3A3C46);
 		}
 		// local (x offset from wheel centre, y, z) to car space, with steering about the wheel's vertical axis
 		double[] o = new double[3];
@@ -497,6 +611,10 @@ final class CarModels {
 		float sc = 6.2f;
 		int ground = cy + 7;
 		double zMin = s.body[0][0], zMax = s.body[s.body.length - 1][0];
+		int rgb = paint & 0x00FFFFFF, bl = cx + (int) (zMin * sc) - 3, br = cx + (int) Math.ceil(zMax * sc) + 3;
+		Render.round(g, bl, cy - 11, br, ground + 4, 4, 0x30000000 | rgb);        // backdrop tinted by the paint
+		g.fill(bl + 3, ground + 1, br - 3, ground + 2, 0x30FFFFFF);                // road line
+		Render.outline(g, bl, cy - 11, br, ground + 4, 4, 0x70000000 | rgb);       // border
 		for (int px = (int) Math.floor(zMin * sc); px <= (int) Math.ceil(zMax * sc); px++) {
 			double z = px / sc;
 			double yb = interp(s.body, z, 1), yt = interp(s.body, z, 2);
@@ -514,6 +632,11 @@ final class CarModels {
 			g.fill(wx - r, wy - r, wx + r, wy + r, 0xFF17181C);
 			g.fill(wx - r / 2, wy - r / 2, wx + r / 2, wy + r / 2, 0xFFC2C6D0);
 		}
+		int ly = Math.round(ground - 0.55f * sc), fx = cx + (int) Math.floor(zMax * sc), rx = cx + (int) Math.ceil(zMin * sc);
+		g.fill(fx, ly - 1, fx + 3, ly + 1, 0x50FFF3C4); // head and tail lamps with a little glow
+		g.fill(fx - 1, ly - 1, fx + 1, ly + 1, 0xFFFFF3C4);
+		g.fill(rx - 2, ly - 1, rx, ly + 1, 0x50FF3030);
+		g.fill(rx, ly - 1, rx + 1, ly + 1, 0xFFFF3030);
 	}
 
 	private static double interp(double[][] st, double z, int col) {
