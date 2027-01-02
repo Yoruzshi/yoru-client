@@ -293,7 +293,7 @@ public class YoruGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("/tp @a 0.5 -60 0.5 15 -5");
 			ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mod("Kill Effects").setEnabled(true); });
 			ctx.waitTicks(10);
-			int[][] shots = {{10, 8}, {11, 12}, {12, 8}, {13, 3}};
+			int[][] shots = {{10, 8}, {11, 12}, {12, 8}, {13, 3}, {14, 40}, {15, 40}, {16, 34}};
 			for (int[] sh : shots) {
 				ctx.runOnClient(mc -> { setMode("Kill Effects", "Effect", sh[0]); KillEffects.INSTANCE.play(mc.player.getX() - 0.8, mc.player.getY(), mc.player.getZ() + 2.9, 1.8); mc.particleEngine.clearParticles(); });
 				ctx.waitTicks(sh[1]);
