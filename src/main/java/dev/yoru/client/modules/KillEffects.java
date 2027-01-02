@@ -106,11 +106,11 @@ public class KillEffects extends Module implements World3D.Renderer {
 			case "Galaxy Burst" -> {
 				for (int arm = 0; arm < 3; arm++) for (int i = 0; i < 40; i++) {
 					double t = i / 40.0, a = arm * 2.094 + t * 5, sp = 0.04 + t * 0.2;
-					mc.level.addParticle(i % 4 == 0 ? Effects.particle("Color", color.rgb(255, t)) : ParticleTypes.END_ROD, x, y + h * 0.5, z, Math.cos(a) * sp, 0.005, Math.sin(a) * sp);
+					mc.level.addParticle(i % 4 == 0 ? Effects.particle("Color", color.rgb(255, (float) t)) : ParticleTypes.END_ROD, x, y + h * 0.5, z, Math.cos(a) * sp, 0.005, Math.sin(a) * sp);
 				}
 			}
 			case "Star Serpent" -> {
-				for (int i = 0; i < 90; i++) { double t = i / 90.0, a = t * Math.PI * 6; mc.level.addParticle(i % 3 == 0 ? Effects.particle("Color", color.rgb(255, t)) : ParticleTypes.END_ROD, x + Math.cos(a) * 0.9, y + t * (h + 3.2), z + Math.sin(a) * 0.9, 0, 0.01, 0); }
+				for (int i = 0; i < 90; i++) { double t = i / 90.0, a = t * Math.PI * 6; mc.level.addParticle(i % 3 == 0 ? Effects.particle("Color", color.rgb(255, (float) t)) : ParticleTypes.END_ROD, x + Math.cos(a) * 0.9, y + t * (h + 3.2), z + Math.sin(a) * 0.9, 0, 0.01, 0); }
 			}
 			case "Light Pillar" -> { for (int i = 0; i < 40; i++) mc.level.addParticle(ParticleTypes.END_ROD, x + (R.nextDouble() - .5) * .8, y + R.nextDouble() * .5, z + (R.nextDouble() - .5) * .8, 0, 0.12 + R.nextDouble() * .15, 0); }
 			case "Thunder Strike" -> { for (int i = 0; i < 30; i++) p(ParticleTypes.ELECTRIC_SPARK, x, y + R.nextDouble() * h, z, 0.5); }
