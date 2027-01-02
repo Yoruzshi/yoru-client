@@ -1,0 +1,23 @@
+Compiled from "NarratorStatus.java"
+public final class net.minecraft.client.NarratorStatus extends java.lang.Enum<net.minecraft.client.NarratorStatus> {
+  public static final net.minecraft.client.NarratorStatus OFF;
+  public static final net.minecraft.client.NarratorStatus ALL;
+  public static final net.minecraft.client.NarratorStatus CHAT;
+  public static final net.minecraft.client.NarratorStatus SYSTEM;
+  private static final java.util.function.IntFunction<net.minecraft.client.NarratorStatus> BY_ID;
+  public static final com.mojang.serialization.Codec<net.minecraft.client.NarratorStatus> LEGACY_CODEC;
+  private final int id;
+  private final net.minecraft.network.chat.Component name;
+  private static final net.minecraft.client.NarratorStatus[] $VALUES;
+  public static net.minecraft.client.NarratorStatus[] values();
+  public static net.minecraft.client.NarratorStatus valueOf(java.lang.String);
+  private net.minecraft.client.NarratorStatus(int, java.lang.String);
+  public int getId();
+  public net.minecraft.network.chat.Component getName();
+  public static net.minecraft.client.NarratorStatus byId(int);
+  public boolean shouldNarrateChat();
+  public boolean shouldNarrateSystem();
+  public boolean shouldNarrateSystemOrChat();
+  private static net.minecraft.client.NarratorStatus[] $values();
+  static {};
+}

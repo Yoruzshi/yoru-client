@@ -1,0 +1,13 @@
+Compiled from "OitStage.java"
+public final class net.minecraft.client.renderer.oit.OitStage extends java.lang.Enum<net.minecraft.client.renderer.oit.OitStage> {
+  public static final net.minecraft.client.renderer.oit.OitStage DEPTH_BOUNDS;
+  public static final net.minecraft.client.renderer.oit.OitStage TRANSMITTANCE;
+  public static final net.minecraft.client.renderer.oit.OitStage ACCUMULATE;
+  private static final net.minecraft.client.renderer.oit.OitStage[] $VALUES;
+  public static net.minecraft.client.renderer.oit.OitStage[] values();
+  public static net.minecraft.client.renderer.oit.OitStage valueOf(java.lang.String);
+  private net.minecraft.client.renderer.oit.OitStage();
+  public com.mojang.renderpearl.api.pipeline.RenderPassLayout$Subpass subpass();
+  private static net.minecraft.client.renderer.oit.OitStage[] $values();
+  static {};
+}

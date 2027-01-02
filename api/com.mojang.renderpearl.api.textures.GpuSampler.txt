@@ -1,0 +1,10 @@
+Compiled from "GpuSampler.java"
+public interface com.mojang.renderpearl.api.textures.GpuSampler extends com.mojang.renderpearl.util.UncheckedAutoCloseable {
+  public abstract com.mojang.renderpearl.api.textures.AddressMode getAddressModeU();
+  public abstract com.mojang.renderpearl.api.textures.AddressMode getAddressModeV();
+  public abstract com.mojang.renderpearl.api.textures.FilterMode getMinFilter();
+  public abstract com.mojang.renderpearl.api.textures.FilterMode getMagFilter();
+  public abstract int getMaxAnisotropy();
+  public abstract java.util.OptionalDouble getMaxLod();
+  public abstract boolean isClosed();
+}

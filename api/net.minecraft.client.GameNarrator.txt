@@ -1,0 +1,23 @@
+Compiled from "GameNarrator.java"
+public class net.minecraft.client.GameNarrator {
+  public static final net.minecraft.network.chat.Component NO_TITLE;
+  private static final org.slf4j.Logger LOGGER;
+  private final net.minecraft.client.Minecraft minecraft;
+  private final com.mojang.text2speech.Narrator narrator;
+  public net.minecraft.client.GameNarrator(net.minecraft.client.Minecraft);
+  public void sayChatQueued(net.minecraft.network.chat.Component);
+  public void saySystemChatQueued(net.minecraft.network.chat.Component);
+  public void saySystemQueued(net.minecraft.network.chat.Component);
+  private void narrateNotInterruptingMessage(net.minecraft.network.chat.Component);
+  public void saySystemNow(net.minecraft.network.chat.Component);
+  public void saySystemNow(java.lang.String);
+  private void narrateMessage(java.lang.String, boolean);
+  private net.minecraft.client.NarratorStatus getStatus();
+  private void logNarratedMessage(java.lang.String);
+  public void updateNarratorStatus(net.minecraft.client.NarratorStatus);
+  public boolean isActive();
+  public void clear();
+  public void destroy();
+  public void checkStatus(boolean);
+  static {};
+}

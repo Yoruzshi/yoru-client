@@ -1,0 +1,9 @@
+Compiled from "PlayerRenderState.java"
+public class net.minecraft.client.renderer.state.level.PlayerRenderState$ItemActivationRenderState implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState {
+  public final net.minecraft.world.item.ItemStack item;
+  public final int ticks;
+  public final float offX;
+  public final float offY;
+  public final net.minecraft.client.renderer.item.ItemStackRenderState itemState;
+  public net.minecraft.client.renderer.state.level.PlayerRenderState$ItemActivationRenderState(net.minecraft.world.item.ItemStack, int, float, float);
+}

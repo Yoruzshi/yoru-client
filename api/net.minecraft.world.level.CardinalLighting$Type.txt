@@ -1,0 +1,16 @@
+Compiled from "CardinalLighting.java"
+public final class net.minecraft.world.level.CardinalLighting$Type extends java.lang.Enum<net.minecraft.world.level.CardinalLighting$Type> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.level.CardinalLighting$Type DEFAULT;
+  public static final net.minecraft.world.level.CardinalLighting$Type NETHER;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.CardinalLighting$Type> CODEC;
+  private final java.lang.String name;
+  private final net.minecraft.world.level.CardinalLighting lighting;
+  private static final net.minecraft.world.level.CardinalLighting$Type[] $VALUES;
+  public static net.minecraft.world.level.CardinalLighting$Type[] values();
+  public static net.minecraft.world.level.CardinalLighting$Type valueOf(java.lang.String);
+  private net.minecraft.world.level.CardinalLighting$Type(java.lang.String, net.minecraft.world.level.CardinalLighting);
+  public net.minecraft.world.level.CardinalLighting get();
+  public java.lang.String getSerializedName();
+  private static net.minecraft.world.level.CardinalLighting$Type[] $values();
+  static {};
+}

@@ -1,0 +1,16 @@
+Compiled from "ProjectionMatrixBuffer.java"
+public class net.minecraft.client.renderer.ProjectionMatrixBuffer implements java.lang.AutoCloseable {
+  private final com.mojang.renderpearl.api.buffers.GpuBuffer buffer;
+  private final com.mojang.renderpearl.api.buffers.GpuBufferSlice bufferSlice;
+  private net.minecraft.client.renderer.Projection lastUploadedProjection;
+  private long projectionMatrixVersion;
+  private final org.joml.Matrix4f tempMatrix;
+  static final boolean $assertionsDisabled;
+  public net.minecraft.client.renderer.ProjectionMatrixBuffer(java.lang.String);
+  public com.mojang.renderpearl.api.buffers.GpuBufferSlice getBuffer(net.minecraft.client.renderer.Projection);
+  public com.mojang.renderpearl.api.buffers.GpuBufferSlice getBuffer(org.joml.Matrix4f);
+  private com.mojang.renderpearl.api.buffers.GpuBufferSlice writeBuffer(org.joml.Matrix4f);
+  public void close();
+  private static java.lang.String lambda$new$0(java.lang.String);
+  static {};
+}

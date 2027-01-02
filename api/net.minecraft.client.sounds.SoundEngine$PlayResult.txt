@@ -1,0 +1,12 @@
+Compiled from "SoundEngine.java"
+public final class net.minecraft.client.sounds.SoundEngine$PlayResult extends java.lang.Enum<net.minecraft.client.sounds.SoundEngine$PlayResult> {
+  public static final net.minecraft.client.sounds.SoundEngine$PlayResult STARTED;
+  public static final net.minecraft.client.sounds.SoundEngine$PlayResult STARTED_SILENTLY;
+  public static final net.minecraft.client.sounds.SoundEngine$PlayResult NOT_STARTED;
+  private static final net.minecraft.client.sounds.SoundEngine$PlayResult[] $VALUES;
+  public static net.minecraft.client.sounds.SoundEngine$PlayResult[] values();
+  public static net.minecraft.client.sounds.SoundEngine$PlayResult valueOf(java.lang.String);
+  private net.minecraft.client.sounds.SoundEngine$PlayResult();
+  private static net.minecraft.client.sounds.SoundEngine$PlayResult[] $values();
+  static {};
+}

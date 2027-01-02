@@ -1,0 +1,15 @@
+Compiled from "DimensionType.java"
+public final class net.minecraft.world.level.dimension.DimensionType$Skybox extends java.lang.Enum<net.minecraft.world.level.dimension.DimensionType$Skybox> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.level.dimension.DimensionType$Skybox NONE;
+  public static final net.minecraft.world.level.dimension.DimensionType$Skybox OVERWORLD;
+  public static final net.minecraft.world.level.dimension.DimensionType$Skybox END;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.dimension.DimensionType$Skybox> CODEC;
+  private final java.lang.String name;
+  private static final net.minecraft.world.level.dimension.DimensionType$Skybox[] $VALUES;
+  public static net.minecraft.world.level.dimension.DimensionType$Skybox[] values();
+  public static net.minecraft.world.level.dimension.DimensionType$Skybox valueOf(java.lang.String);
+  private net.minecraft.world.level.dimension.DimensionType$Skybox(java.lang.String);
+  public java.lang.String getSerializedName();
+  private static net.minecraft.world.level.dimension.DimensionType$Skybox[] $values();
+  static {};
+}

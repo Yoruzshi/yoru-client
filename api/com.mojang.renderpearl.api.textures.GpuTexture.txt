@@ -1,0 +1,16 @@
+Compiled from "GpuTexture.java"
+public interface com.mojang.renderpearl.api.textures.GpuTexture extends com.mojang.renderpearl.util.UncheckedAutoCloseable {
+  public static final int USAGE_COPY_DST;
+  public static final int USAGE_COPY_SRC;
+  public static final int USAGE_TEXTURE_BINDING;
+  public static final int USAGE_RENDER_ATTACHMENT;
+  public static final int USAGE_CUBEMAP_COMPATIBLE;
+  public abstract int getWidth(int);
+  public abstract int getHeight(int);
+  public abstract int getDepthOrLayers();
+  public abstract int getMipLevels();
+  public abstract com.mojang.renderpearl.api.GpuFormat getFormat();
+  public abstract int usage();
+  public abstract java.lang.String getLabel();
+  public abstract boolean isClosed();
+}

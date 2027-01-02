@@ -1,0 +1,13 @@
+Compiled from "SamplerCache.java"
+public class com.mojang.blaze3d.systems.SamplerCache {
+  private final com.mojang.renderpearl.api.textures.GpuSampler[] samplers;
+  public com.mojang.blaze3d.systems.SamplerCache();
+  public void initialize();
+  public com.mojang.renderpearl.api.textures.GpuSampler getSampler(com.mojang.renderpearl.api.textures.AddressMode, com.mojang.renderpearl.api.textures.AddressMode, com.mojang.renderpearl.api.textures.FilterMode, com.mojang.renderpearl.api.textures.FilterMode, boolean);
+  public com.mojang.renderpearl.api.textures.GpuSampler getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode);
+  public com.mojang.renderpearl.api.textures.GpuSampler getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode, boolean);
+  public com.mojang.renderpearl.api.textures.GpuSampler getRepeat(com.mojang.renderpearl.api.textures.FilterMode);
+  public com.mojang.renderpearl.api.textures.GpuSampler getRepeat(com.mojang.renderpearl.api.textures.FilterMode, boolean);
+  public void close();
+  static int encode(com.mojang.renderpearl.api.textures.AddressMode, com.mojang.renderpearl.api.textures.AddressMode, com.mojang.renderpearl.api.textures.FilterMode, com.mojang.renderpearl.api.textures.FilterMode, boolean);
+}

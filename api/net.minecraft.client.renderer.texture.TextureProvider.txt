@@ -1,0 +1,8 @@
+Compiled from "TextureProvider.java"
+public interface net.minecraft.client.renderer.texture.TextureProvider<ResourcesType extends net.minecraft.client.renderer.texture.TextureProvider$IntermediaryResources, HandleType extends net.minecraft.client.renderer.texture.TextureHandle> {
+  public abstract ResourcesType prepareState(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.resources.Identifier) throws java.io.IOException;
+  public abstract ResourcesType missingState();
+  public abstract HandleType createTexture(ResourcesType, net.minecraft.resources.Identifier);
+  public abstract void dumpContents(net.minecraft.resources.Identifier, java.nio.file.Path, HandleType);
+  public abstract void releaseTexture(HandleType);
+}

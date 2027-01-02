@@ -1,0 +1,11 @@
+Compiled from "RenderPipelines.java"
+public final class net.minecraft.client.renderer.pipeline.RenderPipelines$DebugPrimitiveParameters extends java.lang.Record {
+  private final net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant variant;
+  private final net.minecraft.client.renderer.oit.OitStage oitStage;
+  public net.minecraft.client.renderer.pipeline.RenderPipelines$DebugPrimitiveParameters(net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant, net.minecraft.client.renderer.oit.OitStage);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant variant();
+  public net.minecraft.client.renderer.oit.OitStage oitStage();
+}

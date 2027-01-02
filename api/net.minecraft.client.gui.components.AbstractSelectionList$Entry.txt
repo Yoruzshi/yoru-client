@@ -1,0 +1,32 @@
+Compiled from "AbstractSelectionList.java"
+public abstract class net.minecraft.client.gui.components.AbstractSelectionList$Entry<E extends net.minecraft.client.gui.components.AbstractSelectionList$Entry<E>> implements net.minecraft.client.gui.layouts.LayoutElement, net.minecraft.client.gui.components.events.GuiEventListener {
+  public static final int CONTENT_PADDING;
+  private int x;
+  private int y;
+  private int width;
+  private int height;
+  private net.minecraft.client.gui.components.AbstractSelectionList<E> list;
+  protected net.minecraft.client.gui.components.AbstractSelectionList$Entry();
+  public void setFocused(boolean);
+  public boolean isFocused();
+  public abstract void extractContent(net.minecraft.client.gui.GuiGraphicsExtractor, boolean);
+  public boolean isMouseOver(double, double);
+  public void setX(int);
+  public void setY(int);
+  public void setWidth(int);
+  public void setHeight(int);
+  public int getContentX();
+  public int getContentY();
+  public int getContentHeight();
+  public int getContentYMiddle();
+  public int getContentBottom();
+  public int getContentWidth();
+  public int getContentXMiddle();
+  public int getContentRight();
+  public int getX();
+  public int getY();
+  public int getWidth();
+  public int getHeight();
+  public void visitWidgets(java.util.function.Consumer<net.minecraft.client.gui.components.AbstractWidget>);
+  public net.minecraft.client.gui.navigation.ScreenRectangle getRectangle();
+}
